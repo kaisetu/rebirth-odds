@@ -29,7 +29,9 @@ jobs:
             exit 0
           fi
           mkdir -p build && cp index.html build/index.html
-          curl -fsSL -o butler.zip https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default
+          # butler の配布元（新しい itch.zone、つながらなければ古い itch.ovh）
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default \
+            || curl -fsSL -o butler.zip https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default
           unzip -q butler.zip -d butler-bin && chmod +x butler-bin/butler
           ./butler-bin/butler -V
           ./butler-bin/butler push build "${TARGET}:html" --userversion "$(date -u +%Y%m%d)-$(git rev-parse --short HEAD)"
