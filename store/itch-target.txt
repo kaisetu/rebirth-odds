@@ -1,3 +1,4 @@
 # itch.io の送り先（ユーザー名/ゲームのURL名）。例：kaisetu/odds-of-being-born
 # 下の行に書くと、GitHub から itch.io へ index.html が自動でアップロードされる。空のあいだは何もしない。
+# 2026-12-01 Secret「BUTLER_API_KEY」登録済み。
 kaisetu/odds-of-being-born
