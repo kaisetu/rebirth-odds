@@ -8,6 +8,7 @@
 - **収益化の準備**：`store/itch-io.md` に itch.io での公開手順と説明文（日英）、`store/` に表紙画像（630×500）とスマホ画面のスクリーンショット5枚を用意。投げ銭ページの URL を `index.html` の `SUPPORT_URL` に入れると、タイトル画面に「開発を応援する」リンクが出るようにした（今は空なので表示されない）。広告は外部への通信が必要で決まりと合わないため入れていない。
 - **検索エンジン向けの設定**：`<title>` を `<head>` に移して「1.8×10³⁰分の1｜全生物転生シミュレーター」に（英語では「1 in 1.8×10³⁰ — Rebirth among all life」）。説明文（meta description）、正規 URL（canonical：GitHub Pages）、SNS で共有したときの表示（Open Graph）、`lang="ja"` を追加。JavaScript が無効なときの案内文に、ゲームの説明を日英で足した。
 - **`sitemap.xml` を追加**：Google Search Console に送るためのサイトマップ（GitHub Pages の URL）。
+- **Google Search Console の確認用ファイルを追加**：kaisetu さんから受け取った `googlee4137670bc9b3eb4.html` をリポジトリの直下に置いた（GitHub Pages でそのまま配信される）。
 - この変更は artifact にはまだ公開していない（次の毎日の更新で、同じ `index.html` がいっしょに公開される）。
 
 ### 2回目の更新
