@@ -110,12 +110,27 @@ button { font-family: inherit; }
 #lottery .card { gap: .55em; }
 .lv { width: 100%; display: grid; gap: .3em; }
 .lv-h { font-size: .68em; color: var(--mist); font-weight: 800; letter-spacing: .05em; text-align: left; }
-.lv-row { display: flex; flex-wrap: wrap; gap: .28em; }
+.lv-row { display: flex; flex-wrap: wrap; align-items: center; gap: .28em; }
+/* the bar: each part is as wide as its real share; the pointer runs along it like a roulette ball */
+.lv-bar { position: relative; height: .95em; margin: .5em 0 .3em; }
+.lv-seg { display: flex; width: 100%; height: 100%; border-radius: .48em; overflow: hidden; background: rgba(241, 244, 251, .06); box-shadow: inset 0 0 0 1px rgba(241, 244, 251, .1); }
+.lv-seg i { flex: none; height: 100%; opacity: .42; transition: opacity .12s; }
+.lv-seg i + i { box-shadow: inset 1px 0 0 rgba(6, 10, 20, .6); }
+.lv-seg i.hi { opacity: 1; }
+.lv-seg.landed i { opacity: .2; }
+.lv-seg.landed i.win { opacity: 1; }
+.lv-ptr { position: absolute; top: -.3em; bottom: -.3em; left: 0; width: .2em; margin-left: -.1em; border-radius: .1em; background: var(--paper); box-shadow: 0 0 0 1px rgba(6, 10, 20, .75), 0 0 .5em rgba(241, 244, 251, .6); opacity: 0; pointer-events: none; }
+.lv-ptr::before { content: ""; position: absolute; left: 50%; top: -.42em; margin-left: -.34em; border-style: solid; border-width: .42em .34em 0; border-color: var(--paper) transparent transparent; }
+.lv-ptr.on { opacity: 1; }
 .opt { font-size: .7em; font-weight: 800; padding: .45em .6em; border-radius: .6em; background: rgba(241, 244, 251, .06); border: 1px solid transparent; color: var(--mist); display: inline-flex; gap: .4em; align-items: baseline; }
+.opt .sw { flex: none; align-self: center; width: .68em; height: .68em; border-radius: .2em; background: var(--c, var(--mist)); box-shadow: 0 0 0 1px rgba(6, 10, 20, .5); }
 .opt em { font: 800 .92em/1 var(--font-num); font-style: normal; color: var(--paper); opacity: .8; }
 .opt.hi { border-color: var(--paper); color: var(--paper); background: rgba(241, 244, 251, .14); }
-.opt.win { background: var(--mint); color: var(--ink); border-color: var(--mint); }
+.opt.win { background: var(--c, var(--mint)); color: var(--ink); border-color: var(--c, var(--mint)); }
+.opt.win .sw { background: rgba(6, 10, 20, .5); box-shadow: none; border-radius: 50%; }
 .opt.win em { color: var(--ink); }
+.lot-skip { margin: .1em 0 0; font-size: .66em; font-weight: 700; color: var(--mist); letter-spacing: .04em; animation: lotSkipIn .4s .6s both; }
+@keyframes lotSkipIn { from { opacity: 0; } to { opacity: .9; } }
 #reveal { width: 100%; display: grid; gap: .45em; justify-items: center; }
 #revKind { font-size: .72em; color: var(--mist); font-weight: 800; letter-spacing: .05em; }
 #revName { margin: 0; font: 800 1.35em/1.25 var(--font-body); color: var(--paper); word-break: keep-all; overflow-wrap: anywhere; }
@@ -172,9 +187,10 @@ button { font-family: inherit; }
 .zk .more { grid-column: 2 / 4; font-size: .72em; line-height: 1.55; color: var(--paper); display: none; word-break: keep-all; overflow-wrap: anywhere; }
 .zk.open .more { display: block; }
 .zk.unk .nm { color: var(--mist); }
-.src { font-size: .72em; line-height: 1.55; color: var(--paper); margin: 0; word-break: keep-all; overflow-wrap: anywhere; }
+/* long paragraphs: fill each line (keep-all would only break at punctuation and leave ragged gaps) */
+.src { font-size: .72em; line-height: 1.6; color: var(--paper); margin: 0; word-break: normal; line-break: strict; overflow-wrap: anywhere; text-wrap: pretty; }
 .src b { color: var(--mint); }
-@media (prefers-reduced-motion: reduce) { #banner span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #banner span, .lv-seg i { transition: none; } .lot-skip { animation: none; opacity: .9; } }
 </style>
 
 <div id="app">
@@ -236,9 +252,10 @@ button { font-family: inherit; }
 
     <section id="lottery" class="panel overlay" hidden>
       <div class="card scroll">
-        <div class="lv" id="lv1"><div class="lv-h" id="lv1h"></div><div class="lv-row" id="lv1r"></div></div>
-        <div class="lv" id="lv2"><div class="lv-h" id="lv2h"></div><div class="lv-row" id="lv2r"></div></div>
-        <div class="lv" id="lv3"><div class="lv-h" id="lv3h"></div><div class="lv-row" id="lv3r"></div></div>
+        <div class="lv" id="lv1"><div class="lv-h" id="lv1h"></div><div class="lv-bar" id="lv1b" aria-hidden="true"></div><div class="lv-row" id="lv1r"></div></div>
+        <div class="lv" id="lv2"><div class="lv-h" id="lv2h"></div><div class="lv-bar" id="lv2b" aria-hidden="true"></div><div class="lv-row" id="lv2r"></div></div>
+        <div class="lv" id="lv3"><div class="lv-h" id="lv3h"></div><div class="lv-bar" id="lv3b" aria-hidden="true"></div><div class="lv-row" id="lv3r"></div></div>
+        <p class="lot-skip" id="lotSkip"></p>
         <div id="reveal" hidden>
           <div id="revPath"></div>
           <h2 id="revName"></h2>
@@ -332,7 +349,7 @@ button { font-family: inherit; }
     landscape: '縦向きがおすすめです',
     lv: ['なかま', 'すみか・グループ', '種類'], lvHuman: ['生まれる国・地域', '性別', ''],
     probL: 'この生まれ方の確率', birthsY: function (n) { return '地球で1年に生まれる数：約 ' + n; },
-    live: 'この一生を生きる', other: 'その他',
+    live: 'この一生を生きる', other: 'その他', skipTap: 'タップでとばせます', skipClick: 'クリックか Enter キーでとばせます',
     gen: function (n) { return '第' + n + '世代'; }, year: function (n) { return n + '年目'; },
     holdDefault: '守る', holdHide: '隠れる', holdCell: '守りを固める',
     holdOff: { egg: '卵のあいだは動けない', seed: '種は運まかせ', spore: '胞子は風まかせ', farm: '一生の長さは人が決める', human: '人の一生はボタンでは変わらない', baby: '自分では動けない', still: 'じっと耐えるしかない' },
@@ -380,7 +397,7 @@ button { font-family: inherit; }
     landscape: 'Best played in portrait',
     lv: ['Kingdom', 'Home / group', 'Kind'], lvHuman: ['Country', 'Sex', ''],
     probL: 'Odds of this birth', birthsY: function (n) { return 'Born on Earth per year: about ' + n; },
-    live: 'Live this life', other: 'Other',
+    live: 'Live this life', other: 'Other', skipTap: 'Tap to skip', skipClick: 'Click or press Enter to skip',
     gen: function (n) { return 'Generation ' + n; }, year: function (n) { return 'Year ' + n; },
     holdDefault: 'Protect', holdHide: 'Hide', holdCell: 'Defend',
     holdOff: { egg: 'An egg cannot move', seed: 'A seed relies on luck', spore: 'A spore goes with the wind', farm: 'People decide how long this life lasts', human: 'A human life is not changed by a button', baby: 'You cannot move yet', still: 'Nothing to do but endure' },
@@ -2375,6 +2392,8 @@ button { font-family: inherit; }
     $('scopeLbl').textContent = STR.scopeLbl; $('btnStart').textContent = STR.start;
     $('btnZukan').textContent = STR.zukan; $('btnData').textContent = STR.data; $('landHint').textContent = STR.landscape;
     $('btnLive').textContent = STR.live;
+    var coarse = false; try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch (e) { /* assume a mouse */ }
+    $('lotSkip').textContent = coarse ? STR.skipTap : STR.skipClick;
     $('pausedTxt').textContent = STR.paused; $('pauseRule').textContent = STR.pauseRule; $('btnResume').textContent = STR.resume; $('btnQuit').textContent = STR.toTitle;
     $('resTitle').textContent = STR.resTitle; $('resLifeL').textContent = STR.lAge; $('betaTag').textContent = STR.beta;
     $('btnRetry').textContent = STR.retry; $('btnTitle').textContent = STR.toTitle; $('btnZukan2').textContent = STR.zukan2; ui.btnCopy.textContent = STR.copy;
@@ -2412,52 +2431,108 @@ button { font-family: inherit; }
     if (row.opts.length > top.length) { var rest = 0; row.opts.forEach(function (o) { if (top.indexOf(o) < 0) rest += o.p; }); top.push({ label: STR.other, p: rest, key: '__other' }); }
     return top;
   }
+  /* Each level is a bar whose parts are as wide as the real shares, and a pointer runs along it like a
+     roulette ball: it lingers on big parts and passes tiny ones in a blink. The result is already drawn
+     (drawBirth); the pointer only shows it. The chips under the bar grow with the share too. */
+  var LOT_PAL = ['#8fd3ff', '#ffd479', '#c7a6ff', '#ff8a7a', '#8ff0c8', '#ffc07a', '#b7e57a'], LOT_OTHER = '#6b7590';
+  function optColor(lv, o, j) {
+    if (o.key === '__other') return LOT_OTHER;
+    if (lv === 0 && typeof o.key === 'string' && KING[o.key]) return KING[o.key].col;
+    return LOT_PAL[j % LOT_PAL.length];
+  }
+  /* square root: 94% and 5% look clearly different, and a 1-in-10⁸ chip stays readable */
+  function optScale(p) { return 0.86 + 0.54 * Math.sqrt(clamp(p, 0, 1)); }
+  /* widths on screen: the real shares, except that every part keeps at least a hairline (minF) */
+  function segWidths(ps, minF) {
+    var n = ps.length, fixed = [], out = [], i;
+    minF = Math.min(minF, 1 / n);
+    for (var it = 0; it <= n; it++) {
+      var rest = 1, free = 0, changed = false;
+      for (i = 0; i < n; i++) { if (fixed[i]) rest -= minF; else free += ps[i]; }
+      for (i = 0; i < n; i++) out[i] = fixed[i] ? minF : (free > 0 ? ps[i] / free * rest : rest / n);
+      for (i = 0; i < n; i++) if (!fixed[i] && out[i] < minF) { fixed[i] = true; changed = true; }
+      if (!changed) break;
+    }
+    return out;
+  }
+  function buildLotRow(i, r) {
+    var opts = rowOptions(r), bar = $('lv' + (i + 1) + 'b'), chipBox = $('lv' + (i + 1) + 'r');
+    bar.innerHTML = '<div class="lv-seg"></div><b class="lv-ptr"></b>'; chipBox.innerHTML = '';
+    var seg = bar.firstChild, bw = seg.clientWidth || 300;
+    var fw = segWidths(opts.map(function (o) { return o.p; }), Math.min(0.05, 3 / bw)), x = 0, ext = [], win = 0;
+    opts.forEach(function (o, j) {
+      var col = optColor(i, o, j), part = document.createElement('i');
+      part.style.width = (fw[j] * 100).toFixed(4) + '%'; part.style.background = col; seg.appendChild(part);
+      ext.push([x, fw[j]]); x += fw[j];
+      if (o.key === r.win) win = j;
+      var s = document.createElement('span'); s.className = 'opt'; s.style.fontSize = (0.7 * optScale(o.p)).toFixed(3) + 'em'; s.style.setProperty('--c', col);
+      s.innerHTML = '<i class="sw"></i><span></span><em></em>';
+      s.childNodes[1].textContent = o.label; s.lastChild.textContent = prob(o.p);
+      chipBox.appendChild(s);
+    });
+    /* where the pointer stops: somewhere inside the winning part (the middle of a hairline) */
+    var a = ext[win][0], w = ext[win][1], stop = a + w * (w > 0.04 ? 0.2 + 0.6 * Math.random() : 0.5);
+    /* trips: how many times the pointer crosses the whole bar before it settles (even: it ends moving right) */
+    var quick = opts.length === 1 || REDUCED, trips = quick ? 0 : (i === 0 ? 2 : 1);
+    return {
+      ext: ext, win: win, stop: stop, trips: trips, dist: trips % 2 ? trips + 1 - stop : trips + stop,
+      spin: quick ? 0.35 : (i === 0 ? 1.0 : 0.75), parts: seg.children, seg: seg, ptr: bar.lastChild, chips: chipBox.children, hi: -1, peg: -1
+    };
+  }
+  function lotPtr(R, pos) { R.ptr.style.left = (clamp(pos, 0, 1) * 100).toFixed(3) + '%'; R.ptr.classList.add('on'); }
+  function lotPartAt(R, pos) { for (var j = 0; j < R.ext.length - 1; j++) if (pos < R.ext[j][0] + R.ext[j][1]) return j; return R.ext.length - 1; }
+  function lotLand(R) {
+    lotPtr(R, R.stop); R.seg.classList.add('landed');
+    for (var j = 0; j < R.parts.length; j++) {
+      R.parts[j].classList.remove('hi'); R.parts[j].classList.toggle('win', j === R.win);
+      R.chips[j].classList.remove('hi'); R.chips[j].classList.toggle('win', j === R.win);
+    }
+  }
   function startRebirth() {
     SFX.ensure(); SFX.setOn(soundOn);
     lockedLH = 0; layout(); lockedLH = LH;
     var b = drawBirth(G.scope, G.forced ? EBY[G.forced] : null); G.forced = null; G.birth = b;
     hideAll(); hideBanner(); G.life = null; G.phase = 'lottery'; G.phaseT = 0; G.paused = false;
-    ui.lottery.hidden = false; ui.reveal.hidden = true;
+    ui.lottery.hidden = false; ui.reveal.hidden = true; $('lotSkip').hidden = false;
     var rows = b.rows.filter(function (r) { return r.h; });
-    G.lot = { rows: rows, ri: 0, t: 0, k: 0, shown: [], done: false };
+    G.lot = { rows: rows, R: [], ri: 0, t: 0, done: false, landed: false, tickAt: -1 };
     for (var i = 0; i < 3; i++) {
       var box = $('lv' + (i + 1)), r = rows[i];
       box.hidden = !r;
-      $('lv' + (i + 1) + 'r').innerHTML = '';
-      if (!r) continue;
+      if (!r) { $('lv' + (i + 1) + 'b').innerHTML = ''; $('lv' + (i + 1) + 'r').innerHTML = ''; continue; }
       $('lv' + (i + 1) + 'h').textContent = r.h;
-      var opts = rowOptions(r); G.lot.shown[i] = opts;
-      opts.forEach(function (o) { var s = document.createElement('span'); s.className = 'opt'; s.innerHTML = '<span></span><em></em>'; s.firstChild.textContent = o.label; s.lastChild.textContent = prob(o.p); $('lv' + (i + 1) + 'r').appendChild(s); });
+      G.lot.R[i] = buildLotRow(i, r);
       box.style.opacity = i === 0 ? '1' : '0.35';
     }
+    lotPtr(G.lot.R[0], 0);
   }
   function lotteryStep(dt) {
     var lot = G.lot; if (!lot || lot.done) return;
     lot.t += dt;
-    var row = lot.rows[lot.ri], spin = lot.ri === 0 ? 1.0 : 0.75, chips = $('lv' + (lot.ri + 1) + 'r').children, opts = lot.shown[lot.ri];
-    if (lot.t < spin) {
-      var k = Math.floor(lot.t / 0.075);
-      if (k !== lot.k) { lot.k = k; var idx = k % opts.length; for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('hi', i === idx); SFX.tick(k); }
+    var R = lot.R[lot.ri];
+    if (lot.t < R.spin) {
+      /* ease-out: fast at first, then creeping to a stop, bouncing between the ends of the bar */
+      var u = lot.t / R.spin, d = R.dist * (1 - Math.pow(1 - u, 3)), m = d % 2, pos = m < 1 ? m : 2 - m, idx = lotPartAt(R, pos);
+      lotPtr(R, pos);
+      if (idx !== R.hi) {
+        for (var j = 0; j < R.parts.length; j++) { R.parts[j].classList.toggle('hi', j === idx); R.chips[j].classList.toggle('hi', j === idx); }
+        R.hi = idx;
+      }
+      var peg = Math.floor(d * 10);
+      if (peg !== R.peg) { R.peg = peg; if (G.clock - lot.tickAt > 0.045) { lot.tickAt = G.clock; SFX.tick(peg); } }
       return;
     }
-    if (!lot.landed) {
-      lot.landed = true;
-      for (var j = 0; j < chips.length; j++) { chips[j].classList.remove('hi'); chips[j].classList.toggle('win', opts[j].key === row.win); }
-      SFX.land();
-    }
-    if (lot.t > spin + 0.35) {
-      lot.ri++; lot.t = 0; lot.k = -1; lot.landed = false;
+    if (!lot.landed) { lot.landed = true; lotLand(R); SFX.land(); }
+    if (lot.t > R.spin + 0.35) {
+      lot.ri++; lot.t = 0; lot.landed = false;
       if (lot.ri >= lot.rows.length) { lot.done = true; showReveal(); return; }
       $('lv' + (lot.ri + 1)).style.opacity = '1';
+      lotPtr(lot.R[lot.ri], 0);
     }
   }
   function skipLottery() {
     var lot = G.lot; if (!lot || lot.done) return;
-    for (var i = 0; i < lot.rows.length; i++) {
-      var chips = $('lv' + (i + 1) + 'r').children, opts = lot.shown[i];
-      for (var j = 0; j < chips.length; j++) { chips[j].classList.remove('hi'); chips[j].classList.toggle('win', opts[j].key === lot.rows[i].win); }
-      $('lv' + (i + 1)).style.opacity = '1';
-    }
+    for (var i = 0; i < lot.rows.length; i++) { lotLand(lot.R[i]); $('lv' + (i + 1)).style.opacity = '1'; }
     lot.done = true; showReveal();
   }
   function birthName(b) {
@@ -2469,7 +2544,7 @@ button { font-family: inherit; }
   }
   function showReveal() {
     var b = G.birth, e = b.e, lot = G.lot;
-    ui.reveal.hidden = false;
+    ui.reveal.hidden = false; $('lotSkip').hidden = true;
     var parts = [];
     lot.rows.forEach(function (r, i) { var o = r.opts.filter(function (x) { return x.key === r.win; })[0]; parts.push(o.label + ' <em>' + prob(o.p) + '</em>'); $('lv' + (i + 1)).hidden = true; });
     $('revPath').innerHTML = parts.join(' › ');
@@ -2719,7 +2794,7 @@ button { font-family: inherit; }
   }
   function buildAbout() {
     var P = JA ? [
-      '<b>確率のもと</b>：このゲームでは「1年間に新しく生まれる個体の数」で生まれ先を選びます。細菌なら分裂で生まれる細胞、動物なら産まれた卵や子、植物なら種、菌類なら胞子の数です。今の値では、地球で1秒に約' + jaBig(W_ALL / YR) + '（' + sci(W_ALL / YR) + '）の命が生まれています。',
+      '<b>確率のもと</b>：このゲームでは「1年間に新しく生まれる個体の数」で生まれ先を選びます。細菌なら分裂で生まれる細胞、動物なら産まれた卵や子、植物なら種、菌類なら胞子の数です。今の値では、地球で1秒に約' + jaBig(W_ALL / YR) + '（' + sci(W_ALL / YR) + '）の命が生まれています。くじの帯は、それぞれの段階の割合どおりの長さに分けてあり、選択肢の大きさも割合が大きいほど大きくしています（ごく小さい割合は細い線で表示）。',
       '<b>細菌・古細菌</b>：Whitman, Coleman & Wiebe (1998) PNAS「Prokaryotes: the unseen majority」の年間生産量（合計 約1.7×10³⁰個）と、海・深海・土・地下・家畜の腸の内訳。シアノバクテリアの数は Flombaum et al. (2013) PNAS、SAR11は Morris et al. (2002) Nature、ヒトの腸内細菌は Sender, Fuchs & Milo (2016) PLOS Biology。グループごとの割合は代表的な観測値をもとにした概算です。',
       '<b>微生物の死に方</b>：海の細菌は、ウイルスによる死と原生生物に食べられる死がおおむね同程度で、合わせて7割ほど（Fuhrman & Noble 1995）。海の表層では毎日20〜40%の細菌がウイルスで死ぬ（Suttle 1994）。数が一定の集団では、生まれた細胞のおよそ半分が分裂までたどり着きます。',
       '<b>原生生物</b>：Zubkov & Tarran (2008) Nature、Pernice et al. (2015) ISME J の密度などからの試算。<b>菌類</b>：Elbert et al. (2007) ACP の胞子放出量（約50Tg/年）を1個約65pgとして個数に換算。<b>植物</b>：種子の数は概算です。',
@@ -2729,7 +2804,7 @@ button { font-family: inherit; }
       '多くの値は「桁が合っている」レベルの推定で、研究によって数倍の幅があります。ウイルスは生物に含めていません。',
       '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。題名の数字は、データを足して1年の出生数の合計が変わると、それに合わせて変わります。'
     ] : [
-      '<b>Where the odds come from</b>: your next life is drawn by the number of new individuals born per year — cells from division for bacteria, eggs or young for animals, seeds for plants, spores for fungi. With these numbers, about ' + sci(W_ALL / YR) + ' lives begin on Earth every second.',
+      '<b>Where the odds come from</b>: your next life is drawn by the number of new individuals born per year — cells from division for bacteria, eggs or young for animals, seeds for plants, spores for fungi. With these numbers, about ' + sci(W_ALL / YR) + ' lives begin on Earth every second. In the lottery, each bar is split by the real shares at that level, and bigger shares get bigger labels (very small shares show as thin lines).',
       '<b>Bacteria & archaea</b>: yearly cell production from Whitman, Coleman & Wiebe (1998) PNAS, “Prokaryotes: the unseen majority” (~1.7×10³⁰ cells/yr) split into open ocean, deep ocean, soil, subsurface and livestock guts. Cyanobacteria counts: Flombaum et al. (2013) PNAS; SAR11: Morris et al. (2002) Nature; human gut: Sender, Fuchs & Milo (2016) PLOS Biology. Shares within each group are rough estimates from typical observations.',
       '<b>How microbes die</b>: in the sea, viral lysis and grazing by protists kill bacteria at similar rates and together explain about 70% of deaths (Fuhrman & Noble 1995); viruses kill 20–40% of surface bacteria every day (Suttle 1994). In a stable population about half of all new cells reach division.',
       '<b>Protists</b>: estimated from densities in Zubkov & Tarran (2008) Nature and Pernice et al. (2015) ISME J. <b>Fungi</b>: Elbert et al. (2007) ACP spore emissions (~50 Tg/yr) converted at ~65 pg per spore. <b>Plants</b>: seed numbers are rough estimates.',
