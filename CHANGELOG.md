@@ -2,6 +2,8 @@
 
 ## 2026-12-01
 
+- **itch.io で公開**：https://kaisetu.itch.io/odds-of-being-born に「生まれる確率 (Odds of Being Born)」を公開（投げ銭あり）。GitHub Actions から butler で `index.html` を自動アップロードできることを確認（butler の配布元は `broth.itch.zone` に変更。itch.io はメールアドレスの確認が済むまでアップロードを受け付けなかった）。
+- **「開発を応援する」リンク**：タイトル画面に itch.io のページへのリンクを表示（`SUPPORT_URL` を設定）。
 - **itch.io への自動アップロードを用意**（会話での依頼）：main の `index.html` が変わるたびに、GitHub Actions が butler で itch.io のゲームページへ送る `.github/workflows/itch.yml` を追加。itch.io の API キー（Secret `BUTLER_API_KEY`）と送り先（`store/itch-target.txt`）がそろうまでは何もせずに終わる。`store/itch-io.md` の手順をこの流れに合わせて書き直した。
 
 ## 2026-11-30

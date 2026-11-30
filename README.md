@@ -19,6 +19,7 @@
 
 - **公開ページ（誰でも遊べます）：https://kaisetu.github.io/rebirth-odds/**
 - `index.html` をブラウザで開く
+- itch.io 版（投げ銭で開発を応援できます）：https://kaisetu.itch.io/odds-of-being-born
 - Claude の artifact 版：https://claude.ai/artifact/XwUeSNcJmAqNYxbQKgMcVr
 
 ## データ

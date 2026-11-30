@@ -9,7 +9,7 @@
 ## kaisetu さんの作業・決定待ち（2026-11-30 の会話で依頼あり）
 
 - **Google 検索に出す**：Search Console の確認用ファイル `googlee4137670bc9b3eb4.html` を 2026-11-30 に追加済み（消さないこと）。同日、Search Console で所有権の確認が完了（HTML ファイル）。残りは kaisetu さんが `sitemap.xml` を送信し、URL 検査でインデックス登録をリクエストすること。検索・SNS 向けの設定（title・説明文・canonical・OGP・sitemap）も追加済み。
-- **開発費用を得る方法**：「自動でできる範囲で複数検討」との依頼（2026-11-30）。2026-12-01 に kaisetu さんが itch.io のアカウントを作成（GitHub で認証）。GitHub から itch.io へ `index.html` を自動アップロードする `.github/workflows/itch.yml` を追加済み（Secret `BUTLER_API_KEY` と `store/itch-target.txt` がそろうまでは何もしない）。itch.io 用の文章・画像と手順は `store/itch-io.md` に用意済み。アカウント作成と受け取り口座の登録は kaisetu さんの作業。投げ銭ページ（itch.io・Ko-fi など）の URL をもらったら `index.html` の `SUPPORT_URL` に入れて「開発を応援する」リンクを出す。広告は外部スクリプトが必要で「外部への通信を使わない」決まりと合わず、GitHub Pages は事業用のサイトには使えないので入れない。
+- **開発費用を得る方法**：「自動でできる範囲で複数検討」との依頼（2026-11-30）。2026-12-01 に kaisetu さんが itch.io のアカウントを作成し、https://kaisetu.itch.io/odds-of-being-born を公開（投げ銭あり）。タイトル画面の「開発を応援する」リンクも設定済み。残りは kaisetu さんが itch.io の Settings の支払い（Payouts）で受け取り先を登録すること。GitHub から itch.io へ `index.html` を自動アップロードする `.github/workflows/itch.yml` を追加済み（Secret `BUTLER_API_KEY` と `store/itch-target.txt` がそろうまでは何もしない）。itch.io 用の文章・画像と手順は `store/itch-io.md` に用意済み。アカウント作成と受け取り口座の登録は kaisetu さんの作業。投げ銭ページ（itch.io・Ko-fi など）の URL をもらったら `index.html` の `SUPPORT_URL` に入れて「開発を応援する」リンクを出す。広告は外部スクリプトが必要で「外部への通信を使わない」決まりと合わず、GitHub Pages は事業用のサイトには使えないので入れない。
 - **題名**：2026-11-30 に「生まれる確率」（英語 “Odds of Being Born”）へ一度変更した。戻す・別の題名にする場合は Issue で。スケジュールタスクのプロンプトにはまだ旧題「1.8×10³⁰分の1」と書いてある（動作には影響しない）。
 
 ## 運用のきまり
