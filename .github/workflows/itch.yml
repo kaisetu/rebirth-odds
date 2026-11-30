@@ -1,0 +1,35 @@
+# main の index.html が変わるたびに、itch.io のゲームページへ自動でアップロードする（butler を使う）。
+# 必要なもの：
+#   1) GitHub のリポジトリの Secret「BUTLER_API_KEY」（itch.io の https://itch.io/user/settings/api-keys で作る API キー）
+#   2) store/itch-target.txt に送り先「itch.ioのユーザー名/ゲームのURL名」（例：kaisetu/odds-of-being-born）
+# どちらかが空のあいだは、何もせずに成功で終わる。
+name: itch.io に自動アップロード
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - store/itch-target.txt
+      - .github/workflows/itch.yml
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: butler で itch.io に送る
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          TARGET="$(grep -v '^#' store/itch-target.txt 2>/dev/null | tr -d ' \r\n' || true)"
+          if [ -z "$BUTLER_API_KEY" ] || [ -z "$TARGET" ]; then
+            echo "BUTLER_API_KEY か store/itch-target.txt がまだ設定されていないため、アップロードせずに終わります。"
+            exit 0
+          fi
+          mkdir -p build && cp index.html build/index.html
+          curl -fsSL -o butler.zip https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler-bin && chmod +x butler-bin/butler
+          ./butler-bin/butler -V
+          ./butler-bin/butler push build "${TARGET}:html" --userversion "$(date -u +%Y%m%d)-$(git rev-parse --short HEAD)"

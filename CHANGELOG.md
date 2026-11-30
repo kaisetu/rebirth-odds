@@ -1,5 +1,9 @@
 # 変更履歴
 
+## 2026-12-01
+
+- **itch.io への自動アップロードを用意**（会話での依頼）：main の `index.html` が変わるたびに、GitHub Actions が butler で itch.io のゲームページへ送る `.github/workflows/itch.yml` を追加。itch.io の API キー（Secret `BUTLER_API_KEY`）と送り先（`store/itch-target.txt`）がそろうまでは何もせずに終わる。`store/itch-io.md` の手順をこの流れに合わせて書き直した。
+
 ## 2026-11-30
 
 ### 3回目の更新（会話での依頼：Google 検索・改題・収益化の準備）
