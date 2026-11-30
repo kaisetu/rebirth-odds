@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>1.8×10³⁰分の1｜全生物転生シミュレーター</title><meta name="description" content="地球で1年に生まれる約1.8×10³⁰の命（細菌・古細菌・原生生物・菌類・植物・動物・人間）から、現実の出生数の比率でひとつに転生し、その一生を生きる無料のブラウザゲーム。危険が来たら長押しで身を守り、一生が終わると生き延びる割合や死因など現実の数値がわかる。"><link rel="canonical" href="https://kaisetu.github.io/rebirth-odds/"><meta property="og:type" content="website"><meta property="og:site_name" content="1.8×10³⁰分の1"><meta property="og:title" content="1.8×10³⁰分の1｜全生物転生シミュレーター"><meta property="og:description" content="地球で1年に生まれる約1.8×10³⁰の命（細菌・古細菌・原生生物・菌類・植物・動物・人間）から、現実の出生数の比率でひとつに転生し、その一生を生きる無料のブラウザゲーム。危険が来たら長押しで身を守り、一生が終わると生き延びる割合や死因など現実の数値がわかる。"><meta property="og:url" content="https://kaisetu.github.io/rebirth-odds/"><meta property="og:locale" content="ja_JP"><meta property="og:locale:alternate" content="en_US"><meta name="twitter:card" content="summary"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ja"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>生まれる確率｜全生物転生シミュレーター</title><meta name="description" content="地球で1年に生まれる約1.8×10³⁰の命（細菌・古細菌・原生生物・菌類・植物・動物・人間）から、現実の出生数の比率でひとつに転生し、その一生を生きる無料のブラウザゲーム。危険が来たら長押しで身を守り、一生が終わると生き延びる割合や死因など現実の数値がわかる。"><link rel="canonical" href="https://kaisetu.github.io/rebirth-odds/"><meta property="og:type" content="website"><meta property="og:site_name" content="生まれる確率"><meta property="og:title" content="生まれる確率｜全生物転生シミュレーター"><meta property="og:description" content="地球で1年に生まれる約1.8×10³⁰の命（細菌・古細菌・原生生物・菌類・植物・動物・人間）から、現実の出生数の比率でひとつに転生し、その一生を生きる無料のブラウザゲーム。危険が来たら長押しで身を守り、一生が終わると生き延びる割合や死因など現実の数値がわかる。"><meta property="og:url" content="https://kaisetu.github.io/rebirth-odds/"><meta property="og:locale" content="ja_JP"><meta property="og:locale:alternate" content="en_US"><meta name="twitter:card" content="summary"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 /* Layout: one living thing fills the screen; HUD band on top, the "protect" button at the bottom; cards float over the scene. */
 :root {
@@ -73,6 +73,7 @@ button { font-family: inherit; }
 .title { overflow-y: auto; justify-content: space-between; background: linear-gradient(180deg, rgba(6, 10, 20, .72) 0%, rgba(6, 10, 20, .1) 30%, rgba(6, 10, 20, .1) 42%, rgba(6, 10, 20, .92) 60%); }
 .logo { margin-top: .5em; display: grid; justify-items: center; gap: .3em; }
 .logo h1 { margin: 0; font: 800 2.5em/1.05 var(--font-num); letter-spacing: .01em; color: var(--paper); text-shadow: 0 0 .5em rgba(143, 240, 200, .45); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.logo h1.en { font-size: 1.9em; white-space: normal; text-wrap: balance; }
 .logo h1 sup { font-size: .5em; vertical-align: .95em; line-height: 0; margin-left: .03em; }
 .logo h1 small { font-size: .62em; margin-left: .08em; color: var(--mint); }
 .logo .kana { font-size: .8em; font-weight: 800; letter-spacing: .2em; padding-left: .2em; color: var(--mint); }
@@ -91,6 +92,7 @@ button { font-family: inherit; }
 .btn { pointer-events: auto; font: 800 1.02em/1 var(--font-body); padding: .95em 2.2em; border-radius: 2em; border: 0; cursor: pointer; letter-spacing: .05em; }
 .btn.primary { background: var(--mint); color: var(--ink); box-shadow: 0 0 0 .3em rgba(143, 240, 200, .16), 0 .6em 1.6em rgba(143, 240, 200, .22); }
 .btn.ghost { background: rgba(12, 18, 36, .92); color: var(--paper); border: 1px solid var(--hair); }
+a.btn { display: inline-block; text-decoration: none; }
 .btn.small { font-size: .78em; padding: .7em 1.1em; letter-spacing: .02em; }
 .btn:focus-visible, .icon-btn:focus-visible, .chip:focus-visible, #btnHold:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
 .btn:active, .icon-btn:active, .chip:active { transform: scale(.98); }
@@ -236,7 +238,7 @@ button { font-family: inherit; }
 
     <section id="title" class="panel title scroll" aria-labelledby="logoWord">
       <div class="logo">
-        <h1 id="logoWord">1.8×10<sup>30</sup><small>分の1</small></h1>
+        <h1 id="logoWord">生まれる確率</h1>
         <div class="kana" id="tagline">全生物転生シミュレーター</div>
         <div class="sub" id="subTxt"></div>
         <div class="beta" id="betaTag"></div>
@@ -384,7 +386,7 @@ button { font-family: inherit; }
     kindCauses: function (s) { return 'おもな死因：' + s; },
     human: { country: '生まれた国', e0: '平均寿命（国連 2023）', u5: '5歳までに亡くなる割合（2023）' },
     retry: 'もう一度転生', toTitle: 'タイトルへ', zukan2: '図鑑を見る', copy: '結果をコピー', copied: 'コピーしました',
-    logo: function (m, e) { return m + '×10<sup>' + e + '</sup><small>分の1</small>'; }, name: function (m, e) { return m + '×10' + sup(e) + '分の1'; }, tagline: '全生物転生シミュレーター',
+    logo: function () { return '生まれる確率'; }, name: function () { return '生まれる確率'; }, tagline: '全生物転生シミュレーター',
     copyText: function (ttl, n, pr, life, cause, sv) { return '「' + ttl + '」で「' + n + '」（確率 ' + pr + '）に転生。' + life + '生き、' + cause + '。同じように生まれたもののうち、ここまで生き延びるのは ' + sv; },
     paused: '一時停止中', pauseRule: '危険が近づいたら長押しで守る。守るあいだは成長が止まり、長く守りすぎると飢える。',
     resume: 'つづける',
@@ -394,7 +396,7 @@ button { font-family: inherit; }
     abTitle: 'データについて',
     sexM: '男の子', sexF: '女の子',
     aria: 'いま生きている生き物と、そのまわりの世界',
-    pauseBtn: '一時停止', soundBtn: '音のオン・オフ', speedBtn: '早送り'
+    pauseBtn: '一時停止', soundBtn: '音のオン・オフ', speedBtn: '早送り', support: '開発を応援する'
   } : {
     sub: function (n) { return 'Be reborn as one of the ~' + n + ' lives born on Earth each year — with real-world odds'; },
     r1: 'Tap Reborn to draw your next life, with odds from <b>real births per year</b> (bacteria and humans share one lottery)',
@@ -432,7 +434,7 @@ button { font-family: inherit; }
     kindCauses: function (s) { return 'Main causes of death: ' + s; },
     human: { country: 'Country', e0: 'Life expectancy (UN 2023)', u5: 'Dying before age 5 (2023)' },
     retry: 'Reborn again', toTitle: 'Title', zukan2: 'Collection', copy: 'Copy result', copied: 'Copied',
-    logo: function (m, e) { return '<small>1 in </small>' + m + '×10<sup>' + e + '</sup>'; }, name: function (m, e) { return '1 in ' + m + '×10' + sup(e); }, tagline: 'Rebirth among all life',
+    logo: function () { return 'Odds of Being Born'; }, name: function () { return 'Odds of Being Born'; }, tagline: 'Rebirth among all life',
     copyText: function (ttl, n, pr, life, cause, sv) { return 'Reborn as “' + n + '” (odds ' + pr + ') in “' + ttl + '”. Lived ' + life + ' — ' + cause + '. Of those born like me, ' + sv + ' survive this long'; },
     paused: 'PAUSED', pauseRule: 'Hold to protect yourself when danger comes. You do not grow while you hold, and hiding too long means starving.',
     resume: 'Resume',
@@ -442,13 +444,15 @@ button { font-family: inherit; }
     abTitle: 'About the data',
     sexM: 'Boy', sexF: 'Girl',
     aria: 'The living thing you are now and the world around it',
-    pauseBtn: 'Pause', soundBtn: 'Toggle sound', speedBtn: 'Fast-forward'
+    pauseBtn: 'Pause', soundBtn: 'Toggle sound', speedBtn: 'Fast-forward', support: 'Support the game'
   };
 
   /* =========================================================
      Helpers
      ========================================================= */
   var TAU = Math.PI * 2;
+  /* donation page (itch.io, Ko-fi…): a "support" link appears on the title screen only when a URL is set here */
+  var SUPPORT_URL = '';
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smooth(t) { return t * t * (3 - 2 * t); }
@@ -2403,7 +2407,7 @@ button { font-family: inherit; }
     : { inAll: function (p) { return 'Among all life: ' + p; }, birthsC: function (n) { return 'Born in this country per year: about ' + n; }, end: 'End: ', divs: function (n) { return n + (n === 1 ? ' division' : ' divisions'); }, toDiv: function (t) { return 'A division usually takes about <b>' + t + '</b>'; }, human: function (c, s) { return 'Born in ' + (c === 'Small countries and territories' ? 'one of the smallest countries or territories' : c) + ' as a ' + s.toLowerCase(); }, hlines: function (c, e0, u5) { return c + ': life expectancy (UN 2023) <b>' + e0 + '</b> · dying before age 5 (2023) <b>' + u5 + '</b>'; }, perSec: function (n) { return 'about ' + n + ' per second'; }, bornAt: function (h) { return 'Born in ' + h; }, hudSurv: function (s) { return 'Alive ' + s; }, surv: function (s, o) { return 'Of those born like you, <b>' + s + '</b> survive this long' + (o ? ' (' + o + ')' : ''); }, rare: 'Your narrowest survival yet' };
 
   function fillText() {
-    $('logoWord').innerHTML = STR.logo(TP.m, TP.e); $('tagline').textContent = STR.tagline;
+    $('logoWord').innerHTML = STR.logo(TP.m, TP.e); $('logoWord').classList.toggle('en', !JA); $('tagline').textContent = STR.tagline;
     try { document.title = STR.name(TP.m, TP.e) + (JA ? '｜' : ' — ') + STR.tagline; } catch (e) { /* title is cosmetic */ }
     $('subTxt').textContent = STR.sub(JA ? jaBig(W_ALL) + '（' + sci(W_ALL) + '）' : sci(W_ALL));
     $('r1').innerHTML = STR.r1; $('r2').innerHTML = STR.r2; $('r3').innerHTML = STR.r3;
@@ -2420,6 +2424,7 @@ button { font-family: inherit; }
     $('btnZkClose').setAttribute('aria-label', STR.toTitle); $('btnAbClose').setAttribute('aria-label', STR.toTitle);
     cv.setAttribute('aria-label', STR.aria); cv.setAttribute('role', 'img');
     buildScopes(); refreshSound(); refreshRecs(); buildAbout();
+    if (SUPPORT_URL && !$('btnSupport')) { var a = document.createElement('a'); a.id = 'btnSupport'; a.className = 'btn ghost small'; a.href = SUPPORT_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = STR.support; document.querySelector('.title-foot').appendChild(a); }
   }
   function buildScopes() {
     var box = $('scopeChips'); box.innerHTML = '';
@@ -2836,7 +2841,7 @@ button { font-family: inherit; }
       '<b>大きさの目盛り</b>：画面左下の目盛りは、いまの成長段階の体の大きさの目安です（卵は直径、植物は草丈や樹高）。おもな出典は、ナンキョクオキアミ Animal Diversity Web ほか、タイセイヨウダラ NOAA・ICES・FishBase、カタクチイワシ 京都府・茨城県の水産資料、アオウミガメ Animal Diversity Web・フロリダ国際大学、カイアシ類 Lebour (1916)・Marshall & Orr (1954)、ヒキガエル ナチュラリス生物多様性センター、ミツバチ フロリダ大学、イネ・ブタ 農林水産省、コムギ 長野県農業試験場、コナラ 石川県林業試験場。値は丸めてあり、出典の見当たらない段階は、前後の段階や近い仲間から見積もった目安です。',
       '<b>結果の数値</b>：「ここまで生き延びる割合」は、守る操作をしなかった場合（現実の統計どおり）に、同じように生まれたもののうち何割がその時点まで生きるかです。細菌は分裂してもう一方の娘として生き続けた場合も含めます。',
       '多くの値は「桁が合っている」レベルの推定で、研究によって数倍の幅があります。ウイルスは生物に含めていません。',
-      '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます（ここにはおもにデータの追加・修正を書きます）。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。2026-11-27 人間の生まれる国・地域を48から210に拡大。2026-11-30 成長段階ごとの体の大きさを追加。題名の数字は、データを足して1年の出生数の合計が変わると、それに合わせて変わります。'
+      '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます（ここにはおもにデータの追加・修正を書きます）。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。2026-11-27 人間の生まれる国・地域を48から210に拡大。2026-11-30 成長段階ごとの体の大きさを追加。同日、題名を「1.8×10³⁰分の1」から「生まれる確率」に変更。タイトル画面の数字（1年の出生数の合計）は、データを足すとそれに合わせて変わります。'
     ] : [
       '<b>Where the odds come from</b>: your next life is drawn by the number of new individuals born per year — cells from division for bacteria, eggs or young for animals, seeds for plants, spores for fungi. With these numbers, about ' + sci(W_ALL / YR) + ' lives begin on Earth every second. In the lottery, each bar is split by the real shares at that level, and bigger shares get bigger labels (very small shares show as thin lines). The result screen repeats these bars and marks where you landed.',
       '<b>Bacteria & archaea</b>: yearly cell production from Whitman, Coleman & Wiebe (1998) PNAS, “Prokaryotes: the unseen majority” (~1.7×10³⁰ cells/yr) split into open ocean, deep ocean, soil, subsurface and livestock guts. Cyanobacteria counts: Flombaum et al. (2013) PNAS; SAR11: Morris et al. (2002) Nature; human gut: Sender, Fuchs & Milo (2016) PLOS Biology. Shares within each group are rough estimates from typical observations.',
@@ -2847,7 +2852,7 @@ button { font-family: inherit; }
       '<b>The scale bar</b> (bottom left) shows a rough body size for your current life stage (eggs by diameter, plants by height). Main sources: Antarctic krill, Animal Diversity Web and others; Atlantic cod, NOAA, ICES and FishBase; Japanese anchovy, fisheries notes from Kyoto and Ibaraki prefectures; green turtle, Animal Diversity Web and Florida International University; copepods, Lebour (1916) and Marshall & Orr (1954); toad, Naturalis Biodiversity Center; honeybee, University of Florida; rice and pigs, Japan’s Ministry of Agriculture, Forestry and Fisheries; wheat, the Nagano Agricultural Experiment Station; konara oak, the Ishikawa Forest Experiment Station. Values are rounded; stages with no source found are estimated from the stages around them or from close relatives.',
       '<b>The numbers in your result</b>: “survive this long” is the share of those born like you who would live as long without protecting (the real statistics). For microbes, carrying on as one of the daughter cells after a division counts as surviving.',
       'Most numbers are order-of-magnitude estimates; studies differ by a factor of several. Viruses are not counted as living things here.',
-      '<b>Beta / changelog</b>: the data is still being built and will keep being added and corrected on this same page (this list mainly records changes to the data). 2026-11-25 first release (68 kinds). 2026-11-26 the result now lists real numbers instead of a score; the same day the title changed from “INOCHIKUJI” to “1 in 1.8×10³⁰”. 2026-11-27 human births now cover 210 countries and areas instead of 48. 2026-11-30 a body size for each life stage. The number in the title follows the total births per year in the data and will change as data is added.'
+      '<b>Beta / changelog</b>: the data is still being built and will keep being added and corrected on this same page (this list mainly records changes to the data). 2026-11-25 first release (68 kinds). 2026-11-26 the result now lists real numbers instead of a score; the same day the title changed from “INOCHIKUJI” to “1 in 1.8×10³⁰”. 2026-11-27 human births now cover 210 countries and areas instead of 48. 2026-11-30 a body size for each life stage; the same day the title changed from “1 in 1.8×10³⁰” to “Odds of Being Born”. The number on the title screen follows the total births per year in the data and will change as data is added.'
     ];
     var body = $('abBody'); body.innerHTML = '';
     P.forEach(function (h) { var p = document.createElement('p'); p.className = 'src'; p.innerHTML = h; body.appendChild(p); });

@@ -1,9 +1,11 @@
-# 1.8×10³⁰分の1 — 全生物転生シミュレーター
+# 生まれる確率 — 全生物転生シミュレーター
+
+（2026-11-30 に「1.8×10³⁰分の1」から改題）
 
 地球で1年に生まれる約1.8×10³⁰の命（細菌・古細菌・原生生物・菌類・植物・動物・人間）の中から、**現実の出生数の比率どおり**にひとつへ生まれ変わり、その一生を生きるブラウザゲームです。
 `index.html` 1ファイルだけで動き、外部のライブラリ・画像・音源・通信は使いません。スマホの縦画面向けで、PC でも遊べます。
 
-*A browser game: be reborn as one of the ~1.8×10³⁰ lives born on Earth each year, with real-world odds, and live that life. Japanese and English (follows the browser language).*
+*Odds of Being Born — a browser game: be reborn as one of the ~1.8×10³⁰ lives born on Earth each year, with real-world odds, and live that life. Japanese and English (follows the browser language).*
 
 ## 遊び方
 
@@ -29,3 +31,5 @@
 - `CHANGELOG.md` — 変更履歴
 - `TODO.md` — 次の改良候補
 - `artifact-version.txt` — 取り込み・公開した artifact の版
+- `sitemap.xml` — Google Search Console に送るサイトマップ
+- `store/` — itch.io などに公開するときの説明文・画像と手順（`store/itch-io.md`）
