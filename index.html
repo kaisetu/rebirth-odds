@@ -163,6 +163,15 @@ button { font-family: inherit; }
 .facts dd b { color: var(--gold); }
 .facts dd em { color: var(--mint); font-style: normal; }
 .facts dd small { color: var(--mist); font-weight: 700; }
+/* result: the lottery path, one small bar per level (same parts and colours as the draw; the pointer marks the hit) */
+.rp { display: block; }
+.rp + .rp { margin-top: .3em; }
+.rp-bar { position: relative; display: block; height: .55em; margin: .3em 0 .15em; }
+.rp-seg { display: flex; width: 100%; height: 100%; border-radius: .28em; overflow: hidden; background: rgba(241, 244, 251, .06); box-shadow: inset 0 0 0 1px rgba(241, 244, 251, .1); }
+.rp-seg i { flex: none; height: 100%; opacity: .22; }
+.rp-seg i + i { box-shadow: inset 1px 0 0 rgba(6, 10, 20, .6); }
+.rp-seg i.win { opacity: 1; }
+.rp-ptr { position: absolute; top: -.25em; bottom: -.25em; left: 0; width: .18em; margin-left: -.09em; border-radius: .09em; background: var(--paper); box-shadow: 0 0 0 1px rgba(6, 10, 20, .75); }
 .srcline { width: 100%; margin: 0; font-size: .64em; line-height: 1.5; color: var(--mist); text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
 .res-actions { position: sticky; bottom: -1.1em; width: calc(100% + 2.2em); margin: 0 -1.1em -1.1em; padding: .7em 1.1em 1em; display: grid; gap: .5em; background: linear-gradient(180deg, rgba(9, 14, 28, 0) 0%, rgba(9, 14, 28, .96) 22%); }
 .beta { font-size: .62em; font-weight: 800; color: var(--gold); letter-spacing: .04em; }
@@ -174,7 +183,8 @@ button { font-family: inherit; }
 #result .card { overflow-y: auto; }
 
 /* zukan & data */
-.sheet { width: min(100%, 22em); height: 100%; display: flex; flex-direction: column; gap: .6em; padding: 1em .9em; border-radius: 1em; background: var(--veil); border: 1px solid var(--hair); }
+/* opaque: long text is read here, and the title or result screen underneath must not show through */
+.sheet { width: min(100%, 22em); height: 100%; display: flex; flex-direction: column; gap: .6em; padding: 1em .9em; border-radius: 1em; background: rgb(9, 14, 28); border: 1px solid var(--hair); }
 .sheet-h { display: flex; align-items: center; gap: .6em; }
 .sheet-h h2 { margin: 0; flex: 1; text-align: left; font: 800 1.05em/1.2 var(--font-body); color: var(--mint); }
 .sheet-sub { margin: 0; font-size: .72em; color: var(--mist); text-align: left; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
@@ -184,8 +194,10 @@ button { font-family: inherit; }
 .zk .dot { width: .65em; height: .65em; border-radius: 50%; }
 .zk .nm { font-size: .8em; font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
 .zk .pr { font: 800 .72em/1 var(--font-num); color: var(--gold); white-space: nowrap; }
-.zk .more { grid-column: 2 / 4; font-size: .72em; line-height: 1.55; color: var(--paper); display: none; word-break: keep-all; overflow-wrap: anywhere; }
+.zk .more { grid-column: 2 / 4; font-size: .72em; line-height: 1.55; color: var(--paper); display: none; word-break: normal; line-break: strict; overflow-wrap: anywhere; text-wrap: pretty; }
 .zk.open .more { display: block; }
+.zk .zk-fact { display: block; margin-bottom: .3em; }
+.zk .zk-num { display: block; color: var(--mist); word-break: keep-all; }
 .zk.unk .nm { color: var(--mist); }
 /* long paragraphs: fill each line (keep-all would only break at punctuation and leave ragged gaps) */
 .src { font-size: .72em; line-height: 1.6; color: var(--paper); margin: 0; word-break: normal; line-break: strict; overflow-wrap: anywhere; text-wrap: pretty; }
@@ -721,7 +733,8 @@ button { font-family: inherit; }
   /* =========================================================
      Data: lives. w = births (new individuals) per year on Earth.
      Stage: n name, T real duration (s), S survival through it, g game seconds,
-     c causes, act can protect, off why not, end next|div|loop|fork|die, rep offspring per stage
+     c causes, act can protect, off why not, end next|div|loop|fork|die, rep offspring per stage,
+     sz body size at this stage for the scale bar (eggs: diameter, plants: height; default: the kind's size)
      ========================================================= */
   function st(n, T, S, g, o) { var s = { n: n, T: T, S: S, g: g }; for (var k in o) s[k] = o[k]; return s; }
   /* a single-celled life: grow, then divide (in a steady population about half divide, half die) */
@@ -852,17 +865,17 @@ button { font-family: inherit; }
       st: [
         st(['空を舞う胞子', 'Airborne spore'], DAY, 0.05, 6, { c: [['badland', 0.6], ['uv', 0.4]], off: 'spore' }),
         st(['発芽', 'Germinating'], DAY, 0.01, 6, { c: [['compete', 0.5], ['starveC', 0.3], ['grazed', 0.2]], off: 'spore', env: 'soil', look: 'germ' }),
-        st(['コロニーを広げる', 'Growing a colony'], 10 * DAY, 0.0002, 8, { c: [['compete', 0.6], ['grazed', 0.2], ['dry', 0.2]], off: 'still', env: 'soil', look: 'hypha' }),
-        st(['胞子を作る', 'Making spores'], 20 * DAY, 0.5, 8, { c: [['compete', 0.5], ['dry', 0.5]], off: 'still', env: 'soil', look: 'hypha', rep: 1e7, end: 'die', dc: 'colonyEnd' })
+        st(['コロニーを広げる', 'Growing a colony'], 10 * DAY, 0.0002, 8, { c: [['compete', 0.6], ['grazed', 0.2], ['dry', 0.2]], off: 'still', env: 'soil', look: 'hypha', sz: '2 cm' }),
+        st(['胞子を作る', 'Making spores'], 20 * DAY, 0.5, 8, { c: [['compete', 0.5], ['dry', 0.5]], off: 'still', env: 'soil', look: 'hypha', rep: 1e7, end: 'die', dc: 'colonyEnd', sz: '5 cm' })
       ], src: 'E07', est: 1 },
     { id: 'mush', k: 'fun', g: 'spore', w: 2.6e23, n: ['キノコの胞子（担子菌）', 'Mushroom spore (basidiomycete)'], hab: ['森の空気', 'forest air'], env: 'air', look: 'spore', col: '#c79a6a', size: '8 µm',
       fact: ['1本のキノコは数十億個もの胞子を飛ばすことがある', 'A single mushroom can release billions of spores'],
       st: [
         st(['空を舞う胞子', 'Airborne spore'], 8 * HR, 0.02, 6, { c: [['badland', 0.6], ['uv', 0.4]], off: 'spore' }),
         st(['発芽', 'Germinating'], 5 * DAY, 0.005, 6, { c: [['compete', 0.5], ['starveC', 0.3], ['grazed', 0.2]], off: 'spore', env: 'forest', look: 'germ' }),
-        st(['菌糸をのばす', 'Spreading hyphae'], YR, 0.0001, 8, { c: [['compete', 0.4], ['noMate', 0.4], ['grazed', 0.2]], off: 'still', env: 'forest', look: 'hypha' }),
-        st(['きのこを出す', 'Fruiting'], 3 * YR, 0.05, 8, { c: [['compete', 0.5], ['drought', 0.5]], off: 'still', env: 'forest', look: 'mush', rep: 2e9 }),
-        st(['大きな菌糸体', 'A large mycelium'], YR, 0.85, 3, { c: [['compete', 0.6], ['drought', 0.4]], off: 'still', env: 'forest', look: 'mush', loop: 30, rep: 1e9, end: 'die', dc: 'old' })
+        st(['菌糸をのばす', 'Spreading hyphae'], YR, 0.0001, 8, { c: [['compete', 0.4], ['noMate', 0.4], ['grazed', 0.2]], off: 'still', env: 'forest', look: 'hypha', sz: '10 cm' }),
+        st(['きのこを出す', 'Fruiting'], 3 * YR, 0.05, 8, { c: [['compete', 0.5], ['drought', 0.5]], off: 'still', env: 'forest', look: 'mush', rep: 2e9, sz: ['きのこ 10 cm', 'mushroom 10 cm'] }),
+        st(['大きな菌糸体', 'A large mycelium'], YR, 0.85, 3, { c: [['compete', 0.6], ['drought', 0.4]], off: 'still', env: 'forest', look: 'mush', loop: 30, rep: 1e9, end: 'die', dc: 'old', sz: ['菌糸体 5 m', 'mycelium 5 m'] })
       ], src: 'E07', est: 1 },
     /* ---------- plants ---------- */
     { id: 'grass', k: 'pla', g: 'wild', w: 2.5e17, n: ['野の草の種', 'Wild grass seed'], hab: ['草原', 'a meadow'], env: 'field', look: 'gseed', col: '#d8c37a', size: '2 mm',
@@ -870,127 +883,127 @@ button { font-family: inherit; }
       st: [
         st(['種が散らばる', 'Dispersal'], 7 * DAY, 0.5, 6, { c: [['seedEat', 0.7], ['rot', 0.3]], off: 'seed' }),
         st(['土の中で眠る', 'Waiting in the soil'], YR, 0.3, 7, { c: [['rot', 0.6], ['seedEat', 0.4]], off: 'seed' }),
-        st(['芽を出す', 'Germinating'], 14 * DAY, 0.3, 6, { c: [['drought', 0.5], ['rot', 0.5]], off: 'seed', look: 'sprout' }),
-        st(['芽生え', 'Seedling'], 60 * DAY, 0.05, 7, { c: [['shade', 0.5], ['drought', 0.3], ['browse', 0.2]], off: 'still', look: 'sprout' }),
-        st(['株になる', 'Becoming a plant'], YR, 0.3, 7, { c: [['shade', 0.4], ['drought', 0.4], ['browse', 0.2]], off: 'still', look: 'grass' }),
-        st(['毎年、種を実らせる', 'Seeding every year'], YR, 0.7, 3, { c: [['drought', 0.5], ['browse', 0.3], ['disease', 0.2]], off: 'still', look: 'grass', loop: 8, rep: 2000, end: 'die', dc: 'oldPlant' })
+        st(['芽を出す', 'Germinating'], 14 * DAY, 0.3, 6, { c: [['drought', 0.5], ['rot', 0.5]], off: 'seed', look: 'sprout', sz: '1 cm' }),
+        st(['芽生え', 'Seedling'], 60 * DAY, 0.05, 7, { c: [['shade', 0.5], ['drought', 0.3], ['browse', 0.2]], off: 'still', look: 'sprout', sz: '5 cm' }),
+        st(['株になる', 'Becoming a plant'], YR, 0.3, 7, { c: [['shade', 0.4], ['drought', 0.4], ['browse', 0.2]], off: 'still', look: 'grass', sz: '30 cm' }),
+        st(['毎年、種を実らせる', 'Seeding every year'], YR, 0.7, 3, { c: [['drought', 0.5], ['browse', 0.3], ['disease', 0.2]], off: 'still', look: 'grass', loop: 8, rep: 2000, end: 'die', dc: 'oldPlant', sz: '50 cm' })
       ], src: 'est', est: 1 },
     { id: 'tree', k: 'pla', g: 'wild', w: 5e16, n: ['どんぐり（コナラなど）', 'Acorn (oak)'], hab: ['雑木林', 'a woodland'], env: 'forest', look: 'acorn', col: '#c08a4a', size: '2 cm',
       fact: ['カケスやネズミが運んで埋め、食べ忘れたものが芽を出すことがある', 'Jays and mice bury acorns; the forgotten ones may sprout'],
       st: [
         st(['落ちたどんぐり', 'A fallen acorn'], 30 * DAY, 0.3, 6, { c: [['seedMouse', 0.7], ['rot', 0.3]], off: 'seed' }),
         st(['冬を越す', 'Overwintering'], 150 * DAY, 0.4, 6, { c: [['seedMouse', 0.6], ['rot', 0.4]], off: 'seed' }),
-        st(['芽を出す', 'Germinating'], 30 * DAY, 0.6, 5, { c: [['drought', 0.5], ['rot', 0.5]], off: 'seed', look: 'sprout' }),
-        st(['芽生え', 'Seedling'], YR, 0.15, 7, { c: [['shade', 0.5], ['browse', 0.5]], off: 'still', look: 'sprout' }),
-        st(['若木', 'Sapling'], 20 * YR, 0.003, 8, { c: [['shade', 0.7], ['browse', 0.2], ['disease', 0.1]], off: 'still', look: 'sapling' }),
-        st(['大きな木', 'A grown tree'], 150 * YR, 0.15, 9, { c: [['storm', 0.4], ['disease', 0.4], ['drought', 0.2]], off: 'still', look: 'tree', rep: 200000, end: 'die', dc: 'oldPlant' })
+        st(['芽を出す', 'Germinating'], 30 * DAY, 0.6, 5, { c: [['drought', 0.5], ['rot', 0.5]], off: 'seed', look: 'sprout', sz: '5 cm' }),
+        st(['芽生え', 'Seedling'], YR, 0.15, 7, { c: [['shade', 0.5], ['browse', 0.5]], off: 'still', look: 'sprout', sz: '20 cm' }),
+        st(['若木', 'Sapling'], 20 * YR, 0.003, 8, { c: [['shade', 0.7], ['browse', 0.2], ['disease', 0.1]], off: 'still', look: 'sapling', sz: '3 m' }),
+        st(['大きな木', 'A grown tree'], 150 * YR, 0.15, 9, { c: [['storm', 0.4], ['disease', 0.4], ['drought', 0.2]], off: 'still', look: 'tree', rep: 200000, end: 'die', dc: 'oldPlant', sz: '20 m' })
       ], src: 'est', est: 1 },
     { id: 'rice', k: 'pla', g: 'crop', w: 3.1e16, n: ['イネ（お米のつぶ）', 'Rice grain'], hab: ['田んぼ', 'a rice paddy'], env: 'paddy', look: 'grain', col: '#f0e2b0', size: '7 mm',
       fact: ['収穫された米のうち、翌年の種もみとしてまかれるのはほんの一部', 'Only a small share of harvested rice is kept to be sown next year'],
       st: [
         st(['穂の中で実る', 'Ripening in the ear'], 30 * DAY, 0.95, 7, { c: [['birdGrain', 1]], off: 'seed', end: 'fork', fork: [[0.9, 'die', 'eatenRice'], [0.08, 'die', 'lostGrain'], [0.02, 1]] }),
         st(['種もみとして冬を越す', 'Kept as seed over winter'], 150 * DAY, 0.95, 5, { c: [['lostGrain', 1]], off: 'seed', env: 'barn' }),
-        st(['苗になり、田に植えられる', 'Seedling, planted out'], 40 * DAY, 0.92, 6, { c: [['disease', 0.5], ['weather', 0.5]], off: 'still', look: 'sprout' }),
-        st(['育って実を結ぶ', 'Growing and setting grain'], 100 * DAY, 0.9, 7, { c: [['disease', 0.4], ['weather', 0.3], ['parasite', 0.3]], off: 'still', look: 'riceplant', rep: 1500, end: 'die', dc: 'harvestPlant' })
+        st(['苗になり、田に植えられる', 'Seedling, planted out'], 40 * DAY, 0.92, 6, { c: [['disease', 0.5], ['weather', 0.5]], off: 'still', look: 'sprout', sz: '15 cm' }),
+        st(['育って実を結ぶ', 'Growing and setting grain'], 100 * DAY, 0.9, 7, { c: [['disease', 0.4], ['weather', 0.3], ['parasite', 0.3]], off: 'still', look: 'riceplant', rep: 1500, end: 'die', dc: 'harvestPlant', sz: '1 m' })
       ], src: 'est', est: 1 },
     { id: 'wheat', k: 'pla', g: 'crop', w: 2e16, n: ['コムギ（麦のつぶ）', 'Wheat grain'], hab: ['小麦畑', 'a wheat field'], env: 'field', look: 'grain', col: '#e8c27a', size: '6 mm',
       fact: ['パンや麺になって、世界の食事のカロリーの約2割を支える', 'As bread and noodles it supplies about a fifth of the world’s calories'],
       st: [
         st(['穂の中で実る', 'Ripening in the ear'], 30 * DAY, 0.95, 7, { c: [['birdGrain', 1]], off: 'seed', end: 'fork', fork: [[0.88, 'die', 'eatenWheat'], [0.09, 'die', 'lostGrain'], [0.03, 1]] }),
         st(['種として保存される', 'Stored as seed'], 120 * DAY, 0.95, 5, { c: [['lostGrain', 1]], off: 'seed', env: 'barn' }),
-        st(['芽を出し、冬を越す', 'Sprouting and overwintering'], 150 * DAY, 0.9, 6, { c: [['cold', 0.5], ['disease', 0.5]], off: 'still', look: 'sprout' }),
-        st(['育って実を結ぶ', 'Growing and setting grain'], 90 * DAY, 0.9, 7, { c: [['disease', 0.4], ['drought', 0.3], ['parasite', 0.3]], off: 'still', look: 'grass', rep: 50, end: 'die', dc: 'harvestPlant' })
+        st(['芽を出し、冬を越す', 'Sprouting and overwintering'], 150 * DAY, 0.9, 6, { c: [['cold', 0.5], ['disease', 0.5]], off: 'still', look: 'sprout', sz: '15 cm' }),
+        st(['育って実を結ぶ', 'Growing and setting grain'], 90 * DAY, 0.9, 7, { c: [['disease', 0.4], ['drought', 0.3], ['parasite', 0.3]], off: 'still', look: 'grass', rep: 50, end: 'die', dc: 'harvestPlant', sz: '90 cm' })
       ], src: 'est', est: 1 },
     /* ---------- animals ---------- */
     { id: 'nema', k: 'ani', g: 'nema', w: 4.4e21, n: ['土の線虫', 'Soil nematode'], hab: ['畑や森の土', 'field and forest soil'], env: 'soil', look: 'worm', col: '#f0e6d0', size: '0.5 mm',
       fact: ['土の線虫は地球全体で約4.4×10²⁰匹、人ひとりあたり約570億匹（van den Hoogen et al. 2019）', 'About 4.4×10²⁰ soil nematodes on Earth — some 57 billion per person (van den Hoogen et al. 2019)'],
       st: [
-        st(['卵', 'Egg'], 2 * DAY, 0.6, 5, { c: [['mite', 0.5], ['parasite', 0.2], ['dry', 0.3]], off: 'egg', look: 'egg' }),
-        st(['幼虫', 'Juvenile'], 10 * DAY, 0.02, 10, { c: [['mite', 0.35], ['trap', 0.25], ['dry', 0.2], ['starve', 0.1], ['disease', 0.1]], act: true }),
+        st(['卵', 'Egg'], 2 * DAY, 0.6, 5, { c: [['mite', 0.5], ['parasite', 0.2], ['dry', 0.3]], off: 'egg', look: 'egg', sz: '50 µm' }),
+        st(['幼虫', 'Juvenile'], 10 * DAY, 0.02, 10, { c: [['mite', 0.35], ['trap', 0.25], ['dry', 0.2], ['starve', 0.1], ['disease', 0.1]], act: true, sz: '0.3 mm' }),
         st(['成虫：卵を産む', 'Adult, laying eggs'], 20 * DAY, 0.15, 10, { c: [['mite', 0.35], ['trap', 0.2], ['disease', 0.2], ['dry', 0.25]], act: true, rep: 200, end: 'die', dc: 'old' })
       ], src: 'H19', est: 1 },
     { id: 'seanema', k: 'ani', g: 'nema', w: 1e21, n: ['海底の線虫', 'Seafloor nematode'], hab: ['海底の泥', 'seafloor mud'], env: 'seafloor', look: 'worm', col: '#e8eef0', size: '1 mm',
       fact: ['海底の泥の中でも、いちばん数の多い動物は線虫であることが多い', 'In seafloor mud, the most numerous animals are usually nematodes'],
       st: [
-        st(['卵', 'Egg'], 5 * DAY, 0.5, 5, { c: [['meioEat', 0.6], ['eggFail', 0.4]], off: 'egg', look: 'egg' }),
-        st(['幼虫', 'Juvenile'], 40 * DAY, 0.06, 10, { c: [['meioEat', 0.6], ['disease', 0.2], ['starve', 0.2]], act: true }),
+        st(['卵', 'Egg'], 5 * DAY, 0.5, 5, { c: [['meioEat', 0.6], ['eggFail', 0.4]], off: 'egg', look: 'egg', sz: '50 µm' }),
+        st(['幼虫', 'Juvenile'], 40 * DAY, 0.06, 10, { c: [['meioEat', 0.6], ['disease', 0.2], ['starve', 0.2]], act: true, sz: '0.5 mm' }),
         st(['成虫：卵を産む', 'Adult, laying eggs'], 100 * DAY, 0.2, 10, { c: [['meioEat', 0.6], ['disease', 0.2], ['starve', 0.2]], act: true, rep: 50, end: 'die', dc: 'old' })
       ], src: 'est', est: 1 },
     { id: 'cope', k: 'ani', g: 'crus', w: 3e21, n: ['カイアシ類（コペポーダ）', 'Copepod'], hab: ['海の表層', 'the sunlit ocean'], env: 'ocean', look: 'cope', col: '#ffcf9a', size: '1 mm',
       fact: ['体長1mmほどの甲殻類。地球で最も数の多い動物のひとつ', 'Crustaceans about 1 mm long — among the most numerous animals on Earth'],
       st: [
-        st(['母が抱える卵', 'Egg carried by mother'], 3 * DAY, 0.8, 5, { c: [['fishEat', 0.6], ['eggFail', 0.4]], off: 'egg', look: 'egg' }),
-        st(['ノープリウス幼生', 'Nauplius larva'], 10 * DAY, 0.1, 9, { c: [['fishEat', 0.35], ['copeCanni', 0.2], ['jelly', 0.15], ['starve', 0.3]], act: true, look: 'naup' }),
-        st(['コペポダイト幼体', 'Copepodid'], 14 * DAY, 0.3, 9, { c: [['fishEat', 0.45], ['arrow', 0.2], ['jelly', 0.15], ['starve', 0.2]], act: true }),
+        st(['母が抱える卵', 'Egg carried by mother'], 3 * DAY, 0.8, 5, { c: [['fishEat', 0.6], ['eggFail', 0.4]], off: 'egg', look: 'egg', sz: '0.1 mm' }),
+        st(['ノープリウス幼生', 'Nauplius larva'], 10 * DAY, 0.1, 9, { c: [['fishEat', 0.35], ['copeCanni', 0.2], ['jelly', 0.15], ['starve', 0.3]], act: true, look: 'naup', sz: '0.2 mm' }),
+        st(['コペポダイト幼体', 'Copepodid'], 14 * DAY, 0.3, 9, { c: [['fishEat', 0.45], ['arrow', 0.2], ['jelly', 0.15], ['starve', 0.2]], act: true, sz: '0.5 mm' }),
         st(['成体：卵を産む', 'Adult, carrying eggs'], 40 * DAY, 0.1, 10, { c: [['fishEat', 0.5], ['arrow', 0.15], ['jelly', 0.15], ['disease', 0.2]], act: true, rep: 150, end: 'die', dc: 'old' })
       ], src: 'est', est: 1 },
     { id: 'krill', k: 'ani', g: 'crus', w: 5e16, n: ['ナンキョクオキアミ', 'Antarctic krill'], hab: ['南極海', 'the Southern Ocean'], env: 'polar', look: 'krill', col: '#ff9a8a', size: '5 cm',
       fact: ['南極海に約8×10¹⁴匹、総重量約3.8億トン（Atkinson et al. 2009）。卵は深く沈んでからふ化し、幼生は泳いで上がってくる', 'About 8×10¹⁴ of them, 379 million tonnes (Atkinson et al. 2009). Eggs sink deep to hatch; larvae swim back up'],
       st: [
-        st(['卵（深く沈んでふ化）', 'Egg, sinking deep to hatch'], 10 * DAY, 0.3, 6, { c: [['copeEat', 0.5], ['eggFail', 0.5]], off: 'egg', look: 'egg', env: 'deep' }),
-        st(['幼生（泳いで上へ）', 'Larva, swimming up'], 21 * DAY, 0.2, 7, { c: [['copeEat', 0.3], ['starve', 0.4], ['jelly', 0.3]], act: true, look: 'naup', env: 'deep' }),
-        st(['冬の幼生（海氷の下）', 'Winter larva under sea ice'], 150 * DAY, 0.02, 9, { c: [['iceWinter', 0.6], ['fishEat', 0.2], ['jelly', 0.2]], act: true, look: 'krillj' }),
-        st(['若いオキアミ', 'Juvenile krill'], 1.5 * YR, 0.3, 9, { c: [['penguin', 0.3], ['whale', 0.2], ['fishEat', 0.2], ['seal', 0.1], ['starve', 0.2]], act: true }),
+        st(['卵（深く沈んでふ化）', 'Egg, sinking deep to hatch'], 10 * DAY, 0.3, 6, { c: [['copeEat', 0.5], ['eggFail', 0.5]], off: 'egg', look: 'egg', env: 'deep', sz: '0.6 mm' }),
+        st(['幼生（泳いで上へ）', 'Larva, swimming up'], 21 * DAY, 0.2, 7, { c: [['copeEat', 0.3], ['starve', 0.4], ['jelly', 0.3]], act: true, look: 'naup', env: 'deep', sz: '1 mm' }),
+        st(['冬の幼生（海氷の下）', 'Winter larva under sea ice'], 150 * DAY, 0.02, 9, { c: [['iceWinter', 0.6], ['fishEat', 0.2], ['jelly', 0.2]], act: true, look: 'krillj', sz: '7 mm' }),
+        st(['若いオキアミ', 'Juvenile krill'], 1.5 * YR, 0.3, 9, { c: [['penguin', 0.3], ['whale', 0.2], ['fishEat', 0.2], ['seal', 0.1], ['starve', 0.2]], act: true, sz: '3 cm' }),
         st(['成体：毎夏、数千個の卵', 'Adult, thousands of eggs each summer'], YR, 0.45, 3.5, { c: [['penguin', 0.3], ['whale', 0.25], ['fishEat', 0.15], ['seal', 0.1], ['net', 0.05], ['disease', 0.15]], act: true, loop: 4, rep: 3000, end: 'die', dc: 'old' })
       ], src: 'A09', est: 1 },
     { id: 'shrimp', k: 'ani', g: 'crus', w: 1e12, n: ['養殖エビ（バナメイエビなど）', 'Farmed shrimp'], hab: ['熱帯の養殖池', 'a tropical shrimp farm'], env: 'tank', look: 'shrimp', col: '#ffc0a8', size: '12 cm',
       fact: ['養殖の甲殻類は1年に約6300億匹が食用にされていると推定される（fishcount, 2022）', 'An estimated 630 billion farmed crustaceans are killed for food each year (fishcount, 2022)'],
       st: [
-        st(['卵', 'Egg'], DAY, 0.5, 4, { c: [['hatchFail', 1]], off: 'egg', look: 'egg' }),
-        st(['幼生（ノープリウス〜ミシス）', 'Larval stages'], 12 * DAY, 0.5, 6, { c: [['hatchFail', 1]], off: 'farm', look: 'naup' }),
-        st(['稚エビ', 'Postlarva'], 20 * DAY, 0.7, 6, { c: [['pondDie', 1]], off: 'farm' }),
+        st(['卵', 'Egg'], DAY, 0.5, 4, { c: [['hatchFail', 1]], off: 'egg', look: 'egg', sz: '0.2 mm' }),
+        st(['幼生（ノープリウス〜ミシス）', 'Larval stages'], 12 * DAY, 0.5, 6, { c: [['hatchFail', 1]], off: 'farm', look: 'naup', sz: '2 mm' }),
+        st(['稚エビ', 'Postlarva'], 20 * DAY, 0.7, 6, { c: [['pondDie', 1]], off: 'farm', sz: '1 cm' }),
         st(['養殖池で育つ', 'Growing in a pond'], 100 * DAY, 0.7, 8, { c: [['pondDie', 1]], off: 'farm', end: 'die', dc: 'harvestShrimp' })
       ], src: 'FC', est: 1 },
     { id: 'mite', k: 'ani', g: 'arth', w: 2e19, n: ['ササラダニ', 'Oribatid mite'], hab: ['森の落ち葉の下', 'under forest leaf litter'], env: 'soil', look: 'mite', col: '#a8744a', size: '0.5 mm',
       fact: ['土の節足動物の95%以上はダニとトビムシで、その3分の2がダニ（Rosenberg et al. 2023）', 'Mites and springtails make up over 95% of soil arthropods; two-thirds are mites (Rosenberg et al. 2023)'],
       st: [
-        st(['卵', 'Egg'], 20 * DAY, 0.6, 5, { c: [['parasite', 0.4], ['dry', 0.3], ['mite', 0.3]], off: 'egg', look: 'egg' }),
-        st(['幼虫', 'Larva'], 20 * DAY, 0.5, 7, { c: [['mite', 0.4], ['antEat', 0.2], ['dry', 0.2], ['parasite', 0.2]], act: true }),
-        st(['若虫', 'Nymph'], 120 * DAY, 0.5, 8, { c: [['mite', 0.4], ['antEat', 0.2], ['dry', 0.2], ['parasite', 0.2]], act: true }),
+        st(['卵', 'Egg'], 20 * DAY, 0.6, 5, { c: [['parasite', 0.4], ['dry', 0.3], ['mite', 0.3]], off: 'egg', look: 'egg', sz: '0.15 mm' }),
+        st(['幼虫', 'Larva'], 20 * DAY, 0.5, 7, { c: [['mite', 0.4], ['antEat', 0.2], ['dry', 0.2], ['parasite', 0.2]], act: true, sz: '0.2 mm' }),
+        st(['若虫', 'Nymph'], 120 * DAY, 0.5, 8, { c: [['mite', 0.4], ['antEat', 0.2], ['dry', 0.2], ['parasite', 0.2]], act: true, sz: '0.3 mm' }),
         st(['成虫', 'Adult'], 1.5 * YR, 0.3, 10, { c: [['mite', 0.3], ['antEat', 0.2], ['beetle', 0.2], ['disease', 0.3]], act: true, rep: 20, end: 'die', dc: 'old' })
       ], src: 'R23', est: 1 },
     { id: 'colle', k: 'ani', g: 'arth', w: 1.2e19, n: ['トビムシ', 'Springtail'], hab: ['草地の土', 'meadow soil'], env: 'soil', look: 'colle', col: '#c8d0e8', size: '1 mm',
       fact: ['おなかのバネで跳ねて逃げる。土の中に約3×10¹⁸匹（Rosenberg et al. 2023）', 'Escapes by springing with a catapult under its belly; ~3×10¹⁸ in soils (Rosenberg et al. 2023)'],
       st: [
-        st(['卵', 'Egg'], 10 * DAY, 0.5, 5, { c: [['mite', 0.4], ['rot', 0.3], ['dry', 0.3]], off: 'egg', look: 'egg' }),
-        st(['幼体', 'Juvenile'], 40 * DAY, 0.15, 9, { c: [['mite', 0.35], ['spider', 0.15], ['antEat', 0.2], ['dry', 0.3]], act: true }),
+        st(['卵', 'Egg'], 10 * DAY, 0.5, 5, { c: [['mite', 0.4], ['rot', 0.3], ['dry', 0.3]], off: 'egg', look: 'egg', sz: '0.1 mm' }),
+        st(['幼体', 'Juvenile'], 40 * DAY, 0.15, 9, { c: [['mite', 0.35], ['spider', 0.15], ['antEat', 0.2], ['dry', 0.3]], act: true, sz: '0.5 mm' }),
         st(['成体：卵を産む', 'Adult, laying eggs'], 120 * DAY, 0.1, 10, { c: [['mite', 0.35], ['spider', 0.15], ['antEat', 0.2], ['dry', 0.3]], act: true, rep: 200, end: 'die', dc: 'old' })
       ], src: 'R23', est: 1 },
     { id: 'termite', k: 'ani', g: 'arth', w: 2.4e17, n: ['シロアリ（働きアリ）', 'Termite (worker)'], hab: ['倒木の中の巣', 'a nest in fallen wood'], env: 'colony', look: 'termite', col: '#f2e6cc', size: '5 mm',
       fact: ['土の節足動物の重さの約4割はシロアリ（Rosenberg et al. 2023）', 'Termites make up about 40% of the weight of soil arthropods (Rosenberg et al. 2023)'],
       st: [
-        st(['卵', 'Egg'], 30 * DAY, 0.8, 5, { c: [['disease', 0.5], ['eatenEgg', 0.5]], off: 'egg', look: 'egg' }),
-        st(['幼虫', 'Nymph'], 60 * DAY, 0.8, 6, { c: [['disease', 1]], off: 'baby' }),
+        st(['卵', 'Egg'], 30 * DAY, 0.8, 5, { c: [['disease', 0.5], ['eatenEgg', 0.5]], off: 'egg', look: 'egg', sz: '0.5 mm' }),
+        st(['幼虫', 'Nymph'], 60 * DAY, 0.8, 6, { c: [['disease', 1]], off: 'baby', sz: '2 mm' }),
         st(['働きシロアリ', 'Worker'], 1.5 * YR, 0.2, 10, { c: [['antEat', 0.5], ['disease', 0.3], ['birdEat', 0.2]], act: true, ad: 1, end: 'die', dc: 'old' })
       ], src: 'R23', est: 1 },
     { id: 'ant', k: 'ani', g: 'arth', w: 1e17, n: ['アリ', 'Ant'], hab: ['草地の地下の巣', 'an underground nest in a meadow'], env: 'colony', look: 'ant', col: '#4a3a30', size: '5 mm',
       fact: ['地表と落ち葉の中だけで約5×10¹⁶匹と推定されている（Rosenberg et al. 2023）', 'About 5×10¹⁶ live in soil and leaf litter alone (Rosenberg et al. 2023)'],
       st: [
-        st(['卵（巣の中）', 'Egg in the nest'], 14 * DAY, 0.7, 5, { c: [['eatenEgg', 1]], off: 'egg', look: 'egg' }),
-        st(['幼虫', 'Larva'], 20 * DAY, 0.8, 6, { c: [['disease', 0.6], ['eatenEgg', 0.4]], off: 'baby', look: 'larva' }),
-        st(['さなぎ', 'Pupa'], 14 * DAY, 0.9, 5, { c: [['disease', 1]], off: 'still', look: 'pupa', end: 'fork', fork: [[0.92, 3], [0.06, 5], [0.02, 7]] }),
+        st(['卵（巣の中）', 'Egg in the nest'], 14 * DAY, 0.7, 5, { c: [['eatenEgg', 1]], off: 'egg', look: 'egg', sz: '0.5 mm' }),
+        st(['幼虫', 'Larva'], 20 * DAY, 0.8, 6, { c: [['disease', 0.6], ['eatenEgg', 0.4]], off: 'baby', look: 'larva', sz: '3 mm' }),
+        st(['さなぎ', 'Pupa'], 14 * DAY, 0.9, 5, { c: [['disease', 1]], off: 'still', look: 'pupa', end: 'fork', fork: [[0.92, 3], [0.06, 5], [0.02, 7]], sz: '4 mm' }),
         st(['働きアリ：巣の中の仕事', 'Worker: nest duties'], 60 * DAY, 0.85, 7, { c: [['disease', 0.5], ['antEat', 0.5]], act: true, ad: 1 }),
         st(['働きアリ：エサ集め', 'Worker: foraging'], 120 * DAY, 0.2, 10, { c: [['spider', 0.3], ['birdEat', 0.2], ['antEat', 0.3], ['lostOut', 0.2]], act: true, env: 'field', end: 'die', dc: 'old' }),
         st(['オスアリ', 'Male ant'], 30 * DAY, 0.9, 5, { c: [['disease', 1]], off: 'still', look: 'antw', ad: 1 }),
         st(['結婚飛行（オス）', 'Nuptial flight (male)'], DAY, 0.2, 6, { c: [['birdEat', 0.6], ['spider', 0.2], ['weather', 0.2]], act: true, look: 'antw', env: 'sky', end: 'die', dc: 'afterMate' }),
-        st(['結婚飛行（女王）', 'Nuptial flight (queen)'], DAY, 0.2, 6, { c: [['birdEat', 0.6], ['spider', 0.2], ['weather', 0.2]], act: true, look: 'antw', env: 'sky', ad: 1 }),
-        st(['ひとりで巣作り', 'Founding a nest alone'], 60 * DAY, 0.05, 8, { c: [['antEat', 0.5], ['starve', 0.3], ['queenFail', 0.2]], act: true, look: 'queen' }),
-        st(['女王アリ：卵を産み続ける', 'Queen, laying eggs'], YR, 0.85, 3, { c: [['disease', 0.4], ['antEat', 0.6]], off: 'still', look: 'queen', loop: 20, rep: 5000, end: 'die', dc: 'old' })
+        st(['結婚飛行（女王）', 'Nuptial flight (queen)'], DAY, 0.2, 6, { c: [['birdEat', 0.6], ['spider', 0.2], ['weather', 0.2]], act: true, look: 'antw', env: 'sky', ad: 1, sz: '9 mm' }),
+        st(['ひとりで巣作り', 'Founding a nest alone'], 60 * DAY, 0.05, 8, { c: [['antEat', 0.5], ['starve', 0.3], ['queenFail', 0.2]], act: true, look: 'queen', sz: '9 mm' }),
+        st(['女王アリ：卵を産み続ける', 'Queen, laying eggs'], YR, 0.85, 3, { c: [['disease', 0.4], ['antEat', 0.6]], off: 'still', look: 'queen', loop: 20, rep: 5000, end: 'die', dc: 'old', sz: '9 mm' })
       ], src: 'R23', est: 1 },
     { id: 'mosq', k: 'ani', g: 'arth', w: 1e16, n: ['カ（蚊）', 'Mosquito'], hab: ['町の水たまり', 'a puddle in town'], env: 'pond', look: 'mosq', col: '#4c4c58', size: '5 mm',
       fact: ['血を吸うのはメスだけ。卵を育てるのに血のたんぱく質が必要', 'Only females bite: they need the protein in blood to make eggs'],
       st: [
-        st(['水面の卵', 'Egg on the water'], 2 * DAY, 0.6, 5, { c: [['dry', 0.5], ['fishEat', 0.5]], off: 'egg', look: 'egg' }),
-        st(['ボウフラ（幼虫）', 'Wriggler (larva)'], 8 * DAY, 0.04, 9, { c: [['fishEat', 0.35], ['yago', 0.3], ['pondDry', 0.2], ['starve', 0.15]], act: true, look: 'wiggler' }),
-        st(['オニボウフラ（さなぎ）', 'Tumbler (pupa)'], 2 * DAY, 0.8, 5, { c: [['fishEat', 0.5], ['yago', 0.5]], act: true, look: 'mpupa', end: 'fork', fork: [[0.5, 3], [0.5, 4]] }),
+        st(['水面の卵', 'Egg on the water'], 2 * DAY, 0.6, 5, { c: [['dry', 0.5], ['fishEat', 0.5]], off: 'egg', look: 'egg', sz: '0.7 mm' }),
+        st(['ボウフラ（幼虫）', 'Wriggler (larva)'], 8 * DAY, 0.04, 9, { c: [['fishEat', 0.35], ['yago', 0.3], ['pondDry', 0.2], ['starve', 0.15]], act: true, look: 'wiggler', sz: '6 mm' }),
+        st(['オニボウフラ（さなぎ）', 'Tumbler (pupa)'], 2 * DAY, 0.8, 5, { c: [['fishEat', 0.5], ['yago', 0.5]], act: true, look: 'mpupa', end: 'fork', fork: [[0.5, 3], [0.5, 4]], sz: '4 mm' }),
         st(['メスの成虫：血を吸って産卵', 'Female adult: biting and laying'], 21 * DAY, 0.1, 10, { c: [['swat', 0.25], ['birdEat', 0.2], ['batEat', 0.2], ['spider', 0.15], ['weather', 0.2]], act: true, env: 'town', rep: 300, end: 'die', dc: 'old' }),
         st(['オスの成虫（血は吸わない）', 'Male adult (does not bite)'], 10 * DAY, 0.15, 8, { ad: 1, c: [['birdEat', 0.3], ['batEat', 0.3], ['spider', 0.2], ['weather', 0.2]], act: true, env: 'town', end: 'die', dc: 'old' })
       ], src: 'est', est: 1 },
     { id: 'bee', k: 'ani', g: 'arth', w: 1.5e13, n: ['ミツバチ（働きバチ）', 'Honeybee (worker)'], hab: ['養蜂の巣箱', 'a beekeeper’s hive'], env: 'hive', look: 'bee', col: '#f0b840', size: '12 mm',
       fact: ['夏の働きバチの寿命は1か月半ほど。巣の外で働き始めると危険が一気に増える。子は産まない', 'A summer worker lives about six weeks; danger jumps once she starts foraging. Workers do not breed'],
       st: [
-        st(['卵', 'Egg'], 3 * DAY, 0.95, 4, { c: [['hiveLost', 1]], off: 'egg', look: 'egg' }),
-        st(['幼虫（育児バチが世話）', 'Larva (fed by nurses)'], 6 * DAY, 0.9, 5, { c: [['hiveLost', 1]], off: 'baby', look: 'larva' }),
+        st(['卵', 'Egg'], 3 * DAY, 0.95, 4, { c: [['hiveLost', 1]], off: 'egg', look: 'egg', sz: '1.5 mm' }),
+        st(['幼虫（育児バチが世話）', 'Larva (fed by nurses)'], 6 * DAY, 0.9, 5, { c: [['hiveLost', 1]], off: 'baby', look: 'larva', sz: '1 cm' }),
         st(['さなぎ', 'Pupa'], 12 * DAY, 0.95, 5, { c: [['hiveLost', 1]], off: 'still', look: 'pupa' }),
         st(['内勤バチ', 'House bee'], 20 * DAY, 0.9, 7, { c: [['hiveLost', 0.6], ['wasp', 0.4]], act: true, ad: 1 }),
         st(['外勤バチ（花へ）', 'Forager'], 20 * DAY, 0.25, 10, { c: [['birdEat', 0.25], ['wasp', 0.25], ['spider', 0.15], ['lostOut', 0.2], ['weather', 0.15]], act: true, env: 'field', end: 'die', dc: 'old' })
@@ -998,73 +1011,73 @@ button { font-family: inherit; }
     { id: 'bristle', k: 'ani', g: 'fish', w: 5e17, n: ['ヨコエソ（深海の小魚）', 'Bristlemouth'], hab: ['水深1000mの暗い海', 'the dark sea 1,000 m down'], env: 'deep', look: 'bristle', col: '#4a5a78', size: '3 cm',
       fact: ['地球で最も数の多い脊椎動物とされ、その数は数千兆匹（WHOI）。多くの種はオスとして育ち、のちにメスに変わる', 'Thought to be the most numerous vertebrate — quadrillions of them (WHOI). Many start life male and become female'],
       st: [
-        st(['卵', 'Egg'], 3 * DAY, 0.3, 5, { c: [['copeEat', 0.4], ['fishEat', 0.3], ['eggFail', 0.3]], off: 'egg', look: 'egg', env: 'ocean' }),
-        st(['仔魚', 'Larva'], 30 * DAY, 0.03, 9, { c: [['fishEat', 0.35], ['jelly', 0.2], ['arrow', 0.15], ['starve', 0.3]], act: true, look: 'flarva', env: 'ocean' }),
-        st(['稚魚（深海へ）', 'Juvenile, moving deep'], 90 * DAY, 0.2, 8, { c: [['fishEat', 0.5], ['squid', 0.3], ['starve', 0.2]], act: true }),
+        st(['卵', 'Egg'], 3 * DAY, 0.3, 5, { c: [['copeEat', 0.4], ['fishEat', 0.3], ['eggFail', 0.3]], off: 'egg', look: 'egg', env: 'ocean', sz: '0.7 mm' }),
+        st(['仔魚', 'Larva'], 30 * DAY, 0.03, 9, { c: [['fishEat', 0.35], ['jelly', 0.2], ['arrow', 0.15], ['starve', 0.3]], act: true, look: 'flarva', env: 'ocean', sz: '5 mm' }),
+        st(['稚魚（深海へ）', 'Juvenile, moving deep'], 90 * DAY, 0.2, 8, { c: [['fishEat', 0.5], ['squid', 0.3], ['starve', 0.2]], act: true, sz: '1.5 cm' }),
         st(['成魚（オス→メス）', 'Adult (male, then female)'], YR, 0.3, 4, { c: [['fishEat', 0.5], ['squid', 0.3], ['disease', 0.2]], act: true, loop: 2, rep: 1000, end: 'die', dc: 'old' })
       ], src: 'WHOI', est: 1 },
     { id: 'anchovy', k: 'ani', g: 'fish', w: 5e16, n: ['カタクチイワシ', 'Japanese anchovy'], hab: ['日本近海', 'the seas off Japan'], env: 'ocean', look: 'fish', col: '#a8c0d8', size: '12 cm',
       fact: ['生まれたばかりの仔魚は「しらす」として漁獲されることもある', 'Its newborn larvae may be caught as whitebait (shirasu)'],
       st: [
-        st(['卵', 'Egg'], 2 * DAY, 0.4, 5, { c: [['fishEat', 0.5], ['copeEat', 0.2], ['eggFail', 0.3]], off: 'egg', look: 'egg' }),
-        st(['仔魚（しらす）', 'Larva (shirasu)'], 40 * DAY, 0.0003, 10, { c: [['fishEat', 0.35], ['jelly', 0.15], ['arrow', 0.1], ['starve', 0.35], ['shirasu', 0.05]], act: true, look: 'flarva' }),
-        st(['稚魚', 'Juvenile'], 120 * DAY, 0.1, 8, { c: [['bigfish', 0.5], ['seabird', 0.3], ['net', 0.2]], act: true }),
+        st(['卵', 'Egg'], 2 * DAY, 0.4, 5, { c: [['fishEat', 0.5], ['copeEat', 0.2], ['eggFail', 0.3]], off: 'egg', look: 'egg', sz: '1.5 mm' }),
+        st(['仔魚（しらす）', 'Larva (shirasu)'], 40 * DAY, 0.0003, 10, { c: [['fishEat', 0.35], ['jelly', 0.15], ['arrow', 0.1], ['starve', 0.35], ['shirasu', 0.05]], act: true, look: 'flarva', sz: '2 cm' }),
+        st(['稚魚', 'Juvenile'], 120 * DAY, 0.1, 8, { c: [['bigfish', 0.5], ['seabird', 0.3], ['net', 0.2]], act: true, sz: '6 cm' }),
         st(['成魚：何度も産卵', 'Adult, spawning often'], YR, 0.35, 4, { c: [['bigfish', 0.35], ['seabird', 0.2], ['net', 0.35], ['disease', 0.1]], act: true, loop: 4, rep: 100000, end: 'die', dc: 'old' })
       ], src: 'est', est: 1 },
     { id: 'cod', k: 'ani', g: 'fish', w: 3e14, n: ['タイセイヨウダラ', 'Atlantic cod'], hab: ['北大西洋', 'the North Atlantic'], env: 'ocean', look: 'fish', col: '#b8a070', size: '1 m',
       fact: ['大きなメスは1年に数百万個の卵を産む', 'A big female can spawn millions of eggs a year'],
       st: [
-        st(['卵', 'Egg'], 15 * DAY, 0.25, 5, { c: [['fishEat', 0.4], ['copeEat', 0.2], ['eggFail', 0.4]], off: 'egg', look: 'egg' }),
-        st(['仔魚', 'Larva'], 60 * DAY, 0.0001, 10, { c: [['fishEat', 0.4], ['jelly', 0.2], ['starve', 0.4]], act: true, look: 'flarva' }),
-        st(['稚魚（海底へ）', 'Juvenile on the seabed'], 200 * DAY, 0.1, 8, { c: [['cannibal', 0.4], ['bigfish', 0.3], ['crab', 0.1], ['starve', 0.2]], act: true, env: 'seafloor' }),
-        st(['若魚', 'Young cod'], 3 * YR, 0.25, 8, { c: [['trawl', 0.4], ['cannibal', 0.2], ['seal', 0.2], ['disease', 0.2]], act: true }),
+        st(['卵', 'Egg'], 15 * DAY, 0.25, 5, { c: [['fishEat', 0.4], ['copeEat', 0.2], ['eggFail', 0.4]], off: 'egg', look: 'egg', sz: '1.5 mm' }),
+        st(['仔魚', 'Larva'], 60 * DAY, 0.0001, 10, { c: [['fishEat', 0.4], ['jelly', 0.2], ['starve', 0.4]], act: true, look: 'flarva', sz: '5 mm' }),
+        st(['稚魚（海底へ）', 'Juvenile on the seabed'], 200 * DAY, 0.1, 8, { c: [['cannibal', 0.4], ['bigfish', 0.3], ['crab', 0.1], ['starve', 0.2]], act: true, env: 'seafloor', sz: '7 cm' }),
+        st(['若魚', 'Young cod'], 3 * YR, 0.25, 8, { c: [['trawl', 0.4], ['cannibal', 0.2], ['seal', 0.2], ['disease', 0.2]], act: true, sz: '30 cm' }),
         st(['成魚：毎年数百万個の卵', 'Adult, millions of eggs a year'], YR, 0.5, 3, { c: [['trawl', 0.6], ['seal', 0.2], ['disease', 0.2]], act: true, loop: 15, rep: 2000000, end: 'die', dc: 'old' })
       ], src: 'est', est: 1 },
     { id: 'farmfish', k: 'ani', g: 'fish', w: 1.5e11, n: ['養殖魚（コイ・ティラピアなど）', 'Farmed fish (carp, tilapia…)'], hab: ['アジアの養殖池', 'a fish pond in Asia'], env: 'tank', look: 'fish', col: '#9aa88a', size: '30 cm',
       fact: ['養殖魚は1年に約1300億匹が食用にされていると推定される（fishcount, 2022）', 'An estimated 130 billion farmed fish are killed for food each year (fishcount, 2022)'],
       st: [
-        st(['卵（ふ化場）', 'Egg in a hatchery'], 3 * DAY, 0.7, 5, { c: [['hatchFail', 1]], off: 'egg', look: 'egg' }),
-        st(['稚魚', 'Fry'], 60 * DAY, 0.6, 6, { c: [['pondDie', 1]], off: 'farm', look: 'flarva' }),
+        st(['卵（ふ化場）', 'Egg in a hatchery'], 3 * DAY, 0.7, 5, { c: [['hatchFail', 1]], off: 'egg', look: 'egg', sz: '2 mm' }),
+        st(['稚魚', 'Fry'], 60 * DAY, 0.6, 6, { c: [['pondDie', 1]], off: 'farm', look: 'flarva', sz: '2 cm' }),
         st(['養殖池で育つ', 'Growing in a pond'], 240 * DAY, 0.85, 8, { c: [['pondDie', 1]], off: 'farm', end: 'die', dc: 'harvestFish' })
       ], src: 'FC', est: 1 },
     { id: 'toad', k: 'ani', g: 'amph', w: 5e13, n: ['ヒキガエル', 'Toad'], hab: ['里山の池', 'a pond in the countryside'], env: 'pond', look: 'frog', col: '#a07a50', size: '12 cm',
       fact: ['ひも状につながった卵を、1回に数千個も産む', 'Lays thousands of eggs at once, in long strings'],
       st: [
-        st(['卵（ひも状の卵塊）', 'Egg in a string'], 7 * DAY, 0.5, 5, { c: [['fishEat', 0.4], ['rot', 0.3], ['pondDry', 0.3]], off: 'egg', look: 'egg' }),
-        st(['オタマジャクシ', 'Tadpole'], 60 * DAY, 0.005, 10, { c: [['yago', 0.3], ['waterBeetle', 0.2], ['fishEat', 0.2], ['birdEat', 0.1], ['pondDry', 0.2]], act: true, look: 'tadpole' }),
-        st(['子ガエル', 'Toadlet'], YR, 0.1, 8, { c: [['snake', 0.3], ['birdEat', 0.3], ['dry', 0.2], ['collide', 0.2]], act: true, env: 'field' }),
+        st(['卵（ひも状の卵塊）', 'Egg in a string'], 7 * DAY, 0.5, 5, { c: [['fishEat', 0.4], ['rot', 0.3], ['pondDry', 0.3]], off: 'egg', look: 'egg', sz: '2 mm' }),
+        st(['オタマジャクシ', 'Tadpole'], 60 * DAY, 0.005, 10, { c: [['yago', 0.3], ['waterBeetle', 0.2], ['fishEat', 0.2], ['birdEat', 0.1], ['pondDry', 0.2]], act: true, look: 'tadpole', sz: '3 cm' }),
+        st(['子ガエル', 'Toadlet'], YR, 0.1, 8, { c: [['snake', 0.3], ['birdEat', 0.3], ['dry', 0.2], ['collide', 0.2]], act: true, env: 'field', sz: '2 cm' }),
         st(['成体：毎春、数千個の卵', 'Adult, thousands of eggs each spring'], YR, 0.75, 3, { c: [['snake', 0.3], ['chytrid', 0.2], ['collide', 0.3], ['cold', 0.2]], act: true, env: 'field', loop: 8, rep: 5000, end: 'die', dc: 'old' })
       ], src: 'est', est: 1 },
     { id: 'turtle', k: 'ani', g: 'amph', w: 1e8, n: ['アオウミガメ', 'Green sea turtle'], hab: ['熱帯の砂浜', 'a tropical beach'], env: 'beach', look: 'turtle', col: '#6a9a70', size: '1 m',
       fact: ['ふ化した子ガメのうち、おとなになれるのは1000匹に1匹ほどといわれる', 'Roughly one hatchling in a thousand is said to reach adulthood'],
       st: [
-        st(['卵（砂の中）', 'Egg in the sand'], 60 * DAY, 0.7, 6, { c: [['eggPred', 0.6], ['flood', 0.4]], off: 'egg', look: 'egg' }),
-        st(['海へ走る！', 'Dash to the sea!'], HR, 0.7, 8, { c: [['crab', 0.5], ['birdEat', 0.5]], act: true }),
-        st(['漂流の年月', 'The lost years'], 5 * YR, 0.02, 9, { c: [['fishEat', 0.4], ['birdEat', 0.2], ['plastic', 0.2], ['starve', 0.2]], act: true, env: 'ocean' }),
-        st(['若いカメ', 'Young turtle'], 20 * YR, 0.15, 9, { c: [['shark', 0.4], ['bycatch', 0.3], ['plastic', 0.2], ['disease', 0.1]], act: true, env: 'ocean' }),
+        st(['卵（砂の中）', 'Egg in the sand'], 60 * DAY, 0.7, 6, { c: [['eggPred', 0.6], ['flood', 0.4]], off: 'egg', look: 'egg', sz: '4.5 cm' }),
+        st(['海へ走る！', 'Dash to the sea!'], HR, 0.7, 8, { c: [['crab', 0.5], ['birdEat', 0.5]], act: true, sz: '5 cm' }),
+        st(['漂流の年月', 'The lost years'], 5 * YR, 0.02, 9, { c: [['fishEat', 0.4], ['birdEat', 0.2], ['plastic', 0.2], ['starve', 0.2]], act: true, env: 'ocean', sz: '20 cm' }),
+        st(['若いカメ', 'Young turtle'], 20 * YR, 0.15, 9, { c: [['shark', 0.4], ['bycatch', 0.3], ['plastic', 0.2], ['disease', 0.1]], act: true, env: 'ocean', sz: '60 cm' }),
         st(['成体：数年ごとに砂浜で産卵', 'Adult, nesting every few years'], YR, 0.93, 2.5, { c: [['bycatch', 0.5], ['shark', 0.3], ['disease', 0.2]], act: true, env: 'ocean', loop: 40, rep: 30, end: 'die', dc: 'old' })
       ], src: 'est', est: 1 },
     { id: 'wildbird', k: 'ani', g: 'bird', w: 4.5e10, n: ['野鳥（小鳥など）', 'Wild bird (songbirds etc.)'], hab: ['森や林', 'woods and forests'], env: 'forest', look: 'bird', col: '#8a9a6a', size: '15 cm',
       fact: ['世界の野鳥は約500億羽、人ひとりあたり約6羽（Callaghan et al. 2021）', 'About 50 billion wild birds — six per person (Callaghan et al. 2021)'],
       st: [
-        st(['卵', 'Egg'], 13 * DAY, 0.75, 5, { c: [['crow', 0.4], ['snake', 0.3], ['weather', 0.3]], off: 'egg', look: 'egg', env: 'nest' }),
-        st(['ひな', 'Nestling'], 15 * DAY, 0.75, 6, { c: [['nestFail', 0.5], ['crow', 0.3], ['snake', 0.2]], off: 'baby', look: 'nestling', env: 'nest' }),
+        st(['卵', 'Egg'], 13 * DAY, 0.75, 5, { c: [['crow', 0.4], ['snake', 0.3], ['weather', 0.3]], off: 'egg', look: 'egg', env: 'nest', sz: '2 cm' }),
+        st(['ひな', 'Nestling'], 15 * DAY, 0.75, 6, { c: [['nestFail', 0.5], ['crow', 0.3], ['snake', 0.2]], off: 'baby', look: 'nestling', env: 'nest', sz: '8 cm' }),
         st(['巣立ち〜はじめての冬', 'Fledgling and first winter'], YR, 0.25, 10, { c: [['hawk', 0.3], ['cat', 0.2], ['starve', 0.3], ['disease', 0.2]], act: true }),
         st(['成鳥：毎年子育て', 'Adult, breeding each year'], YR, 0.55, 3, { c: [['hawk', 0.3], ['cat', 0.2], ['disease', 0.25], ['cold', 0.25]], act: true, loop: 10, rep: 8, end: 'die', dc: 'old' })
       ], src: 'C21', est: 1 },
     { id: 'sparrow', k: 'ani', g: 'bird', w: 3e9, n: ['イエスズメ', 'House sparrow'], hab: ['人の住む町', 'a town'], env: 'town', look: 'bird', col: '#a0805a', size: '15 cm',
       fact: ['世界で最も数の多い野鳥で、約16億羽（Callaghan et al. 2021）', 'The world’s most numerous wild bird, about 1.6 billion (Callaghan et al. 2021)'],
       st: [
-        st(['卵', 'Egg'], 12 * DAY, 0.8, 5, { c: [['crow', 0.4], ['snake', 0.3], ['weather', 0.3]], off: 'egg', look: 'egg', env: 'nest' }),
-        st(['ひな', 'Nestling'], 15 * DAY, 0.75, 6, { c: [['nestFail', 0.5], ['crow', 0.3], ['cat', 0.2]], off: 'baby', look: 'nestling', env: 'nest' }),
+        st(['卵', 'Egg'], 12 * DAY, 0.8, 5, { c: [['crow', 0.4], ['snake', 0.3], ['weather', 0.3]], off: 'egg', look: 'egg', env: 'nest', sz: '2 cm' }),
+        st(['ひな', 'Nestling'], 15 * DAY, 0.75, 6, { c: [['nestFail', 0.5], ['crow', 0.3], ['cat', 0.2]], off: 'baby', look: 'nestling', env: 'nest', sz: '8 cm' }),
         st(['巣立ち〜はじめての冬', 'Fledgling and first winter'], YR, 0.25, 10, { c: [['cat', 0.3], ['hawk', 0.2], ['starve', 0.2], ['disease', 0.15], ['collide', 0.15]], act: true }),
         st(['成鳥：毎年子育て', 'Adult, breeding each year'], YR, 0.55, 3, { c: [['cat', 0.3], ['hawk', 0.25], ['disease', 0.25], ['cold', 0.2]], act: true, loop: 12, rep: 8, end: 'die', dc: 'old' })
       ], src: 'C21', est: 1 },
     { id: 'swallow', k: 'ani', g: 'bird', w: 2e9, n: ['ツバメ', 'Barn swallow'], hab: ['農家ののき下', 'the eaves of a farmhouse'], env: 'nest', look: 'swallow', col: '#3a4a7a', size: '17 cm',
       fact: ['約11億羽（Callaghan et al. 2021）。毎年、数千kmを渡る', 'About 1.1 billion (Callaghan et al. 2021); migrates thousands of kilometres each year'],
       st: [
-        st(['卵', 'Egg'], 15 * DAY, 0.85, 5, { c: [['crow', 0.5], ['snake', 0.5]], off: 'egg', look: 'egg' }),
-        st(['ひな', 'Nestling'], 20 * DAY, 0.8, 6, { c: [['nestFail', 0.6], ['crow', 0.4]], off: 'baby', look: 'nestling' }),
+        st(['卵', 'Egg'], 15 * DAY, 0.85, 5, { c: [['crow', 0.5], ['snake', 0.5]], off: 'egg', look: 'egg', sz: '2 cm' }),
+        st(['ひな', 'Nestling'], 20 * DAY, 0.8, 6, { c: [['nestFail', 0.6], ['crow', 0.4]], off: 'baby', look: 'nestling', sz: '8 cm' }),
         st(['はじめての渡り', 'First migration'], 60 * DAY, 0.4, 9, { c: [['hawk', 0.3], ['migration', 0.5], ['collide', 0.2]], act: true, env: 'sky' }),
         st(['越冬地で1年目', 'First year in the winter range'], 300 * DAY, 0.6, 7, { c: [['hawk', 0.3], ['starve', 0.4], ['weather', 0.3]], act: true, env: 'sky' }),
         st(['成鳥：毎年の渡りと子育て', 'Adult, migrating and breeding'], YR, 0.45, 3, { c: [['migration', 0.5], ['hawk', 0.3], ['weather', 0.2]], act: true, env: 'sky', loop: 8, rep: 8, end: 'die', dc: 'old' })
@@ -1072,27 +1085,27 @@ button { font-family: inherit; }
     { id: 'broiler', k: 'ani', g: 'bird', w: 7.3e10, n: ['ブロイラー（肉用のニワトリ）', 'Broiler chicken'], hab: ['大きな鶏舎', 'a large broiler shed'], env: 'farm', look: 'chick', col: '#fff0c0', size: '50 cm',
       fact: ['世界では1秒に約2400羽のニワトリが食肉処理されている（FAO 2022、Our World in Data）', 'About 2,400 chickens are slaughtered every second worldwide (FAO 2022, Our World in Data)'],
       st: [
-        st(['ひよこ（ふ化場から農場へ）', 'Chick, hatchery to farm'], DAY, 0.99, 4, { c: [['farmIll', 1]], off: 'farm' }),
+        st(['ひよこ（ふ化場から農場へ）', 'Chick, hatchery to farm'], DAY, 0.99, 4, { c: [['farmIll', 1]], off: 'farm', sz: '10 cm' }),
         st(['鶏舎で育つ', 'Growing in the shed'], 41 * DAY, 0.95, 9, { c: [['farmIll', 1]], off: 'farm', look: 'hen', end: 'die', dc: 'slaughter' })
       ], src: 'OWID', est: 1 },
     { id: 'layer', k: 'ani', g: 'bird', w: 1.2e10, n: ['採卵鶏のひな', 'Laying-hen chick'], hab: ['ふ化場と採卵鶏舎', 'a hatchery and a laying farm'], env: 'farm', look: 'chick', col: '#ffe8a0', size: '45 cm',
       fact: ['卵を産まないオスのひなは、多くの国でふ化後すぐ処分される（禁止したり、卵のうちに雌雄を見分けたりする国もある）', 'Male chicks, which lay no eggs, are culled at hatch in most countries (some ban it or sex the eggs before hatching)'],
       st: [
-        st(['ふ化', 'Hatching'], HR, 1, 3, { c: [['farmIll', 1]], off: 'farm', end: 'fork', fork: [[0.5, 'die', 'culled'], [0.5, 1]] }),
-        st(['ひなから若鶏へ', 'Growing into a pullet'], 126 * DAY, 0.97, 7, { c: [['farmIll', 1]], off: 'farm', look: 'pullet' }),
+        st(['ふ化', 'Hatching'], HR, 1, 3, { c: [['farmIll', 1]], off: 'farm', end: 'fork', fork: [[0.5, 'die', 'culled'], [0.5, 1]], sz: '10 cm' }),
+        st(['ひなから若鶏へ', 'Growing into a pullet'], 126 * DAY, 0.97, 7, { c: [['farmIll', 1]], off: 'farm', look: 'pullet', sz: '30 cm' }),
         st(['ほぼ毎日、卵を産む', 'Laying an egg almost every day'], 1.2 * YR, 0.92, 9, { c: [['farmIll', 1]], off: 'farm', look: 'hen', end: 'die', dc: 'spent' })
       ], src: 'est', est: 1 },
     { id: 'mouse', k: 'ani', g: 'mamm', w: 1.6e11, n: ['野ネズミ（アカネズミなど）', 'Wild mouse (wood mouse etc.)'], hab: ['里山の草地', 'meadows and woods'], env: 'burrow', look: 'mouse', col: '#a07a5a', size: '10 cm',
       fact: ['1年に何度も出産するが、ほとんどは1年以内にフクロウやヘビなどに食べられる', 'Breeds several times a year, yet most are eaten by owls or snakes within a year'],
       st: [
-        st(['巣の赤ちゃん', 'Pup in the nest'], 21 * DAY, 0.6, 6, { c: [['snake', 0.3], ['weasel', 0.3], ['cold', 0.2], ['starve', 0.2]], off: 'baby', look: 'pup' }),
-        st(['子ネズミ', 'Young mouse'], 60 * DAY, 0.25, 10, { c: [['owl', 0.3], ['cat', 0.2], ['snake', 0.2], ['weasel', 0.1], ['starve', 0.1], ['cold', 0.1]], act: true, env: 'field' }),
+        st(['巣の赤ちゃん', 'Pup in the nest'], 21 * DAY, 0.6, 6, { c: [['snake', 0.3], ['weasel', 0.3], ['cold', 0.2], ['starve', 0.2]], off: 'baby', look: 'pup', sz: '4 cm' }),
+        st(['子ネズミ', 'Young mouse'], 60 * DAY, 0.25, 10, { c: [['owl', 0.3], ['cat', 0.2], ['snake', 0.2], ['weasel', 0.1], ['starve', 0.1], ['cold', 0.1]], act: true, env: 'field', sz: '8 cm' }),
         st(['おとな：何度も出産', 'Adult, litter after litter'], YR, 0.12, 10, { c: [['owl', 0.35], ['cat', 0.2], ['snake', 0.15], ['cold', 0.15], ['disease', 0.15]], act: true, env: 'field', rep: 24, end: 'die', dc: 'old' })
       ], src: 'G23', est: 1 },
     { id: 'bat', k: 'ani', g: 'mamm', w: 4e10, n: ['コウモリ', 'Bat'], hab: ['洞くつと夜空', 'a cave and the night sky'], env: 'cave', look: 'bat', col: '#5a4a5a', size: '8 cm',
       fact: ['野生の陸の哺乳類の個体数の約3分の2はコウモリと推定されている（Greenspoon et al. 2023）', 'About two-thirds of all wild land mammals are bats (Greenspoon et al. 2023)'],
       st: [
-        st(['母に抱かれた赤ちゃん', 'Pup clinging to mother'], 30 * DAY, 0.8, 6, { c: [['fall', 0.6], ['starve', 0.4]], off: 'baby', look: 'batpup' }),
+        st(['母に抱かれた赤ちゃん', 'Pup clinging to mother'], 30 * DAY, 0.8, 6, { c: [['fall', 0.6], ['starve', 0.4]], off: 'baby', look: 'batpup', sz: '5 cm' }),
         st(['はじめて飛ぶ夏', 'First summer of flight'], 120 * DAY, 0.7, 9, { c: [['owl', 0.3], ['cat', 0.2], ['hawk', 0.1], ['starve', 0.2], ['weather', 0.2]], act: true, env: 'night' }),
         st(['はじめての冬眠', 'First hibernation'], 150 * DAY, 0.7, 6, { c: [['hibernate', 0.8], ['disease', 0.2]], off: 'still' }),
         st(['おとな：毎年1〜2匹を出産', 'Adult, 1–2 pups a year'], YR, 0.8, 2.5, { c: [['owl', 0.3], ['hibernate', 0.3], ['disease', 0.2], ['collide', 0.2]], act: true, env: 'night', loop: 25, rep: 1, end: 'die', dc: 'old' })
@@ -1100,15 +1113,15 @@ button { font-family: inherit; }
     { id: 'pig', k: 'ani', g: 'mamm', w: 1.7e9, n: ['ブタ', 'Pig'], hab: ['養豚場', 'a pig farm'], env: 'farm', look: 'pig', col: '#ffb8b0', size: '1.2 m',
       fact: ['世界では1秒に約47頭のブタが食肉処理されている（FAO 2022、Our World in Data）', 'About 47 pigs are slaughtered every second worldwide (FAO 2022, Our World in Data)'],
       st: [
-        st(['子ブタ（母乳で育つ）', 'Piglet, nursing'], 25 * DAY, 0.87, 6, { c: [['crushed', 1]], off: 'farm' }),
-        st(['離乳して育つ', 'Weaned and growing'], 50 * DAY, 0.97, 6, { c: [['farmIll', 1]], off: 'farm', end: 'fork', fork: [[0.98, 2], [0.02, 3]] }),
+        st(['子ブタ（母乳で育つ）', 'Piglet, nursing'], 25 * DAY, 0.87, 6, { c: [['crushed', 1]], off: 'farm', sz: '35 cm' }),
+        st(['離乳して育つ', 'Weaned and growing'], 50 * DAY, 0.97, 6, { c: [['farmIll', 1]], off: 'farm', end: 'fork', fork: [[0.98, 2], [0.02, 3]], sz: '60 cm' }),
         st(['肥育', 'Fattening'], 110 * DAY, 0.97, 8, { c: [['farmIll', 1]], off: 'farm', end: 'die', dc: 'slaughter' }),
-        st(['繁殖用に飼われる', 'Kept for breeding'], 2.5 * YR, 0.9, 9, { c: [['farmIll', 1]], off: 'farm', rep: 50, end: 'die', dc: 'slaughter' })
+        st(['繁殖用に飼われる', 'Kept for breeding'], 2.5 * YR, 0.9, 9, { c: [['farmIll', 1]], off: 'farm', rep: 50, end: 'die', dc: 'slaughter', sz: '1.5 m' })
       ], src: 'OWID', est: 1 },
     { id: 'cattle', k: 'ani', g: 'mamm', w: 3.5e8, n: ['ウシ', 'Cattle'], hab: ['牧場', 'a cattle farm'], env: 'farm', look: 'cow', col: '#e8e0d8', size: '2 m',
       fact: ['世界では1秒に約10頭のウシが食肉処理されている（FAO 2022、Our World in Data）', 'About 10 cattle are slaughtered every second worldwide (FAO 2022, Our World in Data)'],
       st: [
-        st(['子牛', 'Calf'], 180 * DAY, 0.93, 7, { c: [['calfIll', 1]], off: 'farm', end: 'fork', fork: [[0.6, 1], [0.4, 2]] }),
+        st(['子牛', 'Calf'], 180 * DAY, 0.93, 7, { c: [['calfIll', 1]], off: 'farm', end: 'fork', fork: [[0.6, 1], [0.4, 2]], sz: '1 m' }),
         st(['肉牛として育つ', 'Raised for beef'], 1.5 * YR, 0.98, 8, { c: [['farmIll', 1]], off: 'farm', end: 'die', dc: 'slaughter' }),
         st(['乳牛として暮らす', 'Life as a dairy cow'], 4 * YR, 0.9, 9, { c: [['farmIll', 1]], off: 'farm', rep: 4, end: 'die', dc: 'slaughter' })
       ], src: 'OWID', est: 1 },
@@ -2267,6 +2280,8 @@ button { font-family: inherit; }
      Drawing the scene
      ========================================================= */
   function stageLook(L) { var s = L.stages[L.si]; return s.look || L.e.look; }
+  /* body size shown on the scale bar: the stage's own size if it has one (egg, larva, seedling…), else the kind's */
+  function stageSize(L) { if (!L || L.hum) return ''; var s = L.stages[L.si]; return T((s && s.sz) || L.e.size || ''); }
   function drawOrganism(L, t) {
     var look = stageLook(L), u = lookSize(look), s = L.stages[L.si];
     var bob = Math.sin(t * 1.6) * 3, x = OCX, y = OCY + bob, alpha = 1, sc = 1, dx = 0, dy = 0;
@@ -2362,13 +2377,17 @@ button { font-family: inherit; }
     ctx.font = '800 16px ' + BODYFONT; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(6,10,20,0.6)';
     for (var p = 0; p < pops.length; p++) { var o = pops[p], py = OCY - 70 - o.t * 24; ctx.globalAlpha = 1 - o.t; ctx.strokeText(o.txt, OCX, py); ctx.fillStyle = o.col; ctx.fillText(o.txt, OCX, py); }
     ctx.globalAlpha = 1;
-    /* scale bar (dark halo so it also shows on sky, sand and ice) */
-    ctx.font = '700 10px ' + NUMFONT; ctx.textAlign = 'left';
-    var sz = L.hum ? '' : (L.e.size || ''), sy = LH - CTRL_H - 12;
+    /* scale bar: the size at this life stage (dark halo so it also shows on sky, sand and ice).
+       When it changes with a new stage it lights up for a moment so the growth is noticed. */
+    var sz = stageSize(L), sy = LH - CTRL_H - 12;
+    if (sz !== L.szTxt) { if (L.szTxt !== undefined) L.szAt = t; L.szTxt = sz; }
     if (sz) {
+      var fl = L.szAt === undefined ? 0 : clamp(1 - (t - L.szAt) / 1.8, 0, 1);
+      ctx.font = '700 ' + (10 + (REDUCED ? 0 : 3 * fl)).toFixed(1) + 'px ' + NUMFONT; ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(6,10,20,0.5)'; ctx.fillRect(13, sy - 1, 30, 4);
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6,10,20,0.55)'; ctx.strokeText(sz, 46, sy + 1);
-      ctx.fillStyle = 'rgba(241,244,251,0.8)'; ctx.fillRect(14, sy, 28, 2); ctx.fillText(sz, 46, sy + 1);
+      ctx.fillStyle = 'rgba(' + Math.round(lerp(241, 255, fl)) + ',' + Math.round(lerp(244, 212, fl)) + ',' + Math.round(lerp(251, 121, fl)) + ',' + (0.8 + 0.2 * fl).toFixed(2) + ')';
+      ctx.fillRect(14, sy, 28, 2); ctx.fillText(sz, 46, sy + 1);
     }
     if (!L.alive) { ctx.fillStyle = 'rgba(6,10,20,' + clamp(L.deadT / 1.8, 0, 0.55).toFixed(2) + ')'; ctx.fillRect(-OX / S - 2, -OY / S - 2, W / S + 4, H / S + 4); }
   }
@@ -2616,6 +2635,18 @@ button { font-family: inherit; }
     return JA ? '約' + t + '分の1' : 'about 1 in ' + t;
   }
   function pctOrProb(p) { return p >= 0.01 ? survTxt(p) : prob(p); }
+  /* the lottery once more, as small bars: the same parts, colours and stopping point as in the draw,
+     so you can see how thin a slice you landed on at each level */
+  function lotPathHtml(lot) {
+    return lot.rows.map(function (r, i) {
+      var opts = rowOptions(r), R = lot.R && lot.R[i], o = opts.filter(function (x) { return x.key === r.win; })[0], bar = '';
+      if (R && R.ext && R.ext.length === opts.length) {
+        var segs = opts.map(function (op, j) { return '<i' + (j === R.win ? ' class="win"' : '') + ' style="width:' + (R.ext[j][1] * 100).toFixed(4) + '%;background:' + optColor(i, op, j) + '"></i>'; }).join('');
+        bar = '<span class="rp-bar" aria-hidden="true"><span class="rp-seg">' + segs + '</span><b class="rp-ptr" style="left:' + (clamp(R.stop, 0, 1) * 100).toFixed(3) + '%"></b></span>';
+      }
+      return '<span class="rp">' + (i ? '› ' : '') + o.label + ' <em>' + prob(o.p) + '</em>' + bar + '</span>';
+    }).join('');
+  }
   function lifeSurv(L) { return Math.pow(10, -L.lg); }
   function resultRows(L) {
     var rows = [], e = L.e;
@@ -2641,7 +2672,7 @@ button { font-family: inherit; }
     }
     var ks = kindStats(e);
     rows.push([RW.odds, '<b>' + probLong(L.pAll) + '</b>' + (G.scope !== 'all' && L.p !== L.pAll ? '<small>' + RW.inScope(T(SCOPE_BY[G.scope].n), prob(L.p)) + '</small>' : '')]);
-    if (G.lot && G.lot.rows) rows.push([RW.path, G.lot.rows.map(function (r) { var o = r.opts.filter(function (x2) { return x2.key === r.win; })[0]; return o.label + ' <em>' + prob(o.p) + '</em>'; }).join(' › ')]);
+    if (G.lot && G.lot.rows) rows.push([RW.path, lotPathHtml(G.lot)]);
     rows.push([RW.births, bigCount(e.w) + ' <small>' + RW.perSec(bigCount(e.w / YR)) + '</small>']);
     if (ks.cell) { rows.push([RW.div, '<b>' + pctOrProb(ks.divP) + '</b>']); rows.push([RW.gen, dur(ks.gen)]); }
     else {
@@ -2785,7 +2816,10 @@ button { font-family: inherit; }
         row.children[0].style.background = seen ? KING[k].col : 'rgba(241,244,251,.2)';
         row.children[1].textContent = seen ? T(e.n) + '  ' + STR.zkTimes(seen) : STR.unknown;
         row.children[2].textContent = prob(e.w / W_ALL);
-        row.children[3].textContent = seen ? T(e.fact) + (JA ? '　' : '. ') + STR.zkMore(bigCount(e.w), kindRecord(e.id)) : STR.zkMore(bigCount(e.w), '');
+        /* the fact as a paragraph, then the numbers on their own line (so "1年" and its number are not split mid-line) */
+        var more = row.children[3], num = document.createElement('span');
+        if (seen) { var fact = document.createElement('span'); fact.className = 'zk-fact'; fact.textContent = T(e.fact); more.appendChild(fact); }
+        num.className = 'zk-num'; num.textContent = STR.zkMore(bigCount(e.w), seen ? kindRecord(e.id) : ''); more.appendChild(num);
         row.addEventListener('click', function () { row.classList.toggle('open'); });
         body.appendChild(row);
       });
@@ -2794,25 +2828,27 @@ button { font-family: inherit; }
   }
   function buildAbout() {
     var P = JA ? [
-      '<b>確率のもと</b>：このゲームでは「1年間に新しく生まれる個体の数」で生まれ先を選びます。細菌なら分裂で生まれる細胞、動物なら産まれた卵や子、植物なら種、菌類なら胞子の数です。今の値では、地球で1秒に約' + jaBig(W_ALL / YR) + '（' + sci(W_ALL / YR) + '）の命が生まれています。くじの帯は、それぞれの段階の割合どおりの長さに分けてあり、選択肢の大きさも割合が大きいほど大きくしています（ごく小さい割合は細い線で表示）。',
+      '<b>確率のもと</b>：このゲームでは「1年間に新しく生まれる個体の数」で生まれ先を選びます。細菌なら分裂で生まれる細胞、動物なら産まれた卵や子、植物なら種、菌類なら胞子の数です。今の値では、地球で1秒に約' + jaBig(W_ALL / YR) + '（' + sci(W_ALL / YR) + '）の命が生まれています。くじの帯は、それぞれの段階の割合どおりの長さに分けてあり、選択肢の大きさも割合が大きいほど大きくしています（ごく小さい割合は細い線で表示）。結果画面の「くじの内訳」にも、同じ帯と当たった位置を表示します。',
       '<b>細菌・古細菌</b>：Whitman, Coleman & Wiebe (1998) PNAS「Prokaryotes: the unseen majority」の年間生産量（合計 約1.7×10³⁰個）と、海・深海・土・地下・家畜の腸の内訳。シアノバクテリアの数は Flombaum et al. (2013) PNAS、SAR11は Morris et al. (2002) Nature、ヒトの腸内細菌は Sender, Fuchs & Milo (2016) PLOS Biology。グループごとの割合は代表的な観測値をもとにした概算です。',
       '<b>微生物の死に方</b>：海の細菌は、ウイルスによる死と原生生物に食べられる死がおおむね同程度で、合わせて7割ほど（Fuhrman & Noble 1995）。海の表層では毎日20〜40%の細菌がウイルスで死ぬ（Suttle 1994）。数が一定の集団では、生まれた細胞のおよそ半分が分裂までたどり着きます。',
       '<b>原生生物</b>：Zubkov & Tarran (2008) Nature、Pernice et al. (2015) ISME J の密度などからの試算。<b>菌類</b>：Elbert et al. (2007) ACP の胞子放出量（約50Tg/年）を1個約65pgとして個数に換算。<b>植物</b>：種子の数は概算です。',
       '<b>動物</b>：線虫 van den Hoogen et al. (2019) Nature、陸の節足動物 Rosenberg et al. (2023) PNAS、ナンキョクオキアミ Atkinson et al. (2009)、ヨコエソ WHOI、野鳥 Callaghan et al. (2021) PNAS、野生哺乳類 Greenspoon et al. (2023) PNAS、家畜の処理数 FAO 2022（Our World in Data）、養殖魚と甲殻類 fishcount (2022)。個体数から出生数への換算と、成長段階ごとの生存率は、寿命・産卵数と「親1匹あたり平均して次の世代を1匹残す」安定状態からの試算です。',
       '<b>人間</b>：国ごとの出生数は国連「世界人口推計2024」（2026年の推計値）、平均寿命は国連の2023年値、5歳未満死亡率は世界銀行の2023年値、所得グループは世界銀行の2027年度分類（2026年7月）。210の国・地域を一つずつ収録し、人口5万人未満の26の国・地域は「その他の小さな国・地域」にまとめて世界全体の目安の値を使っています。5歳未満死亡率の公表値がない24の地域（台湾・香港・プエルトリコなど）は、各国の平均寿命と5歳未満死亡率の関係から推定しました。年齢ごとの死亡率はこれらに合うなめらかな曲線で、死因の内訳はWHO世界保健推計の傾向を簡略化したものです。',
+      '<b>大きさの目盛り</b>：画面左下の目盛りは、いまの成長段階の体の大きさの目安です（卵は直径、植物は草丈や樹高）。おもな出典は、ナンキョクオキアミ Animal Diversity Web ほか、タイセイヨウダラ NOAA・ICES・FishBase、カタクチイワシ 京都府・茨城県の水産資料、アオウミガメ Animal Diversity Web・フロリダ国際大学、カイアシ類 Lebour (1916)・Marshall & Orr (1954)、ヒキガエル ナチュラリス生物多様性センター、ミツバチ フロリダ大学、イネ・ブタ 農林水産省、コムギ 長野県農業試験場、コナラ 石川県林業試験場。値は丸めてあり、出典の見当たらない段階は、前後の段階や近い仲間から見積もった目安です。',
       '<b>結果の数値</b>：「ここまで生き延びる割合」は、守る操作をしなかった場合（現実の統計どおり）に、同じように生まれたもののうち何割がその時点まで生きるかです。細菌は分裂してもう一方の娘として生き続けた場合も含めます。',
       '多くの値は「桁が合っている」レベルの推定で、研究によって数倍の幅があります。ウイルスは生物に含めていません。',
-      '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。題名の数字は、データを足して1年の出生数の合計が変わると、それに合わせて変わります。'
+      '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます（ここにはおもにデータの追加・修正を書きます）。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。2026-11-27 人間の生まれる国・地域を48から210に拡大。2026-11-30 成長段階ごとの体の大きさを追加。題名の数字は、データを足して1年の出生数の合計が変わると、それに合わせて変わります。'
     ] : [
-      '<b>Where the odds come from</b>: your next life is drawn by the number of new individuals born per year — cells from division for bacteria, eggs or young for animals, seeds for plants, spores for fungi. With these numbers, about ' + sci(W_ALL / YR) + ' lives begin on Earth every second. In the lottery, each bar is split by the real shares at that level, and bigger shares get bigger labels (very small shares show as thin lines).',
+      '<b>Where the odds come from</b>: your next life is drawn by the number of new individuals born per year — cells from division for bacteria, eggs or young for animals, seeds for plants, spores for fungi. With these numbers, about ' + sci(W_ALL / YR) + ' lives begin on Earth every second. In the lottery, each bar is split by the real shares at that level, and bigger shares get bigger labels (very small shares show as thin lines). The result screen repeats these bars and marks where you landed.',
       '<b>Bacteria & archaea</b>: yearly cell production from Whitman, Coleman & Wiebe (1998) PNAS, “Prokaryotes: the unseen majority” (~1.7×10³⁰ cells/yr) split into open ocean, deep ocean, soil, subsurface and livestock guts. Cyanobacteria counts: Flombaum et al. (2013) PNAS; SAR11: Morris et al. (2002) Nature; human gut: Sender, Fuchs & Milo (2016) PLOS Biology. Shares within each group are rough estimates from typical observations.',
       '<b>How microbes die</b>: in the sea, viral lysis and grazing by protists kill bacteria at similar rates and together explain about 70% of deaths (Fuhrman & Noble 1995); viruses kill 20–40% of surface bacteria every day (Suttle 1994). In a stable population about half of all new cells reach division.',
       '<b>Protists</b>: estimated from densities in Zubkov & Tarran (2008) Nature and Pernice et al. (2015) ISME J. <b>Fungi</b>: Elbert et al. (2007) ACP spore emissions (~50 Tg/yr) converted at ~65 pg per spore. <b>Plants</b>: seed numbers are rough estimates.',
       '<b>Animals</b>: nematodes van den Hoogen et al. (2019) Nature; land arthropods Rosenberg et al. (2023) PNAS; Antarctic krill Atkinson et al. (2009); bristlemouths WHOI; wild birds Callaghan et al. (2021) PNAS; wild mammals Greenspoon et al. (2023) PNAS; livestock slaughter FAO 2022 (Our World in Data); farmed fish and crustaceans fishcount (2022). Turning head-counts into births, and survival at each life stage, are estimates from lifespans, fecundity and a stable population (each parent leaves one successor on average).',
       '<b>Humans</b>: births by country from UN World Population Prospects 2024 (2026 estimates); life expectancy from UN 2023; under-5 mortality from the World Bank 2023; income groups from the World Bank FY2027 classification (July 2026). 210 countries and areas are listed one by one; the 26 with fewer than 50,000 people are grouped as “Small countries and territories” with world-level values. For 24 areas with no published under-5 rate (Taiwan, Hong Kong, Puerto Rico and others) it is estimated from life expectancy, using the relationship between the two across countries. Death rates by age follow a smooth curve fitted to those, and causes of death simplify WHO Global Health Estimates patterns.',
+      '<b>The scale bar</b> (bottom left) shows a rough body size for your current life stage (eggs by diameter, plants by height). Main sources: Antarctic krill, Animal Diversity Web and others; Atlantic cod, NOAA, ICES and FishBase; Japanese anchovy, fisheries notes from Kyoto and Ibaraki prefectures; green turtle, Animal Diversity Web and Florida International University; copepods, Lebour (1916) and Marshall & Orr (1954); toad, Naturalis Biodiversity Center; honeybee, University of Florida; rice and pigs, Japan’s Ministry of Agriculture, Forestry and Fisheries; wheat, the Nagano Agricultural Experiment Station; konara oak, the Ishikawa Forest Experiment Station. Values are rounded; stages with no source found are estimated from the stages around them or from close relatives.',
       '<b>The numbers in your result</b>: “survive this long” is the share of those born like you who would live as long without protecting (the real statistics). For microbes, carrying on as one of the daughter cells after a division counts as surviving.',
       'Most numbers are order-of-magnitude estimates; studies differ by a factor of several. Viruses are not counted as living things here.',
-      '<b>Beta / changelog</b>: the data is still being built and will keep being added and corrected on this same page. 2026-11-25 first release (68 kinds). 2026-11-26 the result now lists real numbers instead of a score; the same day the title changed from “INOCHIKUJI” to “1 in 1.8×10³⁰”. The number in the title follows the total births per year in the data and will change as data is added.'
+      '<b>Beta / changelog</b>: the data is still being built and will keep being added and corrected on this same page (this list mainly records changes to the data). 2026-11-25 first release (68 kinds). 2026-11-26 the result now lists real numbers instead of a score; the same day the title changed from “INOCHIKUJI” to “1 in 1.8×10³⁰”. 2026-11-27 human births now cover 210 countries and areas instead of 48. 2026-11-30 a body size for each life stage. The number in the title follows the total births per year in the data and will change as data is added.'
     ];
     var body = $('abBody'); body.innerHTML = '';
     P.forEach(function (h) { var p = document.createElement('p'); p.className = 'src'; p.innerHTML = h; body.appendChild(p); });
@@ -2934,7 +2970,7 @@ button { font-family: inherit; }
 
   /* hooks used by automated checks */
   window.__inochikuji = {
-    state: function () { var L = G.life; return { phase: G.phase, paused: G.paused, scope: G.scope, entry: L ? L.e.id : (G.birth ? G.birth.e.id : null), alive: L ? L.alive : null, stage: L ? L.si : null, prog: L ? +L.prog.toFixed(3) : 0, age: L ? L.age : 0, score: L ? Math.floor(L.lg * 100) : 0, surv: L ? lifeSurv(L) : 1, gen: L ? L.gen : 0, kids: L ? Math.floor(L.kids) : 0, defend: L ? L.defend : false, act: L ? L.rt.act : null, threats: L ? L.threats.length : 0, cause: L ? L.cause : null, rec: { best: REC.best, n: REC.n, seen: Object.keys(REC.seen).length }, audio: SFX.info(), LH: LH }; },
+    state: function () { var L = G.life; return { phase: G.phase, paused: G.paused, scope: G.scope, entry: L ? L.e.id : (G.birth ? G.birth.e.id : null), alive: L ? L.alive : null, stage: L ? L.si : null, size: stageSize(L), prog: L ? +L.prog.toFixed(3) : 0, age: L ? L.age : 0, score: L ? Math.floor(L.lg * 100) : 0, surv: L ? lifeSurv(L) : 1, gen: L ? L.gen : 0, kids: L ? Math.floor(L.kids) : 0, defend: L ? L.defend : false, act: L ? L.rt.act : null, threats: L ? L.threats.length : 0, cause: L ? L.cause : null, rec: { best: REC.best, n: REC.n, seen: Object.keys(REC.seen).length }, audio: SFX.info(), LH: LH }; },
     force: function (id) { G.forced = id; },
     setScope: function (s) { if (SCOPE_BY[s]) { G.scope = s; buildScopes(); } },
     setAuto: function (p) { G.auto = p || null; },
