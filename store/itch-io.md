@@ -6,18 +6,24 @@
 
 itch.io はインディーゲームの公開サイトで、サイト内の一覧や検索から見つけてもらえます。ブラウザで遊べる（HTML5 の）ゲームは、支払いを投げ銭（寄付）としてだけ受け付けます。itch.io の取り分は初期値 10% で、作者が変えられます（itch.io の案内より）。
 
-1. https://itch.io でアカウントを作り、支払いの受け取り方法（PayPal など）を登録する。
-2. 「Upload new project」で次のように入力する。
+ゲーム本体（`index.html`）は、GitHub から itch.io へ自動でアップロードされるようにしてあります（`.github/workflows/itch.yml`）。毎日の改良も、そのまま itch.io に反映されます。最初の設定だけ、次の順に行ってください。
+
+1. **ゲームのページを作る（下書きでよい）**：itch.io のダッシュボードで「Create new project」を開き、次のように入力して保存する。
    - Title：`生まれる確率 (Odds of Being Born)`
+   - Project URL：たとえば `odds-of-being-born`（この名前を覚えておく）
    - Short description：下の「短い説明」をコピー
    - Kind of project：**HTML**
-   - Uploads：リポジトリの `index.html` を1つだけアップロードし、「This file will be played in the browser」にチェック
-   - Embed options：**Embed in page**、画面の大きさは縦長（例：幅 400 × 高さ 720）、**Mobile Friendly** にチェック、**Fullscreen button** をオン
+   - Uploads：何も入れなくてよい（GitHub から自動で入る）
    - Pricing：無料のまま投げ銭（寄付）を受け付ける設定を選ぶ
    - Description：下の「説明文」をコピー
    - Genre：Simulation、Tags：`simulation, science, biology, probability, educational, life, japanese, mobile`
    - Cover image：`store/cover-630x500.png`、Screenshots：`store/screen-1-title.png` 〜 `store/screen-5-result.png`
-3. 公開したページの URL を Issue に書く（または会話で伝える）と、ゲームのタイトル画面に「開発を応援する」リンクを出します（`index.html` の `SUPPORT_URL` に入れるだけで表示されます）。
+   - Visibility：まだ「Draft（下書き）」のまま
+2. **API キーを作る**：https://itch.io/user/settings/api-keys で新しい API キーを作り、コピーする。キーは秘密の情報なので、チャットには貼らない。
+3. **GitHub にキーを登録する**：https://github.com/kaisetu/rebirth-odds/settings/secrets/actions で「New repository secret」を押し、Name に `BUTLER_API_KEY`、Secret にコピーしたキーを入れて保存する（スマホではブラウザをデスクトップ表示にすると操作しやすい）。
+4. **ページの URL を伝える**：`https://ユーザー名.itch.io/ゲームのURL名` を Issue か会話で伝えてもらえれば、`store/itch-target.txt` に送り先を書き、自動アップロードを動かします。同時に、ゲームのタイトル画面に「開発を応援する」リンク（このページへのリンク）を出します。
+5. **最初の1回だけ itch.io で仕上げる**：ゲームの編集画面で、アップロードされたファイル（`html`）に「This file will be played in the browser」をチェックする。Embed options は **Embed in page**、画面の大きさは縦長（例：幅 400 × 高さ 720）、**Mobile Friendly** にチェック、**Fullscreen button** をオン。Visibility を **Public** にして保存する。
+6. **投げ銭の受け取り**：itch.io の設定の支払い（Payouts）で、PayPal などの受け取り先を登録する。
 
 ### 短い説明
 
