@@ -123,6 +123,21 @@ a.btn { display: inline-block; text-decoration: none; }
 .lv-ptr { position: absolute; top: -.3em; bottom: -.3em; left: 0; width: .2em; margin-left: -.1em; border-radius: .1em; background: var(--paper); box-shadow: 0 0 0 1px rgba(6, 10, 20, .75), 0 0 .5em rgba(241, 244, 251, .6); opacity: 0; pointer-events: none; }
 .lv-ptr::before { content: ""; position: absolute; left: 50%; top: -.42em; margin-left: -.34em; border-style: solid; border-width: .42em .34em 0; border-color: var(--paper) transparent transparent; }
 .lv-ptr.on { opacity: 1; }
+/* a magnifier under a bar when the pointer lands on a part drawn wider than its real share (a hairline):
+   the pointer's neighbourhood at the real proportions, zoomed in by a power of ten */
+.zm { display: block; position: relative; }
+.zm-fun { display: block; width: 100%; height: .8em; overflow: visible; }
+.zm-fun path { fill: none; stroke: rgba(241, 244, 251, .5); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.zm-bar { position: relative; display: block; height: .95em; }
+.zm-seg { display: flex; width: 100%; height: 100%; border-radius: .48em; overflow: hidden; background: rgba(241, 244, 251, .06); box-shadow: inset 0 0 0 1px rgba(241, 244, 251, .3); }
+.zm-seg i { flex: none; height: 100%; opacity: .22; }
+.zm-seg i + i { box-shadow: inset 1px 0 0 rgba(6, 10, 20, .6); }
+.zm-seg i.win { opacity: 1; }
+.zm-ptr { position: absolute; top: -.3em; bottom: -.3em; left: 0; width: .2em; margin-left: -.1em; border-radius: .1em; background: var(--paper); box-shadow: 0 0 0 1px rgba(6, 10, 20, .75); }
+.zm-lbl { display: block; margin-top: .4em; font: 800 .66em/1.2 var(--font-num); color: var(--mist); text-align: right; letter-spacing: .02em; }
+.lv-zoom { margin-top: -.3em; }
+.lv-zoom .zm { opacity: 0; transform: translateY(-.4em) scaleY(.5); transform-origin: 50% 0; transition: opacity .35s, transform .35s; }
+.lv-zoom.on .zm { opacity: 1; transform: none; }
 .opt { font-size: .7em; font-weight: 800; padding: .45em .6em; border-radius: .6em; background: rgba(241, 244, 251, .06); border: 1px solid transparent; color: var(--mist); display: inline-flex; gap: .4em; align-items: baseline; }
 .opt .sw { flex: none; align-self: center; width: .68em; height: .68em; border-radius: .2em; background: var(--c, var(--mist)); box-shadow: 0 0 0 1px rgba(6, 10, 20, .5); }
 .opt em { font: 800 .92em/1 var(--font-num); font-style: normal; color: var(--paper); opacity: .8; }
@@ -173,6 +188,11 @@ a.btn { display: inline-block; text-decoration: none; }
 .rp-seg i + i { box-shadow: inset 1px 0 0 rgba(6, 10, 20, .6); }
 .rp-seg i.win { opacity: 1; }
 .rp-ptr { position: absolute; top: -.25em; bottom: -.25em; left: 0; width: .18em; margin-left: -.09em; border-radius: .09em; background: var(--paper); box-shadow: 0 0 0 1px rgba(6, 10, 20, .75); }
+.rp .zm-fun { height: .7em; }
+.rp .zm-bar { height: .55em; }
+.rp .zm-seg { border-radius: .28em; }
+.rp .zm-ptr { top: -.25em; bottom: -.25em; width: .18em; margin-left: -.09em; }
+.rp .zm-lbl { margin-top: .3em; font-size: .74em; }
 /* one item per line (stages, causes of death): name on the left, its number on the right */
 .ls { display: block; }
 .li { display: flex; align-items: baseline; justify-content: space-between; gap: .9em; }
@@ -209,7 +229,7 @@ a.btn { display: inline-block; text-decoration: none; }
 /* long paragraphs: fill each line (keep-all would only break at punctuation and leave ragged gaps) */
 .src { font-size: .72em; line-height: 1.6; color: var(--paper); margin: 0; word-break: normal; line-break: strict; overflow-wrap: anywhere; text-wrap: pretty; }
 .src b { color: var(--mint); }
-@media (prefers-reduced-motion: reduce) { #banner span, .lv-seg i { transition: none; } .lot-skip { animation: none; opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { #banner span, .lv-seg i, .lv-zoom .zm { transition: none; } .lot-skip { animation: none; opacity: .9; } }
 </style>
 
 <div id="app">
@@ -271,9 +291,9 @@ a.btn { display: inline-block; text-decoration: none; }
 
     <section id="lottery" class="panel overlay" hidden>
       <div class="card scroll">
-        <div class="lv" id="lv1"><div class="lv-h" id="lv1h"></div><div class="lv-bar" id="lv1b" aria-hidden="true"></div><div class="lv-row" id="lv1r"></div></div>
-        <div class="lv" id="lv2"><div class="lv-h" id="lv2h"></div><div class="lv-bar" id="lv2b" aria-hidden="true"></div><div class="lv-row" id="lv2r"></div></div>
-        <div class="lv" id="lv3"><div class="lv-h" id="lv3h"></div><div class="lv-bar" id="lv3b" aria-hidden="true"></div><div class="lv-row" id="lv3r"></div></div>
+        <div class="lv" id="lv1"><div class="lv-h" id="lv1h"></div><div class="lv-bar" id="lv1b" aria-hidden="true"></div><div class="lv-zoom" id="lv1z" aria-hidden="true" hidden></div><div class="lv-row" id="lv1r"></div></div>
+        <div class="lv" id="lv2"><div class="lv-h" id="lv2h"></div><div class="lv-bar" id="lv2b" aria-hidden="true"></div><div class="lv-zoom" id="lv2z" aria-hidden="true" hidden></div><div class="lv-row" id="lv2r"></div></div>
+        <div class="lv" id="lv3"><div class="lv-h" id="lv3h"></div><div class="lv-bar" id="lv3b" aria-hidden="true"></div><div class="lv-zoom" id="lv3z" aria-hidden="true" hidden></div><div class="lv-row" id="lv3r"></div></div>
         <p class="lot-skip" id="lotSkip"></p>
         <div id="reveal" hidden>
           <div id="revPath"></div>
@@ -2493,8 +2513,8 @@ a.btn { display: inline-block; text-decoration: none; }
     hud: $('hud'), ctrl: $('ctrl'), banner: $('banner'), bannerTxt: $('bannerTxt'), hold: $('btnHold'), holdTxt: $('holdTxt'), holdHint: $('holdHint'),
     btnSound: $('btnSound'), btnSound2: $('btnSound2'), speed: $('btnSpeed'), copyBox: $('copyBox'), btnCopy: $('btnCopy')
   };
-  var STR2 = JA ? { inAll: function (p) { return '全生物の中では ' + p; }, birthsC: function (n) { return 'この国で1年に生まれる数：約 ' + n + '人'; }, end: '最期：', divs: function (n) { return '分裂 ' + n + '回'; }, toDiv: function (t) { return '分裂までの時間はふつう <b>' + t + '</b> ほど'; }, human: function (c, s) { return c + 'で' + s + 'として生まれた'; }, hlines: function (c, e0, u5) { return c + 'の平均寿命（国連 2023）<b>' + e0 + '歳</b>・5歳までに亡くなる割合（2023）<b>' + u5 + '</b>'; }, perSec: function (n) { return '1秒あたり約' + n; }, bornAt: function (h) { return h + 'で生まれた'; }, hudSurv: function (s) { return '生存率 ' + s; }, surv: function (s, o) { return '同じように生まれたもののうち、ここまで生き延びるのは <b>' + s + '</b>' + (o ? '（' + o + '）' : ''); }, rare: 'これまでで最も低い確率の生き残り' }
-    : { inAll: function (p) { return 'Among all life: ' + p; }, birthsC: function (n) { return 'Born in this country per year: about ' + n; }, end: 'End: ', divs: function (n) { return n + (n === 1 ? ' division' : ' divisions'); }, toDiv: function (t) { return 'A division usually takes about <b>' + t + '</b>'; }, human: function (c, s) { return 'Born in ' + (c === 'Small countries and territories' ? 'one of the smallest countries or territories' : c) + ' as a ' + s.toLowerCase(); }, hlines: function (c, e0, u5) { return c + ': life expectancy (UN 2023) <b>' + e0 + '</b> · dying before age 5 (2023) <b>' + u5 + '</b>'; }, perSec: function (n) { return 'about ' + n + ' per second'; }, bornAt: function (h) { return 'Born in ' + h; }, hudSurv: function (s) { return 'Alive ' + s; }, surv: function (s, o) { return 'Of those born like you, <b>' + s + '</b> survive this long' + (o ? ' (' + o + ')' : ''); }, rare: 'Your narrowest survival yet' };
+  var STR2 = JA ? { inAll: function (p) { return '全生物の中では ' + p; }, birthsC: function (n) { return 'この国で1年に生まれる数：約 ' + n + '人'; }, end: '最期：', divs: function (n) { return '分裂 ' + n + '回'; }, toDiv: function (t) { return '分裂までの時間はふつう <b>' + t + '</b> ほど'; }, human: function (c, s) { return c + 'で' + s + 'として生まれた'; }, hlines: function (c, e0, u5) { return c + 'の平均寿命（国連 2023）<b>' + e0 + '歳</b>・5歳までに亡くなる割合（2023）<b>' + u5 + '</b>'; }, perSec: function (n) { return '1秒あたり約' + n; }, bornAt: function (h) { return h + 'で生まれた'; }, hudSurv: function (s) { return '生存率 ' + s; }, surv: function (s, o) { return '同じように生まれたもののうち、ここまで生き延びるのは <b>' + s + '</b>' + (o ? '（' + o + '）' : ''); }, rare: 'これまでで最も低い確率の生き残り', zoom: function (k) { return (k <= 3 ? fmtInt(Math.pow(10, k)) : '10' + sup(k)) + '倍に拡大'; } }
+    : { inAll: function (p) { return 'Among all life: ' + p; }, birthsC: function (n) { return 'Born in this country per year: about ' + n; }, end: 'End: ', divs: function (n) { return n + (n === 1 ? ' division' : ' divisions'); }, toDiv: function (t) { return 'A division usually takes about <b>' + t + '</b>'; }, human: function (c, s) { return 'Born in ' + (c === 'Small countries and territories' ? 'one of the smallest countries or territories' : c) + ' as a ' + s.toLowerCase(); }, hlines: function (c, e0, u5) { return c + ': life expectancy (UN 2023) <b>' + e0 + '</b> · dying before age 5 (2023) <b>' + u5 + '</b>'; }, perSec: function (n) { return 'about ' + n + ' per second'; }, bornAt: function (h) { return 'Born in ' + h; }, hudSurv: function (s) { return 'Alive ' + s; }, surv: function (s, o) { return 'Of those born like you, <b>' + s + '</b> survive this long' + (o ? ' (' + o + ')' : ''); }, rare: 'Your narrowest survival yet', zoom: function (k) { return 'magnified ×' + (k <= 3 ? fmtInt(Math.pow(10, k)) : '10' + sup(k)); } };
 
   function fillText() {
     $('logoWord').innerHTML = STR.logo(TP.m, TP.e); $('logoWord').classList.toggle('en', !JA); $('tagline').textContent = STR.tagline;
@@ -2587,15 +2607,47 @@ a.btn { display: inline-block; text-decoration: none; }
     var a = ext[win][0], w = ext[win][1], stop = a + w * (w > 0.04 ? 0.2 + 0.6 * Math.random() : 0.5);
     /* trips: how many times the pointer crosses the whole bar before it settles (even: it ends moving right) */
     var quick = opts.length === 1 || REDUCED, trips = quick ? 0 : (i === 0 ? 2 : 1);
+    var zbox = $('lv' + (i + 1) + 'z'); zbox.hidden = true; zbox.classList.remove('on'); zbox.innerHTML = '';
     return {
       ext: ext, win: win, stop: stop, trips: trips, dist: trips % 2 ? trips + 1 - stop : trips + stop,
-      spin: quick ? 0.35 : (i === 0 ? 1.0 : 0.75), parts: seg.children, seg: seg, ptr: bar.lastChild, chips: chipBox.children, hi: -1, peg: -1
+      spin: quick ? 0.35 : (i === 0 ? 1.0 : 0.75), parts: seg.children, seg: seg, ptr: bar.lastChild, chips: chipBox.children, hi: -1, peg: -1,
+      zoom: zoomHtml(i, opts, ext, win, stop), zbox: zbox
     };
+  }
+  /* A magnifier for a hairline. Every part is drawn at least a few pixels wide, so a 1-in-10⁸ part looks as wide as
+     a 1-in-100 one. When the winning part is drawn wider than its real share, show the pointer's neighbourhood at the
+     real proportions, zoomed in by a power of ten so that the part fills 8–80% of the view.
+     Only the picture changes: where the pointer stops and what was drawn stay as they are. */
+  function zoomHtml(lv, opts, ext, win, stop) {
+    var p = opts[win].p, w = ext[win][1], j, s;
+    if (!(p > 0) || !(w > p * 1.0001)) return '';
+    var k = Math.max(1, Math.ceil(Math.log10(0.08 / p))), W = Math.pow(10, -k), st = [], en = [];
+    /* offsets from the start of the winning part, so that the parts next to it stay exact */
+    st[win] = 0; en[win] = p;
+    for (j = win - 1, s = 0; j >= 0; j--) { en[j] = s; s -= opts[j].p; st[j] = s; }
+    for (j = win + 1, s = p; j < opts.length; j++) { st[j] = s; s += opts[j].p; en[j] = s; }
+    var rel = w > 0 ? clamp((stop - ext[win][0]) / w, 0, 1) : 0.5;
+    var lo = clamp(p * rel - W / 2, st[0], en[opts.length - 1] - W), hi = lo + W, segs = '', x = (clamp(stop, 0, 1) * 100).toFixed(2);
+    for (j = 0; j < opts.length; j++) {
+      var ov = Math.min(en[j], hi) - Math.max(st[j], lo);
+      if (ov > 0) segs += '<i' + (j === win ? ' class="win"' : '') + ' style="width:' + (ov / W * 100).toFixed(3) + '%;background:' + optColor(lv, opts[j], j) + '"></i>';
+    }
+    return '<span class="zm"><svg class="zm-fun" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M' + x + ' 0L0.4 10M' + x + ' 0L99.6 10"/></svg>' +
+      '<span class="zm-bar"><span class="zm-seg">' + segs + '</span><b class="zm-ptr" style="left:' + ((p * rel - lo) / W * 100).toFixed(2) + '%"></b></span>' +
+      '<span class="zm-lbl">' + STR2.zoom(k) + '</span></span>';
   }
   function lotPtr(R, pos) { R.ptr.style.left = (clamp(pos, 0, 1) * 100).toFixed(3) + '%'; R.ptr.classList.add('on'); }
   function lotPartAt(R, pos) { for (var j = 0; j < R.ext.length - 1; j++) if (pos < R.ext[j][0] + R.ext[j][1]) return j; return R.ext.length - 1; }
+  /* short screens: scroll the lottery card (only the card) so that this element is in view */
+  function lotInView(el) {
+    try {
+      var card = el.closest('.card'), er = el.getBoundingClientRect(), cr = card.getBoundingClientRect();
+      if (er.bottom > cr.bottom - 8) card.scrollTop += er.bottom - cr.bottom + 8;
+    } catch (e) { /* layout not available */ }
+  }
   function lotLand(R) {
     lotPtr(R, R.stop); R.seg.classList.add('landed');
+    if (R.zoom && R.zbox.hidden) { R.zbox.innerHTML = R.zoom; R.zbox.hidden = false; void R.zbox.offsetWidth; R.zbox.classList.add('on'); lotInView(R.zbox); }
     for (var j = 0; j < R.parts.length; j++) {
       R.parts[j].classList.remove('hi'); R.parts[j].classList.toggle('win', j === R.win);
       R.chips[j].classList.remove('hi'); R.chips[j].classList.toggle('win', j === R.win);
@@ -2636,11 +2688,11 @@ a.btn { display: inline-block; text-decoration: none; }
       return;
     }
     if (!lot.landed) { lot.landed = true; lotLand(R); SFX.land(); }
-    if (lot.t > R.spin + 0.35) {
+    if (lot.t > R.spin + (R.zoom ? (lot.ri === lot.rows.length - 1 ? 1.4 : 0.8) : 0.35)) {
       lot.ri++; lot.t = 0; lot.landed = false;
       if (lot.ri >= lot.rows.length) { lot.done = true; showReveal(); return; }
       $('lv' + (lot.ri + 1)).style.opacity = '1';
-      lotPtr(lot.R[lot.ri], 0);
+      lotPtr(lot.R[lot.ri], 0); lotInView(lot.R[lot.ri].seg);
     }
   }
   function skipLottery() {
@@ -2740,7 +2792,7 @@ a.btn { display: inline-block; text-decoration: none; }
       var opts = rowOptions(r), R = lot.R && lot.R[i], o = opts.filter(function (x) { return x.key === r.win; })[0], bar = '';
       if (R && R.ext && R.ext.length === opts.length) {
         var segs = opts.map(function (op, j) { return '<i' + (j === R.win ? ' class="win"' : '') + ' style="width:' + (R.ext[j][1] * 100).toFixed(4) + '%;background:' + optColor(i, op, j) + '"></i>'; }).join('');
-        bar = '<span class="rp-bar" aria-hidden="true"><span class="rp-seg">' + segs + '</span><b class="rp-ptr" style="left:' + (clamp(R.stop, 0, 1) * 100).toFixed(3) + '%"></b></span>';
+        bar = '<span class="rp-bar" aria-hidden="true"><span class="rp-seg">' + segs + '</span><b class="rp-ptr" style="left:' + (clamp(R.stop, 0, 1) * 100).toFixed(3) + '%"></b></span>' + zoomHtml(i, opts, R.ext, R.win, R.stop);
       }
       return '<span class="rp">' + (i ? '› ' : '') + o.label + ' <em>' + prob(o.p) + '</em>' + bar + '</span>';
     }).join('');
@@ -2939,7 +2991,7 @@ a.btn { display: inline-block; text-decoration: none; }
   }
   function buildAbout() {
     var P = JA ? [
-      '<b>確率のもと</b>：このゲームでは「1年間に新しく生まれる個体の数」で生まれ先を選びます。細菌なら分裂で生まれる細胞、動物なら産まれた卵や子、植物なら種、菌類なら胞子の数です。今の値では、地球で1秒に約' + jaBig(W_ALL / YR) + '（' + sci(W_ALL / YR) + '）の命が生まれています。くじの帯は、それぞれの段階の割合どおりの長さに分けてあり、選択肢の大きさも割合が大きいほど大きくしています（ごく小さい割合は細い線で表示）。結果画面の「くじの内訳」にも、同じ帯と当たった位置を表示します。',
+      '<b>確率のもと</b>：このゲームでは「1年間に新しく生まれる個体の数」で生まれ先を選びます。細菌なら分裂で生まれる細胞、動物なら産まれた卵や子、植物なら種、菌類なら胞子の数です。今の値では、地球で1秒に約' + jaBig(W_ALL / YR) + '（' + sci(W_ALL / YR) + '）の命が生まれています。くじの帯は、それぞれの段階の割合どおりの長さに分けてあり、選択肢の大きさも割合が大きいほど大きくしています（ごく小さい割合は細い線で表示）。細い線に当たったときは、針のまわりを10倍・100倍…と10の何乗倍かに拡大した帯をその下に出して、本当の幅を見せます。結果画面の「くじの内訳」にも、同じ帯と当たった位置を表示します。',
       '<b>細菌・古細菌</b>：Whitman, Coleman & Wiebe (1998) PNAS「Prokaryotes: the unseen majority」の年間生産量（合計 約1.7×10³⁰個）と、海・深海・土・地下・家畜の腸の内訳。シアノバクテリアの数は Flombaum et al. (2013) PNAS、SAR11は Morris et al. (2002) Nature、ヒトの腸内細菌は Sender, Fuchs & Milo (2016) PLOS Biology。グループごとの割合は代表的な観測値をもとにした概算です。',
       '<b>微生物の死に方</b>：海の細菌は、ウイルスによる死と原生生物に食べられる死がおおむね同程度で、合わせて7割ほど（Fuhrman & Noble 1995）。海の表層では毎日20〜40%の細菌がウイルスで死ぬ（Suttle 1994）。数が一定の集団では、生まれた細胞のおよそ半分が分裂までたどり着きます。',
       '<b>原生生物</b>：Zubkov & Tarran (2008) Nature、Pernice et al. (2015) ISME J の密度などからの試算。<b>菌類</b>：Elbert et al. (2007) ACP の胞子放出量（約50Tg/年）を1個約65pgとして個数に換算。<b>植物</b>：種子の数は概算です。',
@@ -2951,7 +3003,7 @@ a.btn { display: inline-block; text-decoration: none; }
       '多くの値は「桁が合っている」レベルの推定で、研究によって数倍の幅があります。ウイルスは生物に含めていません。',
       '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます（ここにはおもにデータの追加・修正を書きます）。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。2026-11-27 人間の生まれる国・地域を48から210に拡大。2026-11-30 成長段階ごとの体の大きさを追加。同日、題名を「1.8×10³⁰分の1」から「生まれる確率」に変更。2026-12-01 人間の身長（年齢・国・性別ごとの目安）を追加。タイトル画面の数字（1年の出生数の合計）は、データを足すとそれに合わせて変わります。'
     ] : [
-      '<b>Where the odds come from</b>: your next life is drawn by the number of new individuals born per year — cells from division for bacteria, eggs or young for animals, seeds for plants, spores for fungi. With these numbers, about ' + sci(W_ALL / YR) + ' lives begin on Earth every second. In the lottery, each bar is split by the real shares at that level, and bigger shares get bigger labels (very small shares show as thin lines). The result screen repeats these bars and marks where you landed.',
+      '<b>Where the odds come from</b>: your next life is drawn by the number of new individuals born per year — cells from division for bacteria, eggs or young for animals, seeds for plants, spores for fungi. With these numbers, about ' + sci(W_ALL / YR) + ' lives begin on Earth every second. In the lottery, each bar is split by the real shares at that level, and bigger shares get bigger labels (very small shares show as thin lines). When the pointer lands on a thin line, a second bar underneath shows the area around it at its real proportions, magnified by a power of ten (×10, ×100, …). The result screen repeats these bars and marks where you landed.',
       '<b>Bacteria & archaea</b>: yearly cell production from Whitman, Coleman & Wiebe (1998) PNAS, “Prokaryotes: the unseen majority” (~1.7×10³⁰ cells/yr) split into open ocean, deep ocean, soil, subsurface and livestock guts. Cyanobacteria counts: Flombaum et al. (2013) PNAS; SAR11: Morris et al. (2002) Nature; human gut: Sender, Fuchs & Milo (2016) PLOS Biology. Shares within each group are rough estimates from typical observations.',
       '<b>How microbes die</b>: in the sea, viral lysis and grazing by protists kill bacteria at similar rates and together explain about 70% of deaths (Fuhrman & Noble 1995); viruses kill 20–40% of surface bacteria every day (Suttle 1994). In a stable population about half of all new cells reach division.',
       '<b>Protists</b>: estimated from densities in Zubkov & Tarran (2008) Nature and Pernice et al. (2015) ISME J. <b>Fungi</b>: Elbert et al. (2007) ACP spore emissions (~50 Tg/yr) converted at ~65 pg per spore. <b>Plants</b>: seed numbers are rough estimates.',
