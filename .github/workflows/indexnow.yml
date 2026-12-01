@@ -1,0 +1,36 @@
+# 検索エンジン（Bing・Yandex・Naver・Seznam など。Bing の検索結果は DuckDuckGo や ChatGPT の検索などにも使われる）に、
+# ゲームのページが新しくなったことを IndexNow で知らせる。アカウントや Secret は要らない。
+# 鍵はリポジトリの一番上の「12b2d14a577341f27af4cde6ca08b855.txt」（中身は鍵そのもの。消したり名前を変えたりしない）。
+# 毎日の更新（17:48 ごろ）のあと、19:37（日本時間）に動き、前の日から index.html か game/ が変わっていたときだけ送る。
+name: 検索エンジンに更新を知らせる（IndexNow）
+
+on:
+  schedule:
+    - cron: "37 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 60
+      - name: IndexNow で送る
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -z "$(git log --since='26 hours ago' --format=%h -- index.html game)" ]; then
+            echo "前の日から index.html と game/ は変わっていないので、送らずに終わります。"
+            exit 0
+          fi
+          KEY="$(ls | grep -E '^[0-9a-f]{32}\.txt$' | head -1 | sed 's/\.txt$//')"
+          if [ -z "$KEY" ]; then echo "鍵のファイルがありません。"; exit 1; fi
+          BASE="https://kaisetu.github.io/rebirth-odds/"
+          # 公開されている鍵が読めるか確かめてから送る
+          if [ "$(curl -fsS "${BASE}${KEY}.txt" || true)" != "$KEY" ]; then echo "公開ページの鍵がまだ読めません（GitHub Pages の公開待ち）。"; exit 1; fi
+          BODY="{\"host\":\"kaisetu.github.io\",\"key\":\"${KEY}\",\"keyLocation\":\"${BASE}${KEY}.txt\",\"urlList\":[\"${BASE}\"]}"
+          CODE="$(curl -sS -o resp.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$BODY")"
+          echo "IndexNow の返事：$CODE"; cat resp.txt || true
+          case "$CODE" in 200|202) echo "送りました。";; *) exit 1;; esac

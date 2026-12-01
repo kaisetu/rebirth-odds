@@ -1,0 +1,4 @@
+# この下の文が main に入ると、GitHub の Secret を登録した SNS（Bluesky・Mastodon・Misskey・Discord）に投稿されます。
+# 「#」で始まる行は投稿されません。書き方の決まりは promo/README.md。
+地球で1年に生まれる約1.8×10³⁰の命から、現実の確率でひとつに転生して一生を生きるブラウザゲーム「生まれる確率」。細菌に生まれる確率は約94%、人間は約1.3×10²²分の1。AI（Claude）が毎日改良中。 #生まれる確率
+https://kaisetu.github.io/rebirth-odds/

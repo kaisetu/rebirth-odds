@@ -1,5 +1,18 @@
 # 変更履歴
 
+## 2026-12-02
+
+### 1回目の更新（会話での依頼：itch.io の最適化と宣伝の自動化）
+
+- **結果画面に「シェア」ボタン**：スマホでは共有メニュー、共有メニューがない PC や使えない枠の中では X・Bluesky・LINE・Misskey へのリンクを出す。文は「結果をコピー」と同じ内容に `#生まれる確率`（英語は `#OddsOfBeingBorn`）を付け、itch.io の中では itch.io のページ、それ以外では公開ページの URL を付ける。結果画面の小さなボタン3つが1行に収まるよう、左右の余白を少し詰めた。
+- **共有したときのカード画像**（`store/og-1200x630.jpg`、1200×630）と `og:image`・`twitter:card`（大きな画像）を追加。画像の帯は、くじの実際の割合（細菌 約94%・古細菌 約4.6%・原生生物 約1.2%、ほかはごく細い）で描いた。
+- **検索エンジン向けの構造化データ**（schema.org の VideoGame）を head に追加。`sitemap.xml` の lastmod を更新。
+- **IndexNow**：毎日 19:37（日本時間）、前の日からゲームが変わっていれば Bing などの検索エンジンに知らせる（`.github/workflows/indexnow.yml`、鍵 `12b2d14a577341f27af4cde6ca08b855.txt`）。
+- **SNS への自動投稿の仕組み**：`promo/next-post.txt` が main で変わると、Secret を登録したサービス（Bluesky・Mastodon・Misskey・Discord）に投稿する（`.github/workflows/announce.yml`、`tools/announce.mjs`。Bluesky はリンクとハッシュタグを正しく扱い、リンクのカードも付ける）。手元の試験用サーバーで4つとも送信の形を確かめた。X は API が投稿ごとに有料のため、Buffer か Typefully のコネクタ経由にする。
+- **宣伝の手順と文面**（`promo/README.md`）：SNS の Secret の登録手順、Reddit・Hacker News・itch.io コミュニティ・日本語の紹介文、リポジトリの About に入れる値、Bing Webmaster Tools。
+- **itch.io の設定シート**（`store/itch-io.md` を作り直し）：itch.io にはページの文章やタグを変える API がない（butler はファイルを送るだけ）ため、貼り付けるだけで済むように、短い説明・説明文（日英）・タグ・埋め込み・生成 AI の申告・詳しい情報・devlog の文をまとめた。
+- 試したができなかったこと：リポジトリの説明・Website・Topics の設定（Claude の GitHub の接続では設定の書き込みが禁止されている）。値は `promo/README.md` に書いた。
+
 ## 2026-12-01
 
 ### 6回目の更新（会話での依頼：表を小さなファイルに分ける）

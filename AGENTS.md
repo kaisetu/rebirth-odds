@@ -19,8 +19,9 @@
 - `artifact-version.txt`（Claude が artifact との同期に使う記録）
 - `.github/workflows/`、`store/itch-target.txt`（itch.io への自動アップロード）
 - `googlee4137670bc9b3eb4.html`（Google Search Console の確認用ファイル）、`sitemap.xml`
+- `promo/next-post.txt`、`tools/announce.mjs`（main で変わると SNS に自動で投稿される）、`12b2d14a577341f27af4cde6ca08b855.txt`（検索エンジンへの知らせ IndexNow の鍵）
 - GitHub の設定、Secret、GitHub Pages の設定、ブランチの保護
-- API キーなどの秘密の情報（`BUTLER_API_KEY` など）は、求めない・表示しない・保存しない。
+- API キーなどの秘密の情報（`BUTLER_API_KEY`、SNS のアプリパスワードやトークンなど）は、求めない・表示しない・保存しない。
 
 ## 3. Issue の扱い
 
