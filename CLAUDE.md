@@ -6,7 +6,7 @@
 
 - GitHub Pages（https://kaisetu.github.io/rebirth-odds/）：main に push すると自動で更新。
 - itch.io：main の `index.html` が変わると GitHub Actions が自動でアップロード（`.github/workflows/itch.yml`）。
-- artifact（https://claude.ai/artifact/XwUeSNcJmAqNYxbQKgMcVr）：公開の前に artifact の中身を全部読み直す決まりがあり、1回に約25万トークンかかる。毎日の更新では日曜日だけ公開し、読み直しと公開は general-purpose のサブエージェントに任せる（url を path なしで read → 保存されたファイルを最後の行まで Read → publish → version を報告）。artifact 側は `index.html` を自分の外枠でもう一度包むので、取り込むときは1行目（`<body>` まで）と最後の余分な `</body></html>` を取り除く。
+- artifact（https://claude.ai/artifact/XwUeSNcJmAqNYxbQKgMcVr）：公開の前に artifact の中身を全部読み直す決まりがあり、1回に約25万トークンかかる。毎日の更新で `index.html` を変えたときは毎回公開する。メインの作業の文脈を圧迫しないよう、読み直しと公開は general-purpose のサブエージェントに任せる（url を path なしで read → 保存されたファイルを最後の行まで Read → publish → version を報告）。artifact 側は `index.html` を自分の外枠でもう一度包むので、取り込むときは1行目（`<body>` まで）と最後の余分な `</body></html>` を取り除く。
 
 ## 節約のこつ
 
