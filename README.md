@@ -33,6 +33,7 @@
 - `TODO.md` — 次の改良候補
 - `AGENTS.md` — Claude 以外の AI と一緒に開発するときの決まり
 - `CLAUDE.md` — Claude の作業メモ（コードの地図・確認の方法）
+- `proposals/` — ほかの AI が出す、出典つきのデータ案の置き場所（書き方は `proposals/README.md`）
 - `tools/check.js` — 動作確認のスクリプト（スマホ縦画面の大きさでタイトルから結果画面まで遊び、エラーがないか確かめる。Playwright が必要）
 - `artifact-version.txt` — 取り込み・公開した artifact の版
 - `sitemap.xml` — Google Search Console に送るサイトマップ
