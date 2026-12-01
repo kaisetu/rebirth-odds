@@ -5,8 +5,14 @@
 ## 公開先
 
 - GitHub Pages（https://kaisetu.github.io/rebirth-odds/）：main に push すると自動で更新。
-- itch.io：main の `index.html` が変わると GitHub Actions が自動でアップロード（`.github/workflows/itch.yml`）。
+- itch.io：main の `index.html` か `game/` が変わると GitHub Actions が自動でアップロード（`.github/workflows/itch.yml`。`index.html` と `game/` を送る）。
 - artifact（https://claude.ai/artifact/XwUeSNcJmAqNYxbQKgMcVr）：公開の前に artifact の中身を全部読み直す決まりがあり、1回に約25万トークンかかる。毎日の更新で `index.html` を変えたときは毎回公開する。メインの作業の文脈を圧迫しないよう、読み直しと公開は general-purpose のサブエージェントに任せる（url を path なしで read → 保存されたファイルを最後の行まで Read → publish → version を報告）。artifact 側は `index.html` を自分の外枠でもう一度包むので、取り込むときは1行目（`<body>` まで）と最後の余分な `</body></html>` を取り除く。
+
+## ファイルを分けるとき
+
+- ゲームは複数のファイルに分けてよい（2026-12-01 に1ファイルの決まりを解除）。分けたファイルは `game/` に置き、`index.html` から `<script src>` や `<link>` で読み込む。`fetch` は使わない（file:// で開いても動くように）。外部のサイトからは読み込まない。
+- ほかの AI が直せるよう、1つ10KB 以下を目安にする。関数を使わない表（国別データ、身長、死因の名前など）から分けると安全。
+- 分けたあとは `tools/check.js` と `simulate` で結果が変わらないことを確かめる。artifact に公開するときは `game/` のファイルも publish の `files` で一緒に送る。
 
 ## 節約のこつ
 
@@ -14,7 +20,7 @@
 - 動作確認は `node tools/check.js`（スマホ縦画面でアリ・細菌・人間を結果画面まで遊び、JSON を出す。`ok: true` なら合格）。`--entries=`・`--lang=en-US`・`--size=375x667`・`--shots=フォルダ` が使える。スクリーンショットは見た目を変えたときだけ、等倍で数枚。
 - 確率・生存率を変えたときは `window.__inochikuji.simulate(id, 'none', 2000, 1)` で変更前と比べる。人間は `humanCheck(国の番号, 'M')`、身長は `humanHeight(国の番号, 'F', 年齢)`。
 - 調べものは、まず WebSearch で一次資料を探し、読むページを絞る。
-- 小さな改良は1回に3〜5個まとめる（準備と確認の手間は毎回同じ）。
+- 小さな改良はまとめて行う（準備と確認の手間は毎回同じ）。利用枠の範囲で、できるだけ多く。
 
 ## index.html の地図（grep の目印）
 

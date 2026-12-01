@@ -1,4 +1,4 @@
-# main の index.html が変わるたびに、itch.io のゲームページへ自動でアップロードする（butler を使う）。
+# main の index.html（と game/ のファイル）が変わるたびに、itch.io のゲームページへ自動でアップロードする（butler を使う）。
 # 必要なもの：
 #   1) GitHub のリポジトリの Secret「BUTLER_API_KEY」（itch.io の https://itch.io/user/settings/api-keys で作る API キー）
 #   2) store/itch-target.txt に送り先「itch.ioのユーザー名/ゲームのURL名」（例：kaisetu/odds-of-being-born）
@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - index.html
+      - "game/**"
       - store/itch-target.txt
       - .github/workflows/itch.yml
   workflow_dispatch:
@@ -29,6 +30,7 @@ jobs:
             exit 0
           fi
           mkdir -p build && cp index.html build/index.html
+          if [ -d game ]; then cp -r game build/game; fi
           # butler の配布元（新しい itch.zone、つながらなければ古い itch.ovh）
           curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default \
             || curl -fsSL -o butler.zip https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default
