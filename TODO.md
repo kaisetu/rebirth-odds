@@ -6,7 +6,7 @@
 
 - **Google 検索に出す**：Search Console の確認用ファイル `googlee4137670bc9b3eb4.html` を 2026-11-30 に追加済み（消さないこと）。所有権の確認は完了。残りは kaisetu さんが `sitemap.xml` を送信し、URL 検査でインデックス登録をリクエストすること。
 - **開発費用を得る方法**：itch.io のページ https://kaisetu.itch.io/odds-of-being-born を公開済み（投げ銭あり、支払いは「Collected by itch.io, paid later」）。GitHub から itch.io への自動アップロードは動いている。残りは kaisetu さんが tax interview（Account settings の Tax information）を済ませること。広告は外部スクリプトが必要で決まりと合わず、GitHub Pages は事業用のサイトに使えないので入れない。
-- **itch.io のページの最適化**（2026-12-02 の依頼）：ページの文章・タグ・埋め込みの設定は itch.io に API がなく自動にできない。2026-12-02 に kaisetu さんがスマホで設定を済ませた（「完了」の連絡。ブラウザで遊べる設定・Mobile friendly・Fullscreen button など）。言語・操作方法・リンク・devlog などの残りは任意で、パソコンが使えるときに Cowork の内蔵ブラウザで Claude に任せられる（`store/itch-io.md` の B。パスワードはチャットに書かない）。
+- **itch.io のページの最適化**（2026-12-02 の依頼）：ページの文章・タグ・埋め込みの設定は itch.io に API がなく自動にできない。2026-12-02 に kaisetu さんがスマホで設定を済ませ、ページの「Run game」でゲームが動くことを確かめた。言語・操作方法・リンク・devlog などの残りは任意で、パソコンが使えるときに Cowork の内蔵ブラウザで Claude に任せられる（`store/itch-io.md` の B。パスワードはチャットに書かない）。
 - **宣伝の自動化**（2026-12-02 の依頼）：共有カード・構造化データ・シェアボタン・IndexNow・SNS 自動投稿の仕組みを入れた（`promo/README.md`）。kaisetu さんの作業として残るもの：SNS のアカウントを作って Secret を登録する（Bluesky・Mastodon・Misskey・Discord）、X などは Buffer か Typefully をコネクタでつなぐ、Reddit・Hacker News・itch.io コミュニティへ1回だけ投稿する（文面は `promo/README.md`）、任意で Bing Webmaster Tools に登録する。
 - **題名**：2026-11-30 に「生まれる確率」（英語 “Odds of Being Born”）へ一度変更した。戻す・別の題名にする場合は Issue で。
 
