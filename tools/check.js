@@ -1,0 +1,70 @@
+#!/usr/bin/env node
+/*
+  index.html の動作確認（スマホ縦画面の大きさ）。タイトルから結果画面まで何回か遊び、
+  コンソールのエラーと、結果画面まで進めたかを JSON で出す。問題がなければ終了コード 0。
+  window.__inochikuji（自動チェック用のフック）を使う。Playwright が必要。
+
+  使い方:
+    node tools/check.js
+    node tools/check.js --entries=ant,pro,human,tree --lang=en-US --size=375x667 --shots=/tmp/shots
+
+    --entries  遊ぶ種類の id をカンマ区切りで（human は「人間」の範囲で国もくじ引き。既定: ant,pro,human）
+    --lang     ja-JP（既定）か en-US
+    --size     画面の大きさ（既定: 390x844）
+    --shots    スクリーンショットを保存するフォルダ（等倍。見た目を変えたときだけ使う）
+*/
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+
+const args = {};
+process.argv.slice(2).forEach(a => { const m = a.match(/^--([^=]+)(?:=(.*))?$/); if (m) args[m[1]] = m[2] === undefined ? true : m[2]; });
+const entries = String(args.entries || 'ant,pro,human').split(',').filter(Boolean);
+const lang = String(args.lang || 'ja-JP');
+const size = String(args.size || '390x844').split('x').map(Number);
+const shots = args.shots ? String(args.shots) : null;
+const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
+
+(async () => {
+  if (shots) fs.mkdirSync(shots, { recursive: true });
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: lang });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  const shot = async name => { if (shots) await page.screenshot({ path: path.join(shots, name + '.png') }); };
+
+  await page.goto(url);
+  await page.waitForTimeout(500);
+  await shot('0-title');
+  /* the collection and the data sheet open and close */
+  for (const pair of [['#btnZukan', '#btnZkClose'], ['#btnData', '#btnAbClose']]) { await page.tap(pair[0]); await page.waitForTimeout(150); await page.tap(pair[1]); }
+
+  const runs = [];
+  for (let n = 0; n < entries.length; n++) {
+    const id = entries[n], t0 = Date.now();
+    await page.evaluate(k => { const H = window.__inochikuji; if (k === 'human') H.setScope('human'); else { H.setScope('all'); H.force(k); } }, id);
+    await page.tap(n === 0 ? '#btnStart' : '#btnRetry');
+    /* the first lottery runs its whole animation; the others are skipped with a tap */
+    if (n === 0) { for (let i = 0; i < 80 && await page.isHidden('#reveal'); i++) await page.waitForTimeout(200); }
+    else { await page.waitForTimeout(300); await page.tap('#lottery'); }
+    await shot(n + 1 + '-' + id + '-a-reveal');
+    await page.tap('#btnLive');
+    await page.waitForTimeout(800);
+    await shot(n + 1 + '-' + id + '-b-life');
+    await page.tap('#btnSpeed');
+    await page.evaluate(() => window.__inochikuji.setAuto('smart'));
+    let st = null;
+    for (let i = 0; i < 1200; i++) { st = await page.evaluate(() => window.__inochikuji.state()); if (st.phase === 'result') break; await page.waitForTimeout(200); }
+    await page.evaluate(() => window.__inochikuji.setAuto(null));
+    await page.waitForTimeout(300);
+    const res = await page.evaluate(() => ({ rows: document.querySelectorAll('#resFacts > div').length, zooms: document.querySelectorAll('#resFacts .zm').length }));
+    await shot(n + 1 + '-' + id + '-c-result');
+    runs.push({ entry: st.entry, reached: st.phase === 'result', cause: st.cause, size: st.size, rows: res.rows, zooms: res.zooms, seconds: Math.round((Date.now() - t0) / 1000) });
+  }
+  await browser.close();
+  const ok = errors.length === 0 && runs.every(r => r.reached && r.rows > 0);
+  console.log(JSON.stringify({ ok: ok, lang: lang, size: size.join('x'), runs: runs, errors: errors }, null, 1));
+  process.exit(ok ? 0 : 1);
+})().catch(e => { console.error(e); process.exit(2); });

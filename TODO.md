@@ -12,6 +12,8 @@
 
 - Claude 以外の生成 AI が作業するときは、`AGENTS.md` の決まり（main に直接書き込まず、ブランチとプルリクエストで出す。マージは kaisetu さんが決める）に従ってもらう。
 - kaisetu さんの Issue は、対応して main に push できたら閉じる（close）。GitHub の Issue は API では削除できないため、閉じて一覧から外す（閉じた Issue は Issues の「Closed」から見られる）。Issue #1 は 2026-12-01 に閉じた。
+- artifact への公開は、2026-12-02 から日曜日（日本時間）の毎日の更新のときだけ行う（公開の前に artifact の中身を全部読み直す決まりがあり、1回に約25万トークンかかるため）。GitHub Pages と itch.io は main に入れるだけで毎回自動で更新される。
+- Claude の作業のこつ（コードの地図・確認スクリプト `tools/check.js`・節約の方法）は `CLAUDE.md` にまとめた。
 - artifact に `index.html` を公開すると、artifact 側が自分の外枠（`<!doctype html><html><head>…</head><body>`）で包むため、`<head>` に題名・説明文・OGP を持つ今の `index.html` は doctype が2つになる（2026-12-01 の公開から。表示・動作は問題なし）。artifact の最新版をリポジトリに取り込むときは、1行目の外枠（`<body>` まで）と最後の余分な `</body></html>` を取り除いてから `index.html` にする（そうしないと取り込むたびに外枠が増える）。
 - ゲーム内の「データについて」の「β版・更新履歴」には、おもにデータ（生き物・確率・出典・大きさなど）を足したり直したりしたときに日付と内容を書く。見た目や操作だけの変更は CHANGELOG.md にだけ書く。
 
