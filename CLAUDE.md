@@ -6,7 +6,7 @@
 
 - GitHub Pages（https://kaisetu.github.io/rebirth-odds/）：main に push すると自動で更新。
 - itch.io：main の `index.html` か `game/` が変わると GitHub Actions が自動でアップロード（`.github/workflows/itch.yml`。`index.html` と `game/` を送る）。
-- artifact（https://claude.ai/artifact/XwUeSNcJmAqNYxbQKgMcVr）：公開の前に artifact の中身を全部読み直す決まりがあり、1回に約25万トークンかかる。毎日の更新で `index.html` を変えたときは毎回公開する。メインの作業の文脈を圧迫しないよう、読み直しと公開は general-purpose のサブエージェントに任せる（url を path なしで read → 保存されたファイルを最後の行まで Read → publish → version を報告）。artifact 側は `index.html` を自分の外枠でもう一度包むので、取り込むときは1行目（`<body>` まで）と最後の余分な `</body></html>` を取り除く。
+- artifact（https://claude.ai/artifact/XwUeSNcJmAqNYxbQKgMcVr）：公開の前に artifact の中身を全部読み直す決まりがあり、1回に約25万トークンかかる。前回の公開のあとで `index.html` か `game/` が変わっていれば、毎日の更新で公開する（`game/` のファイルも publish の `files` で一緒に送る）。メインの作業の文脈を圧迫しないよう、読み直しと公開は general-purpose のサブエージェントに任せる（url を path なしで read → 保存されたファイルを最後の行まで Read → publish → version を報告）。artifact 側は `index.html` を自分の外枠でもう一度包むので、取り込むときは1行目（`<body>` まで）と最後の余分な `</body></html>` を取り除く。
 
 ## ファイルを分けるとき
 
@@ -17,7 +17,7 @@
 
 ## 節約のこつ
 
-- `index.html`（約290KB）を丸ごと読まない。下の目印を `grep -n` で探し、`sed -n` で必要な行だけ読む。
+- `index.html`（約260KB）を丸ごと読まない。下の目印を `grep -n` で探し、`sed -n` で必要な行だけ読む。
 - 動作確認は `node tools/check.js`（スマホ縦画面でアリ・細菌・人間を結果画面まで遊び、JSON を出す。`ok: true` なら合格）。`--entries=`・`--lang=en-US`・`--size=375x667`・`--shots=フォルダ` が使える。スクリーンショットは見た目を変えたときだけ、等倍で数枚。
 - 確率・生存率を変えたときは `window.__inochikuji.simulate(id, 'none', 2000, 1)` で変更前と比べる。人間は `humanCheck(国の番号, 'M')`、身長は `humanHeight(国の番号, 'F', 年齢)`。
 - 調べものは、まず WebSearch で一次資料を探し、読むページを絞る。
