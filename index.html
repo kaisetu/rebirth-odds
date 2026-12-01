@@ -173,6 +173,12 @@ a.btn { display: inline-block; text-decoration: none; }
 .rp-seg i + i { box-shadow: inset 1px 0 0 rgba(6, 10, 20, .6); }
 .rp-seg i.win { opacity: 1; }
 .rp-ptr { position: absolute; top: -.25em; bottom: -.25em; left: 0; width: .18em; margin-left: -.09em; border-radius: .09em; background: var(--paper); box-shadow: 0 0 0 1px rgba(6, 10, 20, .75); }
+/* one item per line (stages, causes of death): name on the left, its number on the right */
+.ls { display: block; }
+.li { display: flex; align-items: baseline; justify-content: space-between; gap: .9em; }
+.li + .li { margin-top: .08em; }
+.li > span:last-child { flex: none; white-space: nowrap; }
+.li.sub { padding-left: 1.1em; font-size: .88em; color: var(--mist); }
 .srcline { width: 100%; margin: 0; font-size: .64em; line-height: 1.5; color: var(--mist); text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
 .res-actions { position: sticky; bottom: -1.1em; width: calc(100% + 2.2em); margin: 0 -1.1em -1.1em; padding: .7em 1.1em 1em; display: grid; gap: .5em; background: linear-gradient(180deg, rgba(9, 14, 28, 0) 0%, rgba(9, 14, 28, .96) 22%); }
 .beta { font-size: .62em; font-weight: 800; color: var(--gold); letter-spacing: .04em; }
@@ -333,7 +339,7 @@ a.btn { display: inline-block; text-decoration: none; }
     </section>
   </div>
 </div>
-<noscript><p style="color:#f1f4fb;padding:16px;line-height:1.6">「1.8×10³⁰分の1」は、地球で1年に生まれる命の中から現実の確率でひとつに転生し、その一生を生きるブラウザゲームです。JavaScript を有効にすると遊べます。<br>A browser game: be reborn as one of the lives born on Earth each year, with real-world odds. Please enable JavaScript to play.</p></noscript>
+<noscript><p style="color:#f1f4fb;padding:16px;line-height:1.6">「生まれる確率」は、地球で1年に生まれる命の中から現実の確率でひとつに転生し、その一生を生きるブラウザゲームです。JavaScript を有効にすると遊べます。<br>Odds of Being Born is a browser game: be reborn as one of the lives born on Earth each year, with real-world odds. Please enable JavaScript to play.</p></noscript>
 <script>
 (function () {
   'use strict';
@@ -1419,6 +1425,84 @@ a.btn { display: inline-block; text-decoration: none; }
     return { Lam: function (x) { return Lam(m, x); }, m: m, e0: e0, u5: u5 };
   }
 
+  /* height for the scale bar (cm).
+     Growth: WHO medians — Child Growth Standards 2006 (length lying down to 2 years, then standing height to 5) and
+     Growth Reference 2007 (5–19 years). Each country's own level: NCD-RisC (Lancet 2020) mean height of 19-year-olds in 2019.
+     The WHO curve is scaled to that level, fully from age 2 (at birth: the WHO median). */
+  var HG_AGE = [0, 1 / 12, 2 / 12, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+  var HG = {
+    M: [49.9, 54.7, 58.4, 61.4, 67.6, 72.0, 75.7, 82.3, 87.1, 91.9, 96.1, 99.9, 103.3, 106.7, 110.0, 116.0, 121.7, 127.3, 132.6, 137.8, 143.1, 149.1, 156.0, 163.2, 169.0, 172.9, 175.2, 176.1, 176.5],
+    F: [49.1, 53.7, 57.1, 59.8, 65.7, 70.1, 74.0, 80.7, 85.7, 90.7, 95.1, 99.0, 102.7, 106.2, 109.4, 115.1, 120.8, 126.6, 132.5, 138.6, 145.0, 151.2, 156.4, 159.8, 161.7, 162.5, 162.9, 163.1, 163.2]
+  };
+  /* mean height of 19-year-olds in 2019 [male, female] (NCD-RisC, Lancet 2020), by the English name in HC */
+  var HHT = {
+    'India': [166.5, 155.2], 'China': [175.7, 163.5], 'Nigeria': [171.6, 158.1], 'Pakistan': [167.3, 154.8], 'DR Congo': [168.6, 156.3], 'Indonesia': [166.3, 154.4], 'Ethiopia': [168.8, 157.2],
+    'United States': [176.9, 163.3], 'Bangladesh': [165.1, 152.4], 'Brazil': [175.7, 162.4], 'Tanzania': [167.0, 156.9], 'Egypt': [174.6, 160.9], 'Mexico': [170.3, 157.9],
+    'Philippines': [165.2, 154.1], 'Uganda': [168.7, 158.5], 'Sudan': [172.1, 160.4], 'Kenya': [170.5, 159.4], 'Afghanistan': [168.5, 156.1], 'Angola': [168.5, 158.1], 'Yemen': [164.4, 154.8],
+    'Mozambique': [164.3, 155.4], 'Viet Nam': [168.9, 158.4], 'Russia': [176.6, 164.5], 'Iraq': [173.8, 158.7], 'South Africa': [169.6, 158.6], 'Niger': [170.3, 159.8], 'Iran': [175.6, 161.2],
+    'Türkiye': [176.4, 161.8], 'Madagascar': [165.2, 153.1], 'Côte d’Ivoire': [168.2, 158.7], 'Mali': [175.0, 162.0], 'Cameroon': [172.1, 160.4], 'Chad': [171.8, 162.1], 'Ghana': [170.3, 158.9],
+    'Uzbekistan': [170.9, 160.3], 'Myanmar': [166.7, 154.7], 'Somalia': [171.2, 159.9], 'Algeria': [175.0, 162.3], 'Burkina Faso': [171.9, 161.3], 'Japan': [172.1, 158.5], 'Zambia': [167.6, 157.3],
+    'Malawi': [165.7, 156.1], 'Germany': [180.3, 166.2], 'Colombia': [171.9, 158.0], 'United Kingdom': [178.2, 163.9], 'France': [178.6, 164.5], 'Syria': [171.6, 159.4], 'Morocco': [176.4, 161.2],
+    'Saudi Arabia': [170.7, 158.8], 'Thailand': [171.6, 159.4], 'Senegal': [176.2, 163.9], 'Nepal': [164.4, 152.4], 'Peru': [166.8, 154.4], 'Argentina': [174.8, 161.2], 'Zimbabwe': [170.7, 159.8],
+    'Guinea': [170.7, 158.8], 'Benin': [168.4, 158.4], 'Burundi': [167.3, 155.1], 'Malaysia': [169.2, 157.1], 'Venezuela': [173.5, 160.0], 'Rwanda': [166.0, 156.7], 'Kazakhstan': [175.5, 161.7],
+    'Guatemala': [164.4, 150.9], 'Italy': [174.4, 161.8], 'Canada': [178.7, 164.7], 'Cambodia': [165.3, 154.7], 'North Korea': [174.7, 161.2], 'Spain': [176.1, 162.0], 'Sri Lanka': [168.1, 155.9],
+    'Australia': [178.8, 164.7], 'Togo': [170.1, 159.1], 'Poland': [180.7, 165.8], 'Ecuador': [167.3, 155.2], 'Tajikistan': [168.4, 158.1], 'Bolivia': [168.1, 155.6], 'Sierra Leone': [166.4, 157.3],
+    'Papua New Guinea': [163.1, 156.9], 'Haiti': [172.2, 160.6], 'Central African Republic': [169.0, 159.7], 'South Korea': [175.5, 163.2], 'Ukraine': [181.0, 166.6], 'Honduras': [169.6, 155.2],
+    'Jordan': [174.8, 159.5], 'Republic of the Congo': [171.2, 158.8], 'Dominican Republic': [174.6, 161.2], 'Mauritania': [165.5, 160.1], 'Romania': [177.8, 164.7], 'Netherlands': [183.8, 170.4],
+    'Liberia': [165.5, 156.5], 'Israel': [176.0, 162.2], 'Chile': [172.9, 159.4], 'Laos': [162.8, 153.1], 'Tunisia': [176.9, 161.7], 'Kyrgyzstan': [171.7, 160.2], 'Turkmenistan': [174.4, 162.8],
+    'Palestine': [175.0, 161.3], 'Paraguay': [173.8, 159.8], 'Nicaragua': [169.9, 155.6], 'Taiwan': [173.5, 160.7], 'Azerbaijan': [174.0, 161.4], 'United Arab Emirates': [174.1, 160.5],
+    'Libya': [176.4, 162.6], 'Eritrea': [170.6, 157.6], 'Belgium': [179.1, 163.4], 'El Salvador': [170.7, 156.4], 'Sweden': [180.5, 166.7], 'Lebanon': [179.0, 163.7], 'Cuba': [173.6, 160.1],
+    'Oman': [171.7, 158.4], 'Portugal': [174.4, 161.2], 'Czechia': [181.2, 168.0], 'Hungary': [176.6, 162.5], 'Gambia': [168.4, 161.7], 'Switzerland': [178.7, 164.3], 'Namibia': [169.7, 160.3],
+    'Austria': [178.5, 166.9], 'Panama': [170.2, 158.2], 'Gabon': [170.5, 160.0], 'Greece': [179.3, 165.8], 'Guinea-Bissau': [168.2, 158.7], 'Belarus': [178.7, 166.9], 'Botswana': [173.2, 162.1],
+    'Mongolia': [170.7, 159.9], 'Denmark': [181.9, 169.5], 'Bulgaria': [174.2, 164.6], 'New Zealand': [177.7, 164.7], 'Equatorial Guinea': [168.2, 158.0], 'Serbia': [180.7, 168.3],
+    'Lesotho': [167.9, 156.7], 'Norway': [180.5, 166.4], 'Ireland': [179.0, 164.5], 'Singapore': [173.5, 161.3], 'Costa Rica': [174.0, 160.4], 'Kuwait': [175.0, 160.1], 'Slovakia': [181.0, 167.1],
+    'Finland': [180.6, 166.5], 'Georgia': [176.0, 163.2], 'Hong Kong': [174.8, 160.6], 'Armenia': [173.7, 159.9], 'Uruguay': [174.3, 161.6], 'Jamaica': [177.0, 164.3], 'Qatar': [173.3, 160.7],
+    'Timor-Leste': [160.1, 152.7], 'Croatia': [180.8, 166.8], 'Moldova': [175.6, 163.0], 'Eswatini': [169.4, 158.9], 'Albania': [174.1, 162.2], 'Comoros': [167.7, 156.5], 'Djibouti': [170.8, 159.8],
+    'Bosnia and Herzegovina': [182.5, 167.5], 'Solomon Islands': [163.1, 156.8], 'Lithuania': [180.7, 167.6], 'Bahrain': [172.8, 158.3], 'Kosovo': [179.5, 165.7], 'Puerto Rico': [179.5, 163.1],
+    'Slovenia': [181.0, 167.2], 'Fiji': [174.0, 164.3], 'Guyana': [172.2, 159.6], 'North Macedonia': [176.4, 160.9], 'Trinidad and Tobago': [176.0, 163.4], 'Cyprus': [172.7, 160.6],
+    'Latvia': [181.2, 168.8], 'Mauritius': [173.0, 158.9], 'Suriname': [174.5, 162.3], 'Estonia': [182.8, 168.7], 'Bhutan': [167.0, 155.2], 'Vanuatu': [168.3, 160.5], 'Belize': [170.5, 158.1],
+    'Luxembourg': [178.5, 165.1], 'São Tomé and Príncipe': [170.4, 159.8], 'Montenegro': [183.3, 170.0], 'Cape Verde': [176.3, 163.1], 'Brunei': [166.3, 154.9], 'Samoa': [174.4, 163.8],
+    'Maldives': [167.9, 154.3], 'Iceland': [182.1, 168.9], 'Bahamas': [174.4, 163.5], 'Malta': [174.4, 163.0], 'Kiribati': [170.1, 161.0], 'Barbados': [177.0, 165.7],
+    'French Polynesia': [178.3, 166.5], 'Micronesia': [169.6, 159.7], 'Tonga': [175.1, 166.1], 'Saint Lucia': [176.4, 165.5], 'Seychelles': [175.9, 162.5], 'Grenada': [178.7, 166.0],
+    'Saint Vincent and the Grenadines': [177.5, 165.3], 'Antigua and Barbuda': [178.8, 165.7], 'Greenland': [173.8, 161.4], 'Dominica': [180.2, 166.9], 'Andorra': [178.8, 165.5],
+    'Bermuda': [179.7, 166.1]
+  };
+  /* the 18 areas with no NCD-RisC estimate use a nearby country's value */
+  var HHT_NEAR = { 'South Sudan': 'Sudan', 'Mayotte': 'Comoros', 'Réunion': 'Mauritius', 'Western Sahara': 'Morocco', 'French Guiana': 'Suriname', 'Macao': 'Hong Kong',
+    'New Caledonia': 'Fiji', 'Guadeloupe': 'Dominica', 'Martinique': 'Saint Lucia', 'Guam': 'Micronesia', 'Curaçao': 'Venezuela', 'Aruba': 'Venezuela',
+    'United States Virgin Islands': 'Puerto Rico', 'Jersey': 'United Kingdom', 'Cayman Islands': 'Jamaica', 'Faroe Islands': 'Denmark', 'Isle of Man': 'United Kingdom', 'Guernsey': 'United Kingdom' };
+  /* the grouped smallest areas: the world level (countries with an estimate, weighted by births) */
+  var HHT_WORLD = (function () {
+    var w = 0, m = 0, f = 0;
+    HC.forEach(function (c) { var v = HHT[c[1]]; if (v) { w += c[2]; m += c[2] * v[0]; f += c[2] * v[1]; } });
+    return [m / w, f / w];
+  })();
+  function humanAdultHt(c, sex) {
+    var i = sex === 'M' ? 0 : 1, v = HHT[c[1]], p = HHT_NEAR[c[1]];
+    if (c[9] === 2) return { h: HHT_WORLD[i], world: true };
+    if (v) return { h: v[i] };
+    if (p && HHT[p]) return { h: HHT[p][i], near: HC.filter(function (x) { return x[1] === p; })[0] };
+    return { h: HHT_WORLD[i], world: true };
+  }
+  /* height lost after 30 (cm): about 3 (men) / 5 (women) by 70 and 5 / 8 by 80, starting slowly
+     (Sorkin, Muller & Andres 1999, Baltimore Longitudinal Study of Aging); past 80 the same pace up to 90 */
+  function heightLoss(x, f) {
+    var a70 = f ? 5 : 3, a80 = f ? 8 : 5, r = (a80 - a70) / 10;
+    if (x <= 30) return 0;
+    if (x <= 70) return a70 * Math.pow((x - 30) / 40, 2);
+    return a80 + r * (Math.min(x, 90) - 80);
+  }
+  function humanHeight(hum, x) {
+    var f = hum.sex === 'F', g = f ? HG.F : HG.M, g19 = g[g.length - 1];
+    if (!hum.ht) hum.ht = humanAdultHt(hum.c, hum.sex);
+    var k = hum.ht.h / g19, h;
+    if (x < 19) {
+      var j = 1; while (j < HG_AGE.length - 1 && HG_AGE[j] < x) j++;
+      h = lerp(g[j - 1], g[j], clamp((x - HG_AGE[j - 1]) / (HG_AGE[j] - HG_AGE[j - 1]), 0, 1)) * (1 + (k - 1) * Math.min(1, Math.max(0, x) / 2));
+    } else h = hum.ht.h;
+    return h - heightLoss(x, f) * k;
+  }
+
   /* =========================================================
      Lottery: kingdom -> group -> kind, each level with its real share
      ========================================================= */
@@ -2283,8 +2367,13 @@ a.btn { display: inline-block; text-decoration: none; }
      Drawing the scene
      ========================================================= */
   function stageLook(L) { var s = L.stages[L.si]; return s.look || L.e.look; }
-  /* body size shown on the scale bar: the stage's own size if it has one (egg, larva, seedling…), else the kind's */
-  function stageSize(L) { if (!L || L.hum) return ''; var s = L.stages[L.si]; return T((s && s.sz) || L.e.size || ''); }
+  /* body size shown on the scale bar: the stage's own size if it has one (egg, larva, seedling…), else the kind's;
+     for humans the height at this very age (babies are measured lying down: "length" in English) */
+  function stageSize(L) {
+    if (!L) return '';
+    if (L.hum) { var x = humanAge(L), cm = Math.round(humanHeight(L.hum, x)); return JA ? '身長 ' + cm + ' cm' : (x < 2 ? 'length ' : 'height ') + cm + ' cm'; }
+    var s = L.stages[L.si]; return T((s && s.sz) || L.e.size || '');
+  }
   function drawOrganism(L, t) {
     var look = stageLook(L), u = lookSize(look), s = L.stages[L.si];
     var bob = Math.sin(t * 1.6) * 3, x = OCX, y = OCY + bob, alpha = 1, sc = 1, dx = 0, dy = 0;
@@ -2381,9 +2470,10 @@ a.btn { display: inline-block; text-decoration: none; }
     for (var p = 0; p < pops.length; p++) { var o = pops[p], py = OCY - 70 - o.t * 24; ctx.globalAlpha = 1 - o.t; ctx.strokeText(o.txt, OCX, py); ctx.fillStyle = o.col; ctx.fillText(o.txt, OCX, py); }
     ctx.globalAlpha = 1;
     /* scale bar: the size at this life stage (dark halo so it also shows on sky, sand and ice).
-       When it changes with a new stage it lights up for a moment so the growth is noticed. */
-    var sz = stageSize(L), sy = LH - CTRL_H - 12;
-    if (sz !== L.szTxt) { if (L.szTxt !== undefined) L.szAt = t; L.szTxt = sz; }
+       When it changes with a new stage it lights up for a moment so the growth is noticed
+       (a human's height changes a little all the time, so it lights up only when a new age stage begins). */
+    var sz = stageSize(L), sy = LH - CTRL_H - 12, szKey = L.hum ? L.si : sz;
+    if (szKey !== L.szKey) { if (L.szKey !== undefined) L.szAt = t; L.szKey = szKey; }
     if (sz) {
       var fl = L.szAt === undefined ? 0 : clamp(1 - (t - L.szAt) / 1.8, 0, 1);
       ctx.font = '700 ' + (10 + (REDUCED ? 0 : 3 * fl)).toFixed(1) + 'px ' + NUMFONT; ctx.textAlign = 'left';
@@ -2602,27 +2692,31 @@ a.btn { display: inline-block; text-decoration: none; }
   var RW = JA ? {
     odds: 'この生まれ方の確率（全生物の中で）', inScope: function (sc, p) { return '（' + sc + 'の中では ' + p + '）'; }, path: 'くじの内訳（それぞれの段階での割合）',
     births: '地球で1年に生まれる数', perSec: function (n) { return '1秒あたり約' + n; }, div: '分裂までたどり着く割合', gen: '分裂までにかかる時間（ふつう）',
-    adult: 'おとなになれる割合', med: '生まれた個体の半分が死ぬまで', stages: '段階ごとの生存率（その段階を生き延びる割合）', perYear: '1年ごと',
+    adult: 'おとなになれる割合', med: '生まれた個体の半分が死ぬまで', stages: '段階ごとの生存率（その段階を生き延びる割合）', perYear: '年', fork: 'うち、次の段階へ進むのは',
     causes: '死因の内訳', you: '（あなた）', kids: '残した子', divs: function (n) { return '分裂 ' + n + '回'; },
     src: function (s, est) { return '数値のもと：' + s + (est ? '（出生数や生存率の一部は試算）' : ''); },
     country: '生まれた国', share: function (p) { return '世界の出生の ' + p; }, cBirths: 'この国で1年に生まれる数', people: function (n) { return '約' + n + '人'; },
     e0: function (sx) { return '平均寿命（国連 2023・' + sx + '）'; }, u5: '5歳までに亡くなる割合（世界銀行 2023）',
     e0w: function (sx) { return '平均寿命（世界全体の目安・' + sx + '）'; }, u5est: '5歳までに亡くなる割合（公表値がないため平均寿命から推定）', u5w: '5歳までに亡くなる割合（世界全体 2023）', hMed: '同じ国・性別で生まれた人の半分が亡くなる年齢（推定）',
+    ht: function (sx) { return '19歳の平均身長（NCD-RisC 2019・' + sx + '）'; }, htNear: function (sx, n) { return '19歳の平均身長（推計がないため近い' + n + 'の値・' + sx + '）'; },
+    htW: function (sx) { return '19歳の平均身長（世界の目安・' + sx + '）'; }, cm: function (x) { return x + ' cm'; },
     age: function (x) { return x + '歳'; }, human: '人間に生まれる確率（全生物の中で）', world: '世界で1年に生まれる人', hCauses: function (b) { return b + 'のおもな死因（目安）'; },
     band: function (a) { return a < 1 ? '0歳' : (a < 5 ? '1〜4歳' : (a < 15 ? '5〜14歳' : (a < 50 ? '15〜49歳' : (a < 70 ? '50〜69歳' : '70歳以上')))); },
-    male: '男性', female: '女性', hSrc: '数値のもと：国連 世界人口推計2024（2026年の推計）、国連 平均寿命2023、世界銀行 5歳未満死亡率2023・所得グループ（2027年度）、WHO世界保健推計の傾向（簡略化）。年齢ごとの死亡率はこれらに合わせた推定'
+    male: '男性', female: '女性', hSrc: '数値のもと：国連 世界人口推計2024（2026年の推計）、国連 平均寿命2023、世界銀行 5歳未満死亡率2023・所得グループ（2027年度）、WHO世界保健推計の傾向（簡略化）、身長は NCD-RisC 2020・WHO の子どもの成長基準と成長参照値・Sorkin ほか 1999。年齢ごとの死亡率はこれらに合わせた推定'
   } : {
     odds: 'Odds of this birth (among all life)', inScope: function (sc, p) { return ' (' + p + ' among ' + sc.toLowerCase() + ')'; }, path: 'How the lottery split (share at each level)',
     births: 'Born on Earth per year', perSec: function (n) { return 'about ' + n + ' per second'; }, div: 'Share that reach division', gen: 'Time to divide (typical)',
-    adult: 'Share that reach adulthood', med: 'Half of those born are dead within', stages: 'Survival through each stage', perYear: 'per year',
+    adult: 'Share that reach adulthood', med: 'Half of those born are dead within', stages: 'Survival through each stage', perYear: 'year', fork: 'of these, going on to the next stage',
     causes: 'Causes of death', you: ' (you)', kids: 'Offspring', divs: function (n) { return n + (n === 1 ? ' division' : ' divisions'); },
     src: function (s, est) { return 'Sources: ' + s + (est ? ' (some births and survival rates are estimates)' : ''); },
     country: 'Country of birth', share: function (p) { return p + ' of world births'; }, cBirths: 'Born in this country per year', people: function (n) { return 'about ' + n; },
     e0: function (sx) { return 'Life expectancy (UN 2023, ' + sx + ')'; }, u5: 'Dying before age 5 (World Bank 2023)',
     e0w: function (sx) { return 'Life expectancy (world-level guide, ' + sx + ')'; }, u5est: 'Dying before age 5 (estimated from life expectancy; no published value)', u5w: 'Dying before age 5 (world, 2023)', hMed: 'Age by which half of those born (same country and sex) have died (estimate)',
+    ht: function (sx) { return 'Mean height at 19 (NCD-RisC 2019, ' + sx + ')'; }, htNear: function (sx, n) { return 'Mean height at 19 (no estimate; nearby ' + n + ', ' + sx + ')'; },
+    htW: function (sx) { return 'Mean height at 19 (world-level guide, ' + sx + ')'; }, cm: function (x) { return x + ' cm'; },
     age: function (x) { return x + ' yr'; }, human: 'Odds of being born human (among all life)', world: 'People born worldwide per year', hCauses: function (b) { return 'Main causes of death at ' + b + ' (approx.)'; },
     band: function (a) { return a < 1 ? 'age 0' : (a < 5 ? 'ages 1–4' : (a < 15 ? 'ages 5–14' : (a < 50 ? 'ages 15–49' : (a < 70 ? 'ages 50–69' : 'ages 70+')))); },
-    male: 'male', female: 'female', hSrc: 'Sources: UN World Population Prospects 2024 (2026 estimates), UN life expectancy 2023, World Bank under-5 mortality 2023 and income groups (FY2027), WHO Global Health Estimates patterns (simplified). Death rates by age are estimated to match these'
+    male: 'male', female: 'female', hSrc: 'Sources: UN World Population Prospects 2024 (2026 estimates), UN life expectancy 2023, World Bank under-5 mortality 2023 and income groups (FY2027), WHO Global Health Estimates patterns (simplified); height from NCD-RisC 2020, the WHO growth standards and reference, and Sorkin et al. 1999. Death rates by age are estimated to match these'
   };
   var SRCN = { W98: 'Whitman et al. 1998', F13: 'Flombaum et al. 2013', M02: 'Morris et al. 2002', S16: 'Sender et al. 2016', Z08: 'Zubkov & Tarran 2008', P15: 'Pernice et al. 2015',
     E07: 'Elbert et al. 2007', H19: 'van den Hoogen et al. 2019', R23: 'Rosenberg et al. 2023', A09: 'Atkinson et al. 2009', WHOI: 'WHOI', C21: 'Callaghan et al. 2021', G23: 'Greenspoon et al. 2023',
@@ -2651,6 +2745,10 @@ a.btn { display: inline-block; text-decoration: none; }
       return '<span class="rp">' + (i ? '› ' : '') + o.label + ' <em>' + prob(o.p) + '</em>' + bar + '</span>';
     }).join('');
   }
+  /* a list with one item per line: the name on the left, its number on the right (stages, causes of death) */
+  function lines(items) {
+    return '<span class="ls">' + items.map(function (it) { return '<span class="li' + (it[2] ? ' ' + it[2] : '') + '"><span>' + it[0] + '</span><span>' + it[1] + '</span></span>'; }).join('') + '</span>';
+  }
   function lifeSurv(L) { return Math.pow(10, -L.lg); }
   function resultRows(L) {
     var rows = [], e = L.e;
@@ -2662,15 +2760,18 @@ a.btn { display: inline-block; text-decoration: none; }
       rows.push([c[9] === 2 ? RW.u5w : (c[9] === 1 ? RW.u5est : RW.u5), (c[5] / 10).toFixed(1) + '%']);
       var lo = 0, hi = 125; for (var it = 0; it < 40; it++) { var mid = (lo + hi) / 2; if (Math.exp(-m.Lam(mid)) > 0.5) lo = mid; else hi = mid; }
       rows.push([RW.hMed, RW.age(Math.round(lo))]);
+      var ht = L.hum.ht || (L.hum.ht = humanAdultHt(c, L.hum.sex));
+      rows.push([ht.world ? RW.htW(sexTxt) : (ht.near ? RW.htNear(sexTxt, T([ht.near[0], ht.near[1]])) : RW.ht(sexTxt)), RW.cm(ht.h.toFixed(1))]);
       var hc = humanCauses(Math.max(0, x - 0.01), c, L.hum.sex), tw = 0; hc.forEach(function (q) { tw += q[1]; });
       var hShare = function (q) { var v = q[1] / tw * 100; return v > 0 && v < 1 ? '&lt;1%' : Math.round(v) + '%'; };
       var top = hc.filter(function (q) { return q[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4), mine = false;
-      var hl = top.map(function (q) { var t = T(HCAUSE[q[0]]) + ' ' + hShare(q); if (q[0] === L.cause) { mine = true; return '<em>' + t + '</em>' + RW.you; } return t; });
+      var hl = top.map(function (q) { var nm = T(HCAUSE[q[0]]), v = hShare(q); if (q[0] === L.cause) { mine = true; return ['<em>' + nm + '</em>' + RW.you, '<em>' + v + '</em>']; } return [nm, v]; });
       /* your own cause is always listed, even when it is not among the top four */
-      if (!mine && L.cause) { var own = hc.filter(function (q) { return q[0] === L.cause; })[0]; hl.push('<em>' + T(HCAUSE[L.cause] || HCAUSE.other) + (own && own[1] > 0 ? ' ' + hShare(own) : '') + '</em>' + RW.you); }
-      rows.push([RW.hCauses(RW.band(x)), hl.join(JA ? '／' : ' / ')]);
+      if (!mine && L.cause) { var own = hc.filter(function (q) { return q[0] === L.cause; })[0]; hl.push(['<em>' + T(HCAUSE[L.cause] || HCAUSE.other) + '</em>' + RW.you, own && own[1] > 0 ? '<em>' + hShare(own) + '</em>' : '']); }
+      rows.push([RW.hCauses(RW.band(x)), lines(hl)]);
       rows.push([RW.human, probLong(EBY.human.w / W_ALL)]);
       rows.push([RW.odds, probLong(L.pAll)]);
+      if (G.lot && G.lot.rows) rows.push([RW.path, lotPathHtml(G.lot)]);
       rows.push([RW.world, RW.people(bigCount(EBY.human.w))]);
       return { rows: rows, src: RW.hSrc };
     }
@@ -2682,11 +2783,17 @@ a.btn { display: inline-block; text-decoration: none; }
     else {
       if (!ks.farm && ks.adult > 0) rows.push([RW.adult, '<b>' + prob(ks.adult) + '</b>' + (ks.adult < 0.5 && ks.adult >= 0.01 ? ' <small>' + paren(oneIn(ks.adult)) + '</small>' : '')]);
       rows.push([RW.med, dur(ks.med)]);
-      rows.push([RW.stages, ks.path.map(function (p2) { var v = p2.loop ? pctOrProb(p2.S) + '/' + RW.perYear : pctOrProb(p2.S); return T(p2.n) + ' ' + v + (p2.fork ? ' → ' + pctOrProb(p2.fork) : ''); }).join(' → ')]);
+      /* one stage per line; where the life branches (castes, sexes, culling…) the share that goes on along this path gets its own line */
+      var sl = [];
+      ks.path.forEach(function (p2) {
+        sl.push([T(p2.n), p2.loop ? pctOrProb(p2.S) + '/' + RW.perYear : pctOrProb(p2.S)]);
+        if (p2.fork) sl.push([RW.fork, pctOrProb(p2.fork), 'sub']);
+      });
+      rows.push([RW.stages, lines(sl)]);
     }
-    var seen = false, list = ks.shares.slice(0, 4).map(function (q) { var t = causeTxt(q[0]) + ' ' + pctOrProb(q[1]); if (q[0] === L.cause) { seen = true; return '<em>' + t + '</em>' + RW.you; } return t; });
-    if (!seen) { var ownS = ks.shares.filter(function (q) { return q[0] === L.cause; })[0]; list.push('<em>' + causeTxt(L.cause) + (ownS && ownS[1] > 0 ? ' ' + pctOrProb(ownS[1]) : '') + '</em>' + RW.you); }
-    rows.push([RW.causes, list.join(JA ? '／' : ' / ')]);
+    var seen = false, list = ks.shares.slice(0, 4).map(function (q) { var nm = causeTxt(q[0]), v = pctOrProb(q[1]); if (q[0] === L.cause) { seen = true; return ['<em>' + nm + '</em>' + RW.you, '<em>' + v + '</em>']; } return [nm, v]; });
+    if (!seen) { var ownS = ks.shares.filter(function (q) { return q[0] === L.cause; })[0]; list.push(['<em>' + causeTxt(L.cause) + '</em>' + RW.you, ownS && ownS[1] > 0 ? '<em>' + pctOrProb(ownS[1]) + '</em>' : '']); }
+    rows.push([RW.causes, lines(list)]);
     if (!ks.farm) rows.push([RW.kids, ks.cell ? RW.divs(L.gen - 1) : kidsCount(Math.floor(L.kids))]);
     var srcs = (e.src || '').split(' ').filter(Boolean).map(function (k) { return SRCN[k] || k; });
     return { rows: rows, src: RW.src(srcs.join(JA ? '、' : ', '), !!e.est) };
@@ -2839,9 +2946,10 @@ a.btn { display: inline-block; text-decoration: none; }
       '<b>動物</b>：線虫 van den Hoogen et al. (2019) Nature、陸の節足動物 Rosenberg et al. (2023) PNAS、ナンキョクオキアミ Atkinson et al. (2009)、ヨコエソ WHOI、野鳥 Callaghan et al. (2021) PNAS、野生哺乳類 Greenspoon et al. (2023) PNAS、家畜の処理数 FAO 2022（Our World in Data）、養殖魚と甲殻類 fishcount (2022)。個体数から出生数への換算と、成長段階ごとの生存率は、寿命・産卵数と「親1匹あたり平均して次の世代を1匹残す」安定状態からの試算です。',
       '<b>人間</b>：国ごとの出生数は国連「世界人口推計2024」（2026年の推計値）、平均寿命は国連の2023年値、5歳未満死亡率は世界銀行の2023年値、所得グループは世界銀行の2027年度分類（2026年7月）。210の国・地域を一つずつ収録し、人口5万人未満の26の国・地域は「その他の小さな国・地域」にまとめて世界全体の目安の値を使っています。5歳未満死亡率の公表値がない24の地域（台湾・香港・プエルトリコなど）は、各国の平均寿命と5歳未満死亡率の関係から推定しました。年齢ごとの死亡率はこれらに合うなめらかな曲線で、死因の内訳はWHO世界保健推計の傾向を簡略化したものです。',
       '<b>大きさの目盛り</b>：画面左下の目盛りは、いまの成長段階の体の大きさの目安です（卵は直径、植物は草丈や樹高）。おもな出典は、ナンキョクオキアミ Animal Diversity Web ほか、タイセイヨウダラ NOAA・ICES・FishBase、カタクチイワシ 京都府・茨城県の水産資料、アオウミガメ Animal Diversity Web・フロリダ国際大学、カイアシ類 Lebour (1916)・Marshall & Orr (1954)、ヒキガエル ナチュラリス生物多様性センター、ミツバチ フロリダ大学、イネ・ブタ 農林水産省、コムギ 長野県農業試験場、コナラ 石川県林業試験場。値は丸めてあり、出典の見当たらない段階は、前後の段階や近い仲間から見積もった目安です。',
+      '<b>人間の身長</b>：人間のときは、目盛りに年齢・国・性別ごとの身長の目安を出します。WHO の子どもの成長基準（2006年、0〜5歳）と成長参照値（2007年、5〜19歳）の中央値の伸び方を、その国の19歳の平均身長（NCD-RisC 2020、2019年の推計）に合わせて縮めたり伸ばしたりしたもので、生まれたときは WHO の中央値とし、2歳までに少しずつその国の値に合わせています。30歳を過ぎると少しずつ縮み、70歳で男性は約3 cm・女性は約5 cm、80歳で約5 cm・約8 cm低くなります（Sorkin, Muller & Andres 1999、ボルティモア加齢縦断研究。80歳より先は同じ速さで90歳まで縮むとしました）。推計のない18の地域（南スーダン・マヨット・マカオなど）は近い国・地域の値を、「その他の小さな国・地域」は出生数で重みづけた世界の平均を使っています。',
       '<b>結果の数値</b>：「ここまで生き延びる割合」は、守る操作をしなかった場合（現実の統計どおり）に、同じように生まれたもののうち何割がその時点まで生きるかです。細菌は分裂してもう一方の娘として生き続けた場合も含めます。',
       '多くの値は「桁が合っている」レベルの推定で、研究によって数倍の幅があります。ウイルスは生物に含めていません。',
-      '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます（ここにはおもにデータの追加・修正を書きます）。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。2026-11-27 人間の生まれる国・地域を48から210に拡大。2026-11-30 成長段階ごとの体の大きさを追加。同日、題名を「1.8×10³⁰分の1」から「生まれる確率」に変更。タイトル画面の数字（1年の出生数の合計）は、データを足すとそれに合わせて変わります。'
+      '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます（ここにはおもにデータの追加・修正を書きます）。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。2026-11-27 人間の生まれる国・地域を48から210に拡大。2026-11-30 成長段階ごとの体の大きさを追加。同日、題名を「1.8×10³⁰分の1」から「生まれる確率」に変更。2026-12-01 人間の身長（年齢・国・性別ごとの目安）を追加。タイトル画面の数字（1年の出生数の合計）は、データを足すとそれに合わせて変わります。'
     ] : [
       '<b>Where the odds come from</b>: your next life is drawn by the number of new individuals born per year — cells from division for bacteria, eggs or young for animals, seeds for plants, spores for fungi. With these numbers, about ' + sci(W_ALL / YR) + ' lives begin on Earth every second. In the lottery, each bar is split by the real shares at that level, and bigger shares get bigger labels (very small shares show as thin lines). The result screen repeats these bars and marks where you landed.',
       '<b>Bacteria & archaea</b>: yearly cell production from Whitman, Coleman & Wiebe (1998) PNAS, “Prokaryotes: the unseen majority” (~1.7×10³⁰ cells/yr) split into open ocean, deep ocean, soil, subsurface and livestock guts. Cyanobacteria counts: Flombaum et al. (2013) PNAS; SAR11: Morris et al. (2002) Nature; human gut: Sender, Fuchs & Milo (2016) PLOS Biology. Shares within each group are rough estimates from typical observations.',
@@ -2850,9 +2958,10 @@ a.btn { display: inline-block; text-decoration: none; }
       '<b>Animals</b>: nematodes van den Hoogen et al. (2019) Nature; land arthropods Rosenberg et al. (2023) PNAS; Antarctic krill Atkinson et al. (2009); bristlemouths WHOI; wild birds Callaghan et al. (2021) PNAS; wild mammals Greenspoon et al. (2023) PNAS; livestock slaughter FAO 2022 (Our World in Data); farmed fish and crustaceans fishcount (2022). Turning head-counts into births, and survival at each life stage, are estimates from lifespans, fecundity and a stable population (each parent leaves one successor on average).',
       '<b>Humans</b>: births by country from UN World Population Prospects 2024 (2026 estimates); life expectancy from UN 2023; under-5 mortality from the World Bank 2023; income groups from the World Bank FY2027 classification (July 2026). 210 countries and areas are listed one by one; the 26 with fewer than 50,000 people are grouped as “Small countries and territories” with world-level values. For 24 areas with no published under-5 rate (Taiwan, Hong Kong, Puerto Rico and others) it is estimated from life expectancy, using the relationship between the two across countries. Death rates by age follow a smooth curve fitted to those, and causes of death simplify WHO Global Health Estimates patterns.',
       '<b>The scale bar</b> (bottom left) shows a rough body size for your current life stage (eggs by diameter, plants by height). Main sources: Antarctic krill, Animal Diversity Web and others; Atlantic cod, NOAA, ICES and FishBase; Japanese anchovy, fisheries notes from Kyoto and Ibaraki prefectures; green turtle, Animal Diversity Web and Florida International University; copepods, Lebour (1916) and Marshall & Orr (1954); toad, Naturalis Biodiversity Center; honeybee, University of Florida; rice and pigs, Japan’s Ministry of Agriculture, Forestry and Fisheries; wheat, the Nagano Agricultural Experiment Station; konara oak, the Ishikawa Forest Experiment Station. Values are rounded; stages with no source found are estimated from the stages around them or from close relatives.',
+      '<b>Human height</b>: for humans the scale bar shows a rough height by age, country and sex. It follows the growth of the WHO medians (Child Growth Standards 2006 for ages 0–5, Growth Reference 2007 for 5–19), scaled to the mean height of 19-year-olds in that country (NCD-RisC 2020, estimates for 2019). At birth it is the WHO median, brought to the country’s level step by step until age 2. After 30 people slowly shrink: by about 3 cm (men) and 5 cm (women) at 70, and 5 cm and 8 cm at 80 (Sorkin, Muller & Andres 1999, Baltimore Longitudinal Study of Aging; past 80 the same pace is assumed up to 90). The 18 areas with no estimate (South Sudan, Mayotte, Macao and others) use a nearby country’s value, and the grouped smallest countries and territories use a births-weighted world average.',
       '<b>The numbers in your result</b>: “survive this long” is the share of those born like you who would live as long without protecting (the real statistics). For microbes, carrying on as one of the daughter cells after a division counts as surviving.',
       'Most numbers are order-of-magnitude estimates; studies differ by a factor of several. Viruses are not counted as living things here.',
-      '<b>Beta / changelog</b>: the data is still being built and will keep being added and corrected on this same page (this list mainly records changes to the data). 2026-11-25 first release (68 kinds). 2026-11-26 the result now lists real numbers instead of a score; the same day the title changed from “INOCHIKUJI” to “1 in 1.8×10³⁰”. 2026-11-27 human births now cover 210 countries and areas instead of 48. 2026-11-30 a body size for each life stage; the same day the title changed from “1 in 1.8×10³⁰” to “Odds of Being Born”. The number on the title screen follows the total births per year in the data and will change as data is added.'
+      '<b>Beta / changelog</b>: the data is still being built and will keep being added and corrected on this same page (this list mainly records changes to the data). 2026-11-25 first release (68 kinds). 2026-11-26 the result now lists real numbers instead of a score; the same day the title changed from “INOCHIKUJI” to “1 in 1.8×10³⁰”. 2026-11-27 human births now cover 210 countries and areas instead of 48. 2026-11-30 a body size for each life stage; the same day the title changed from “1 in 1.8×10³⁰” to “Odds of Being Born”. 2026-12-01 human height by age, country and sex. The number on the title screen follows the total births per year in the data and will change as data is added.'
     ];
     var body = $('abBody'); body.innerHTML = '';
     P.forEach(function (h) { var p = document.createElement('p'); p.className = 'src'; p.innerHTML = h; body.appendChild(p); });
@@ -3001,7 +3110,8 @@ a.btn { display: inline-block; text-decoration: none; }
     kind: function (id) { return kindStats(EBY[id]); },
     titleName: function () { return { ja: TP.m + '×10' + sup(TP.e) + '分の1', total: W_ALL }; },
     gallery: function (pg, env) { G.gallery = pg; G.galleryEnv = env || 'sea'; hideAll(); return galleryItems().length; },
-    humanCheck: function (ci, sex) { var c = HC[ci], m = humanModel(c, sex); var S5 = Math.exp(-m.Lam(5)), s = 0; for (var x = 0; x < 125; x += 0.05) s += Math.exp(-m.Lam(x + 0.025)) * 0.05; return { country: c[1], e0: +s.toFixed(2), target: sex === 'M' ? c[3] : c[4], u5: +((1 - S5) * 1000).toFixed(1), u5target: c[5], S80: +Math.exp(-m.Lam(80)).toFixed(3), S100: +Math.exp(-m.Lam(100)).toFixed(4) }; }
+    humanCheck: function (ci, sex) { var c = HC[ci], m = humanModel(c, sex); var S5 = Math.exp(-m.Lam(5)), s = 0; for (var x = 0; x < 125; x += 0.05) s += Math.exp(-m.Lam(x + 0.025)) * 0.05; return { country: c[1], e0: +s.toFixed(2), target: sex === 'M' ? c[3] : c[4], u5: +((1 - S5) * 1000).toFixed(1), u5target: c[5], S80: +Math.exp(-m.Lam(80)).toFixed(3), S100: +Math.exp(-m.Lam(100)).toFixed(4) }; },
+    humanHeight: function (ci, sex, x) { var h = { c: HC[ci], sex: sex }; return { country: HC[ci][1], cm: +humanHeight(h, x).toFixed(1), adult: +h.ht.h.toFixed(1), near: h.ht.near ? h.ht.near[1] : null, world: !!h.ht.world }; }
   };
 
   try {
