@@ -3,7 +3,7 @@
 （2026-11-30 に「1.8×10³⁰分の1」から改題）
 
 地球で1年に生まれる約1.8×10³⁰の命（細菌・古細菌・原生生物・菌類・植物・動物・人間）の中から、**現実の出生数の比率どおり**にひとつへ生まれ変わり、その一生を生きるブラウザゲームです。
-外部のライブラリ・画像・音源・通信は使わず、このリポジトリの中のファイルだけで動きます（今は `index.html` 1ファイル。分けたファイルは `game/` に置きます）。スマホの縦画面向けで、PC でも遊べます。
+外部のライブラリ・画像・音源・通信は使わず、このリポジトリの中のファイルだけで動きます（`index.html` と、そこから読み込む `game/` の表）。スマホの縦画面向けで、PC でも遊べます。
 
 *Odds of Being Born — a browser game: be reborn as one of the ~1.8×10³⁰ lives born on Earth each year, with real-world odds, and live that life. Japanese and English (follows the browser language).*
 
@@ -33,6 +33,7 @@
 - `TODO.md` — 次の改良候補
 - `AGENTS.md` — Claude 以外の AI と一緒に開発するときの決まり
 - `CLAUDE.md` — Claude の作業メモ（コードの地図・確認の方法）
+- `game/` — `index.html` から読み込む表（死因の名前、210の国・地域、人間の死因の名前、身長。各10KB 以下）
 - `proposals/` — ほかの AI が出す、出典つきのデータ案の置き場所（書き方は `proposals/README.md`）
 - `tools/check.js` — 動作確認のスクリプト（スマホ縦画面の大きさでタイトルから結果画面まで遊び、エラーがないか確かめる。Playwright が必要）
 - `artifact-version.txt` — 取り込み・公開した artifact の版
