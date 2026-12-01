@@ -1,65 +1,96 @@
-# 公開・収益化の準備キット
+# itch.io のページの設定シート
 
-アカウント作成と受け取り口座の登録だけは kaisetu さんの作業です。それ以外（文章・画像・ゲーム本体）はこのフォルダとリポジトリにそろえてあります。
+ゲーム本体（`index.html` と `game/`）は、main が変わるたびに GitHub から itch.io へ自動でアップロードされます（`.github/workflows/itch.yml`、送り先は `store/itch-target.txt`、Secret `BUTLER_API_KEY` 登録済み）。
 
-## 1. itch.io に公開して投げ銭を受ける
+ページの文章・タグ・画像・埋め込みの設定・devlog は、itch.io に変えるための API がないため（itch.io の管理者の説明：butler で送れるのはファイルだけ）、自動では変えられません。次のどちらかで、1回だけ設定してください。
 
-itch.io はインディーゲームの公開サイトで、サイト内の一覧や検索から見つけてもらえます。ブラウザで遊べる（HTML5 の）ゲームは、支払いを投げ銭（寄付）としてだけ受け付けます。itch.io の取り分は初期値 10% で、作者が変えられます（itch.io の案内より）。
+- **A. 貼り付ける（10分ほど）**：itch.io のダッシュボード →「Edit game」を開き、下の順に入れる。GitHub でこのファイルを開くと、枠の右上にコピーのボタンが出ます。
+- **B. Claude に操作してもらう**：Claude デスクトップアプリで Claude がブラウザ（Claude in Chrome など）を使える会話を開き、そのブラウザで自分で itch.io にログインしてから「store/itch-io.md のとおりに itch.io のページを設定して」と頼む。パスワードはブラウザに自分で入れ、チャットには書かないでください。毎日の自動更新（クラウドで動く）からは、このブラウザは使えません。
 
-ゲーム本体（`index.html`）は、GitHub から itch.io へ自動でアップロードされるようにしてあります（`.github/workflows/itch.yml`）。毎日の改良も、そのまま itch.io に反映されます。最初の設定だけ、次の順に行ってください。
+## 1. 基本
 
-1. **ゲームのページを作る（下書きでよい）**：itch.io のダッシュボードで「Create new project」を開き、次のように入力して保存する。
-   - Title：`生まれる確率 (Odds of Being Born)`
-   - Project URL：たとえば `odds-of-being-born`（この名前を覚えておく）
-   - Short description：下の「短い説明」をコピー
-   - Kind of project：**HTML**
-   - Uploads：何も入れなくてよい（GitHub から自動で入る）
-   - Pricing：無料のまま投げ銭（寄付）を受け付ける設定を選ぶ
-   - Description：下の「説明文」をコピー
-   - Genre：Simulation、Tags：`simulation, science, biology, probability, educational, life, japanese, mobile`
-   - Cover image：`store/cover-630x500.png`、Screenshots：`store/screen-1-title.png` 〜 `store/screen-5-result.png`
-   - Visibility：まだ「Draft（下書き）」のまま
-2. **API キーを作る**：https://itch.io/user/settings/api-keys で新しい API キーを作り、コピーする。キーは秘密の情報なので、チャットには貼らない。
-3. **GitHub にキーを登録する**：https://github.com/kaisetu/rebirth-odds/settings/secrets/actions で「New repository secret」を押し、Name に `BUTLER_API_KEY`、Secret にコピーしたキーを入れて保存する（スマホではブラウザをデスクトップ表示にすると操作しやすい）。
-4. **ページの URL を伝える**：`https://ユーザー名.itch.io/ゲームのURL名` を Issue か会話で伝えてもらえれば、`store/itch-target.txt` に送り先を書き、自動アップロードを動かします。同時に、ゲームのタイトル画面に「開発を応援する」リンク（このページへのリンク）を出します。
-5. **最初の1回だけ itch.io で仕上げる**：ゲームの編集画面で、アップロードされたファイル（`html`）に「This file will be played in the browser」をチェックする。Embed options は **Embed in page**、画面の大きさは縦長（例：幅 400 × 高さ 720）、**Mobile Friendly** にチェック、**Fullscreen button** をオン。Visibility を **Public** にして保存する。
-6. **投げ銭の受け取り**：itch.io の設定の支払い（Payouts）で、PayPal などの受け取り先を登録する。
+- Title：`生まれる確率 (Odds of Being Born)`
+- Short description or tagline（一覧や検索に出る短い説明。itch.io は英語の利用者が多いので英語を先に）：
 
-### 短い説明
+```
+Be reborn as 1 of ~1.8×10³⁰ lives born on Earth each year, with real-world odds. 生まれる確率
+```
 
-- 日本語：地球で1年に生まれる約1.8×10³⁰の命から、現実の確率でひとつに転生して一生を生きる
-- English: Be reborn as one of the ~1.8×10³⁰ lives born on Earth each year — with real-world odds
+- Classification：Games、Kind of project：**HTML**
+- Release status：**In development**（毎日更新しているため）
+- Pricing：今の設定（無料＋投げ銭）のまま
 
-### 説明文（日本語）
+## 2. アップロードと埋め込み
+
+- Uploads：自動で入る `html` のファイルに「**This file will be played in the browser**」のチェックが入っていることを確かめる。
+- Embed options：**Embed in page**、Viewport dimensions は **400 × 720**
+- **Mobile friendly** にチェック、Orientation は **Portrait**
+- Frame options：**Fullscreen button** をオン、Enable scrollbars はオフ
+
+## 3. 説明文（Description）
+
+```
+Bacteria, archaea, protists, fungi, plants, animals and humans. Be reborn as one of the ~1.8×10³⁰ lives born on Earth each year, drawn with the real-world share of births, and live that life.
+
+• The lottery bars are drawn to scale. When you land on a tiny sliver, the bar zooms in to show its true width. You will almost always be a bacterium (about 94%); a human comes up about once in 1.3×10²².
+• When danger comes, hold to protect yourself. You stop growing while you hold, and hiding too long means starving.
+• When your life ends you get the real numbers: how many of those born like you survive that long, lifespan, causes of death and more. Humans are drawn by country (210 countries and regions) with real life expectancy and height. Sources are listed in the game.
+• Share your result from the result screen.
+
+Made for phones in portrait (also playable with a mouse and keyboard). Japanese and English. Free, no sign-up, no ads.
+Made with Claude (AI), which improves it every day.
+
+―――
 
 細菌・古細菌・原生生物・菌類・植物・動物・人間。地球で1年に生まれる約1.8×10³⁰の命の中から、現実の出生数の比率どおりにひとつに生まれ変わり、その一生を生きるゲームです。
 
-- 「転生する」で生まれ先が決まります。くじの帯は実際の割合どおりの長さです。
-- 危険が近づいたら長押しで身を守ります。守っているあいだは成長が止まり、守りすぎると飢えます。
-- 一生が終わると、同じように生まれたもののうち何割がそこまで生き延びるか、寿命、死因の内訳など、現実の数値が出ます。数値の出典はゲーム内の「データ出典」にまとめています。
+・くじの帯は実際の割合どおりの長さです。ごく細い当たりは、針のまわりを拡大して本当の幅を見せます。細菌に生まれる確率は約94%、人間は約1.3×10²²分の1。
+・危険が近づいたら長押しで身を守ります。守っているあいだは成長が止まり、守りすぎると飢えます。
+・一生が終わると、同じように生まれたもののうち何割がそこまで生き延びるか、寿命、死因の内訳など、現実の数値が出ます。人間は210の国・地域ごとの平均寿命や身長で生きます。出典はゲーム内の「データについて」にまとめています。
+・結果は「シェア」で共有できます。
 
-スマホの縦画面向け（PC ではマウスとキーボードでも遊べます）。日本語と英語に対応。無料・登録不要。
+スマホの縦画面向け（PC ではマウスとキーボードでも遊べます）。日本語と英語に対応。無料・登録不要・広告なし。
+AI（Claude）が作り、毎日改良しています。
+```
 
-### Description (English)
+## 4. 分類とタグ
 
-Bacteria, archaea, protists, fungi, plants, animals and humans. Be reborn as one of the ~1.8×10³⁰ lives born on Earth each year, drawn with the real-world share of births, and live that life.
+- Genre：**Simulation**
+- Tags（10個まで。入力すると候補が出るので、近いものを選ぶ）：`simulation` `educational` `science` `biology` `life-simulation` `reincarnation` `one-button` `short` `animals` `nature`
+- AI generation disclosure（生成 AI の使用の申告）：**Yes** を選び、Graphics・Sound・Text and dialogue・Code にチェック（絵も音も文章も、Claude が書いたコードで作っているため）。ページに「AI Generated」のタグが付きます。
 
-- Tap Reborn to draw your next life. Each lottery bar is split by the real shares.
-- When danger comes, hold to protect yourself — you stop growing while you hold, and hiding too long means starving.
-- When your life ends you get real numbers: how many of those born like you survive that long, lifespan, causes of death and more. Sources are listed in the game.
+## 5. 詳しい情報（Metadata）
 
-Made for phones in portrait (also playable with a mouse and keyboard). Japanese and English. Free, no sign-up.
+- Languages：Japanese、English
+- Inputs：Mouse、Keyboard、Touchscreen
+- Accessibility：One button
+- Average session：A few minutes
+- Links：Source code → `https://github.com/kaisetu/rebirth-odds`、Homepage → `https://kaisetu.github.io/rebirth-odds/`
+- Community：**Comments** をオン
+- Visibility & access：**Public**
 
-## 2. ほかの投げ銭ページ（Ko-fi・OFUSE など）
+## 6. 画像
 
-投げ銭サービスでページを作り、その URL を伝えてもらえれば、同じ「開発を応援する」リンクとして出せます。リンクを置くだけなので、ゲームは外部と通信しないまま変わりません。
+- Cover image：`store/cover-630x500.png`
+- Screenshots：`store/screen-1-title.png` 〜 `store/screen-5-result.png`
+- （任意）Edit theme の色：Background `#060a14`、Text `#f1f4fb`、Links `#ffd479`、Buttons `#8ff0c8`
 
-## 3. 広告について（今は入れない）
+## 7. 最初の devlog（任意。itch.io でフォローした人のフィードに出ます）
 
-広告（Google AdSense など）は外部のスクリプトを読み込むため、このゲームの「外部への通信を使わない」決まりを変える必要があります。また GitHub Pages は事業用のサイトの運営には使えない決まりなので、広告で収益を得るなら独自ドメインと別のホスティングを検討することになります。
+タイトル：
 
-## 4. Google 検索に出す（Search Console）
+```
+Odds of Being Born is out: reincarnation with real-world odds
+```
 
-1. https://search.google.com/search-console で「URL プレフィックス」に `https://kaisetu.github.io/rebirth-odds/` を登録する。
-2. 確認方法で「HTML ファイル」か「HTML タグ」を選び、表示されたファイル（google….html）かタグを伝えてもらえれば、リポジトリに追加します。
-3. 確認できたら「サイトマップ」に `sitemap.xml` を送信し、「URL 検査」でインデックス登録をリクエストする。検索結果に出るまでは数日〜数週間かかることがあります。
+本文：上の「説明文」の英語の部分に、続けて次の1行を足す。
+
+```
+It is updated almost every day (new species, data fixes). Corrections to the data are welcome in the comments.
+```
+
+## ほかの投げ銭ページ・広告・検索
+
+- Ko-fi・OFUSE などの投げ銭ページを作ったら、その URL を伝えてもらえれば「開発を応援する」リンクを差しかえます（リンクを置くだけで、ゲームは外部と通信しないまま）。
+- 広告（Google AdSense など）は外部のスクリプトを読み込むため入れていません。GitHub Pages は事業用のサイトの運営には使えない決まりです。
+- Google Search Console：所有権の確認は済み。残りは「サイトマップ」に `sitemap.xml` を送信し、「URL 検査」でインデックス登録をリクエストすること。宣伝のほかの仕組みと文面は `promo/README.md`。

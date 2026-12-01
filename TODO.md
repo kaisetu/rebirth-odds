@@ -4,9 +4,11 @@
 
 ## kaisetu さんの作業・決定待ち（2026-11-30 の会話で依頼あり）
 
-- **Google 検索に出す**：Search Console の確認用ファイル `googlee4137670bc9b3eb4.html` を 2026-11-30 に追加済み（消さないこと）。同日、Search Console で所有権の確認が完了（HTML ファイル）。残りは kaisetu さんが `sitemap.xml` を送信し、URL 検査でインデックス登録をリクエストすること。検索・SNS 向けの設定（title・説明文・canonical・OGP・sitemap）も追加済み。
-- **開発費用を得る方法**：「自動でできる範囲で複数検討」との依頼（2026-11-30）。2026-12-01 に kaisetu さんが itch.io のアカウントを作成し、https://kaisetu.itch.io/odds-of-being-born を公開（投げ銭あり）。タイトル画面の「開発を応援する」リンクも設定済み。支払い方法は 2026-12-01 に「Collected by itch.io, paid later」に設定済み。残りは kaisetu さんが tax interview（Account settings の Tax information）を済ませること（投げ銭は残高として貯まり、PayPal か Payoneer はあとから登録して Payout を申請できる。受け取れるのは7日以上たった分）。GitHub から itch.io へ `index.html` を自動アップロードする `.github/workflows/itch.yml` を追加済み（Secret `BUTLER_API_KEY` と `store/itch-target.txt` がそろうまでは何もしない）。itch.io 用の文章・画像と手順は `store/itch-io.md` に用意済み。アカウント作成と受け取り口座の登録は kaisetu さんの作業。投げ銭ページ（itch.io・Ko-fi など）の URL をもらったら `index.html` の `SUPPORT_URL` に入れて「開発を応援する」リンクを出す。広告は外部スクリプトが必要で「外部への通信を使わない」決まりと合わず、GitHub Pages は事業用のサイトには使えないので入れない。
-- **題名**：2026-11-30 に「生まれる確率」（英語 “Odds of Being Born”）へ一度変更した。戻す・別の題名にする場合は Issue で。スケジュールタスクのプロンプトにはまだ旧題「1.8×10³⁰分の1」と書いてある（動作には影響しない）。
+- **Google 検索に出す**：Search Console の確認用ファイル `googlee4137670bc9b3eb4.html` を 2026-11-30 に追加済み（消さないこと）。所有権の確認は完了。残りは kaisetu さんが `sitemap.xml` を送信し、URL 検査でインデックス登録をリクエストすること。
+- **開発費用を得る方法**：itch.io のページ https://kaisetu.itch.io/odds-of-being-born を公開済み（投げ銭あり、支払いは「Collected by itch.io, paid later」）。GitHub から itch.io への自動アップロードは動いている。残りは kaisetu さんが tax interview（Account settings の Tax information）を済ませること。広告は外部スクリプトが必要で決まりと合わず、GitHub Pages は事業用のサイトに使えないので入れない。
+- **itch.io のページの最適化**（2026-12-02 の依頼）：ページの文章・タグ・埋め込みの設定は itch.io に API がなく自動にできないため、`store/itch-io.md` を設定シートにした。kaisetu さんが貼り付けるか、デスクトップアプリで Claude がブラウザを使える会話を開き、自分で itch.io にログインしてから頼む（パスワードはチャットに書かない）。
+- **宣伝の自動化**（2026-12-02 の依頼）：共有カード・構造化データ・シェアボタン・IndexNow・SNS 自動投稿の仕組みを入れた（`promo/README.md`）。kaisetu さんの作業として残るもの：SNS のアカウントを作って Secret を登録する（Bluesky・Mastodon・Misskey・Discord）、X などは Buffer か Typefully をコネクタでつなぐ、リポジトリの About（説明・Website・Topics）を入れる、Reddit・Hacker News・itch.io コミュニティへ1回だけ投稿する（文面は `promo/README.md`）、任意で Bing Webmaster Tools に登録する。
+- **題名**：2026-11-30 に「生まれる確率」（英語 “Odds of Being Born”）へ一度変更した。戻す・別の題名にする場合は Issue で。
 
 ## 運用のきまり
 

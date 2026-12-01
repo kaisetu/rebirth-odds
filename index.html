@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>生まれる確率｜全生物転生シミュレーター</title><meta name="description" content="地球で1年に生まれる約1.8×10³⁰の命（細菌・古細菌・原生生物・菌類・植物・動物・人間）から、現実の出生数の比率でひとつに転生し、その一生を生きる無料のブラウザゲーム。危険が来たら長押しで身を守り、一生が終わると生き延びる割合や死因など現実の数値がわかる。"><link rel="canonical" href="https://kaisetu.github.io/rebirth-odds/"><meta property="og:type" content="website"><meta property="og:site_name" content="生まれる確率"><meta property="og:title" content="生まれる確率｜全生物転生シミュレーター"><meta property="og:description" content="地球で1年に生まれる約1.8×10³⁰の命（細菌・古細菌・原生生物・菌類・植物・動物・人間）から、現実の出生数の比率でひとつに転生し、その一生を生きる無料のブラウザゲーム。危険が来たら長押しで身を守り、一生が終わると生き延びる割合や死因など現実の数値がわかる。"><meta property="og:url" content="https://kaisetu.github.io/rebirth-odds/"><meta property="og:locale" content="ja_JP"><meta property="og:locale:alternate" content="en_US"><meta name="twitter:card" content="summary"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ja"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>生まれる確率｜全生物転生シミュレーター</title><meta name="description" content="地球で1年に生まれる約1.8×10³⁰の命（細菌・古細菌・原生生物・菌類・植物・動物・人間）から、現実の出生数の比率でひとつに転生し、その一生を生きる無料のブラウザゲーム。危険が来たら長押しで身を守り、一生が終わると生き延びる割合や死因など現実の数値がわかる。"><link rel="canonical" href="https://kaisetu.github.io/rebirth-odds/"><meta property="og:type" content="website"><meta property="og:site_name" content="生まれる確率"><meta property="og:title" content="生まれる確率｜全生物転生シミュレーター"><meta property="og:description" content="地球で1年に生まれる約1.8×10³⁰の命（細菌・古細菌・原生生物・菌類・植物・動物・人間）から、現実の出生数の比率でひとつに転生し、その一生を生きる無料のブラウザゲーム。危険が来たら長押しで身を守り、一生が終わると生き延びる割合や死因など現実の数値がわかる。"><meta property="og:url" content="https://kaisetu.github.io/rebirth-odds/"><meta property="og:locale" content="ja_JP"><meta property="og:locale:alternate" content="en_US"><meta property="og:image" content="https://kaisetu.github.io/rebirth-odds/store/og-1200x630.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="生まれる確率（Odds of Being Born）：地球で1年に生まれる約1.8×10³⁰の命から、現実の確率でひとつに転生"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"生まれる確率","alternateName":"Odds of Being Born","url":"https://kaisetu.github.io/rebirth-odds/","image":"https://kaisetu.github.io/rebirth-odds/store/og-1200x630.jpg","description":"地球で1年に生まれる約1.8×10³⁰の命（細菌・古細菌・原生生物・菌類・植物・動物・人間）から、現実の出生数の比率でひとつに転生し、その一生を生きる無料のブラウザゲーム。","inLanguage":["ja","en"],"genre":["Simulation","Educational"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","playMode":"SinglePlayer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Person","name":"kaisetu","url":"https://github.com/kaisetu"},"sameAs":["https://kaisetu.itch.io/odds-of-being-born","https://github.com/kaisetu/rebirth-odds"]}</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 /* Layout: one living thing fills the screen; HUD band on top, the "protect" button at the bottom; cards float over the scene. */
 :root {
@@ -206,6 +206,9 @@ a.btn { display: inline-block; text-decoration: none; }
 #resKind b { color: var(--mint); }
 .row-btns { display: flex; gap: .5em; justify-content: center; flex-wrap: wrap; }
 .row-btns .btn { padding: .85em 1.4em; }
+.res-actions .row-btns .btn.small { padding: .7em 1em; }
+#shareBox { gap: .4em; }
+#shareBox .btn { padding: .5em .85em; font-size: .85em; }
 .copy-box { margin: 0; width: 100%; font-size: .74em; line-height: 1.5; padding: .6em .8em; border-radius: .6em; background: rgba(241, 244, 251, .08); user-select: text; -webkit-user-select: text; word-break: break-word; text-align: left; }
 #result .card { overflow-y: auto; }
 
@@ -338,7 +341,9 @@ a.btn { display: inline-block; text-decoration: none; }
           <div class="row-btns">
             <button id="btnZukan2" class="btn ghost small" type="button"></button>
             <button id="btnCopy" class="btn ghost small" type="button"></button>
+            <button id="btnShare" class="btn ghost small" type="button"></button>
           </div>
+          <div class="row-btns" id="shareBox" hidden></div>
         </div>
       </div>
     </section>
@@ -416,7 +421,7 @@ a.btn { display: inline-block; text-decoration: none; }
     kindMed: function (t) { return '生まれた個体の半分は <b>' + t + '</b> までに死ぬ'; },
     kindCauses: function (s) { return 'おもな死因：' + s; },
     human: { country: '生まれた国', e0: '平均寿命（国連 2023）', u5: '5歳までに亡くなる割合（2023）' },
-    retry: 'もう一度転生', toTitle: 'タイトルへ', zukan2: '図鑑を見る', copy: '結果をコピー', copied: 'コピーしました',
+    retry: 'もう一度転生', toTitle: 'タイトルへ', zukan2: '図鑑を見る', copy: '結果をコピー', copied: 'コピーしました', share: 'シェア', shareTag: ' #生まれる確率',
     logo: function () { return '生まれる確率'; }, name: function () { return '生まれる確率'; }, tagline: '全生物転生シミュレーター',
     copyText: function (ttl, n, pr, life, cause, sv) { return '「' + ttl + '」で「' + n + '」（確率 ' + pr + '）に転生。' + life + '生き、' + cause + '。同じように生まれたもののうち、ここまで生き延びるのは ' + sv; },
     paused: '一時停止中', pauseRule: '危険が近づいたら長押しで守る。守るあいだは成長が止まり、長く守りすぎると飢える。',
@@ -464,7 +469,7 @@ a.btn { display: inline-block; text-decoration: none; }
     kindMed: function (t) { return 'Half of those born are dead within <b>' + t + '</b>'; },
     kindCauses: function (s) { return 'Main causes of death: ' + s; },
     human: { country: 'Country', e0: 'Life expectancy (UN 2023)', u5: 'Dying before age 5 (2023)' },
-    retry: 'Reborn again', toTitle: 'Title', zukan2: 'Collection', copy: 'Copy result', copied: 'Copied',
+    retry: 'Reborn again', toTitle: 'Title', zukan2: 'Collection', copy: 'Copy result', copied: 'Copied', share: 'Share', shareTag: ' #OddsOfBeingBorn',
     logo: function () { return 'Odds of Being Born'; }, name: function () { return 'Odds of Being Born'; }, tagline: 'Rebirth among all life',
     copyText: function (ttl, n, pr, life, cause, sv) { return 'Reborn as “' + n + '” (odds ' + pr + ') in “' + ttl + '”. Lived ' + life + ' — ' + cause + '. Of those born like me, ' + sv + ' survive this long'; },
     paused: 'PAUSED', pauseRule: 'Hold to protect yourself when danger comes. You do not grow while you hold, and hiding too long means starving.',
@@ -2173,7 +2178,7 @@ a.btn { display: inline-block; text-decoration: none; }
     $('lotSkip').textContent = coarse ? STR.skipTap : STR.skipClick;
     $('pausedTxt').textContent = STR.paused; $('pauseRule').textContent = STR.pauseRule; $('btnResume').textContent = STR.resume; $('btnQuit').textContent = STR.toTitle;
     $('resTitle').textContent = STR.resTitle; $('resLifeL').textContent = STR.lAge; $('betaTag').textContent = STR.beta;
-    $('btnRetry').textContent = STR.retry; $('btnTitle').textContent = STR.toTitle; $('btnZukan2').textContent = STR.zukan2; ui.btnCopy.textContent = STR.copy;
+    $('btnRetry').textContent = STR.retry; $('btnTitle').textContent = STR.toTitle; $('btnZukan2').textContent = STR.zukan2; ui.btnCopy.textContent = STR.copy; $('btnShare').textContent = STR.share;
     $('zkTitle').textContent = STR.zkTitle; $('abTitle').textContent = STR.abTitle;
     $('btnPause').setAttribute('aria-label', STR.pauseBtn); ui.btnSound.setAttribute('aria-label', STR.soundBtn); ui.speed.setAttribute('aria-label', STR.speedBtn);
     $('btnZkClose').setAttribute('aria-label', STR.toTitle); $('btnAbClose').setAttribute('aria-label', STR.toTitle);
@@ -2585,14 +2590,40 @@ a.btn { display: inline-block; text-decoration: none; }
     var rr = resultRows(L), dl = $('resFacts'); dl.innerHTML = '';
     rr.rows.forEach(function (r) { var d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r[0]; dd.innerHTML = r[1]; d.appendChild(dt); d.appendChild(dd); dl.appendChild(d); });
     $('resSrc').textContent = rr.src;
-    ui.copyBox.hidden = true; ui.btnCopy.textContent = STR.copy;
+    ui.copyBox.hidden = true; ui.btnCopy.textContent = STR.copy; $('shareBox').hidden = true;
     try { $('result').querySelector('.card').scrollTop = 0; } catch (err) {}
     refreshRecs();
     try { $('btnRetry').focus({ preventScroll: true }); } catch (err) {}
   }
+  function resultText() {
+    var L = G.life;
+    return STR.copyText(STR.name(TP.m, TP.e), birthName(G.birth), prob(L.pAll), dur(L.age), lifeCauseText(L), survTxt(lifeSurv(L)));
+  }
+  /* share: the phone's share sheet when there is one; otherwise (PC, or a frame that blocks it) links to post it.
+     Inside itch.io the game runs on an itch.zone frame, so share the itch.io page there; everywhere else the public page. */
+  var SHARE_URL = /(^|\.)itch\.(io|zone)$|hwcdn\.net$/.test(location.hostname) ? SUPPORT_URL : 'https://kaisetu.github.io/rebirth-odds/';
+  function shareLinks(txt, url) {
+    var q = encodeURIComponent, all = txt + ' ' + url, box = $('shareBox');
+    box.innerHTML = '';
+    [['X', 'https://x.com/intent/tweet?text=' + q(txt) + '&url=' + q(url)],
+     ['Bluesky', 'https://bsky.app/intent/compose?text=' + q(all)],
+     ['LINE', 'https://line.me/R/share?text=' + q(all)],
+     ['Misskey', 'https://misskey-hub.net/share/?text=' + q(txt) + '&url=' + q(url)]].forEach(function (l) {
+      var a = document.createElement('a'); a.className = 'btn ghost small'; a.href = l[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l[0]; box.appendChild(a);
+    });
+    box.hidden = false;
+  }
+  function shareResult() {
+    var L = G.life; if (!L) return;
+    var txt = resultText() + STR.shareTag, url = SHARE_URL;
+    try {
+      if (navigator.share) navigator.share({ text: txt, url: url }).then(null, function (err) { if (!err || err.name !== 'AbortError') shareLinks(txt, url); });
+      else shareLinks(txt, url);
+    } catch (e) { shareLinks(txt, url); }
+  }
   function copyResult() {
     var L = G.life; if (!L) return;
-    var txt = STR.copyText(STR.name(TP.m, TP.e), birthName(G.birth), prob(L.pAll), dur(L.age), lifeCauseText(L), survTxt(lifeSurv(L)));
+    var txt = resultText();
     function fallback() {
       ui.copyBox.hidden = false; ui.copyBox.textContent = txt;
       try { var rg = document.createRange(); rg.selectNodeContents(ui.copyBox); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg); } catch (e) {}
@@ -2733,6 +2764,7 @@ a.btn { display: inline-block; text-decoration: none; }
   ui.btnSound2.addEventListener('click', toggleSound);
   ui.speed.addEventListener('click', function () { G.speed = G.speed > 1 ? 1 : 3; refreshSpeed(); });
   ui.btnCopy.addEventListener('click', copyResult);
+  $('btnShare').addEventListener('click', shareResult);
   window.addEventListener('keydown', function (e) {
     var k = e.key;
     if (k === ' ' && G.phase === 'life') { e.preventDefault(); if (!e.repeat) { G.keyHold = true; setDefend(true); } return; }

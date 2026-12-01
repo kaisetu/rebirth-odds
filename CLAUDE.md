@@ -8,6 +8,12 @@
 - itch.io：main の `index.html` か `game/` が変わると GitHub Actions が自動でアップロード（`.github/workflows/itch.yml`。`index.html` と `game/` を送る）。
 - artifact（https://claude.ai/artifact/XwUeSNcJmAqNYxbQKgMcVr）：公開の前に artifact の中身を全部読み直す決まりがあり、1回に約25万トークンかかる。前回の公開のあとで `index.html` か `game/` が変わっていれば、毎日の更新で公開する（`game/` のファイルも publish の `files` で一緒に送る）。メインの作業の文脈を圧迫しないよう、読み直しと公開は general-purpose のサブエージェントに任せる（url を path なしで read → 保存されたファイルを最後の行まで Read → publish → version を報告）。artifact 側は `index.html` を自分の外枠でもう一度包むので、取り込むときは1行目（`<body>` まで）と最後の余分な `</body></html>` を取り除く。
 
+## 宣伝（くわしくは promo/README.md）
+
+- 自動：共有カード（`store/og-1200x630.jpg`、`index.html` の head の og:image・構造化データ）、結果画面の「シェア」（`function shareResult`）、IndexNow（`.github/workflows/indexnow.yml`、毎日 19:37）、SNS 投稿（`promo/next-post.txt` が main で変わると `.github/workflows/announce.yml` が Secret のあるサービスに投稿）。
+- 毎日の更新ですること：遊ぶ人に見える変更があった日だけ `promo/next-post.txt` を書きかえる（1日1回まで、日本語120文字以内＋`#生まれる確率`＋改行＋公開ページの URL、出典のある数値だけ）。`index.html` か `game/` を変えた日は `sitemap.xml` の lastmod をその日にする。Buffer か Typefully のコネクタが使えるときは、同じ文を X など（Bluesky・Mastodon 以外）にも投稿する。
+- できないこと：itch.io のページの文章・タグ（API がない。`store/itch-io.md` を kaisetu さんが貼るか、デスクトップアプリのブラウザで）、リポジトリの About（設定の書き込みはプロキシで禁止）、Reddit・Hacker News への投稿（本人が出す決まり）。
+
 ## ファイルを分けるとき
 
 - ゲームは複数のファイルに分けてよい（2026-12-01 に1ファイルの決まりを解除）。分けたファイルは `game/` に置き、`index.html` から `<script src>` や `<link>` で読み込む。`fetch` は使わない（file:// で開いても動くように）。外部のサイトからは読み込まない。
@@ -40,7 +46,7 @@
 - 人間：`var HC = RO_DATA`（列の説明は game/humans-countries-1.js）、`function humanCauses`（年齢帯・所得ごとの死因の割合）、`function humanModel`、`function humanHeight`、`var HAGES`（年齢の段階）
 - くじ：`function drawBirth`、`function rowOptions`、`function buildLotRow`、`function zoomHtml`、`function lotteryStep`、`function showReveal`
 - 一生：`function newLife`、`function enterStage`、`function stepLife`、`function completeStage`、`function die(`
-- 結果：`function kindStats`、`function lotPathHtml`、`function lines(`、`function resultRows`、`function showResult`
+- 結果：`function kindStats`、`function lotPathHtml`、`function lines(`、`function resultRows`、`function showResult`、`function shareResult`（シェア。`SHARE_URL`）
 - 描画：`var ENV`、`function drawLook`、`function stageSize`、`function drawOrganism`、`function render()`
 - 保存：`function saveRec`（`inochikuji.rec`・`inochikuji.sound` の名前と形は変えない）
 - 自動チェック用：`window.__inochikuji = {`
