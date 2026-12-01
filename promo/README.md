@@ -78,7 +78,7 @@ Odds of Being Born: reincarnation with real-world odds (HTML5, mobile, free)
 https://kaisetu.github.io/rebirth-odds/
 ```
 
-## 5. GitHub のリポジトリの「About」（手で1回）
+## 5. GitHub のリポジトリの「About」（2026-12-02 に入力済み）
 
 Claude からはリポジトリの設定を変えられないため、https://github.com/kaisetu/rebirth-odds の右側「About」の歯車から入れてください。
 
