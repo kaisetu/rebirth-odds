@@ -14,6 +14,12 @@
 - 毎日の更新ですること：遊ぶ人に見える変更があった日だけ `promo/next-post.txt` を書きかえる（1日1回まで、日本語120文字以内＋`#生まれる確率`＋改行＋公開ページの URL、出典のある数値だけ）。`index.html` か `game/` を変えた日は `sitemap.xml` の lastmod をその日にする。Buffer か Typefully のコネクタが使えるときは、同じ文を X など（Bluesky・Mastodon 以外）にも投稿する。
 - できないこと：itch.io のページの文章・タグ（API がない。`store/itch-io.md` を kaisetu さんが貼るか、デスクトップアプリのブラウザで）、リポジトリの About（設定の書き込みはプロキシで禁止）、Reddit・Hacker News への投稿（本人が出す決まり）。
 
+## ほかの AI（くわしくは AGENTS.md）
+
+- ChatGPT は 2026-12-02 から、ai/chatgpt- のブランチとプルリクエストで index.html を含む内容の追加・改良もし、「動作確認」（`.github/workflows/check.yml`）が通れば自分でマージする。Perplexity は今までどおり proposals/ と game/ の表。
+- 毎日の更新では、前の日からほかの AI が main に入れた変更を `git log` で確かめ、CHANGELOG.md に「（作業：ChatGPT）」として記録し、データの出典と「データについて」の日英を確かめる。
+- main への push が、権限ではなく main が先に進んでいたために拒否されたときは、`git pull --rebase` してから push し直す（プルリクエストにはしない）。
+
 ## ファイルを分けるとき
 
 - ゲームは複数のファイルに分けてよい（2026-12-01 に1ファイルの決まりを解除）。分けたファイルは `game/` に置き、`index.html` から `<script src>` や `<link>` で読み込む。`fetch` は使わない（file:// で開いても動くように）。外部のサイトからは読み込まない。

@@ -1,0 +1,41 @@
+# プルリクエストと main への push のたびに、ゲームが動くかを自動で確かめる（ほかの AI のプルリクエストの検査にも使う）。
+# 1) JavaScript の構文（index.html の中のスクリプト、game/、tools/）  2) game/ の各ファイルが 10KB 以下
+# 3) tools/check.js（スマホ縦画面でアリ・細菌・人間を結果画面まで遊ぶ。ok: true で合格）
+name: 動作確認
+
+on:
+  pull_request:
+    paths-ignore: ["**/*.md", "proposals/**", "store/**", "promo/**"]
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md", "proposals/**", "store/**", "promo/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 構文とファイルの大きさ
+        run: |
+          for f in game/*.js tools/*.js tools/*.mjs; do node --check "$f"; done
+          node -e "const fs=require('fs'),vm=require('vm');const h=fs.readFileSync('index.html','utf8');const re=/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi;let m,n=0;while((m=re.exec(h))){const a=m[1]||'';if(/\bsrc=/.test(a)||/ld\+json/.test(a))continue;new vm.Script(m[2],{filename:'index.html#'+(++n)});}console.log('index.html の中のスクリプト：'+n+' 個、構文 OK');"
+          big="$(find game -name '*.js' -size +10k)"
+          if [ -n "$big" ]; then echo "10KB を超えるファイル：$big"; exit 1; fi
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: スマホ縦画面で遊んで確かめる（tools/check.js）
+        run: node tools/check.js
