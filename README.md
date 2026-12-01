@@ -31,6 +31,7 @@
 - `index.html` — ゲーム本体
 - `CHANGELOG.md` — 変更履歴
 - `TODO.md` — 次の改良候補
+- `AGENTS.md` — Claude 以外の AI と一緒に開発するときの決まり
 - `artifact-version.txt` — 取り込み・公開した artifact の版
 - `sitemap.xml` — Google Search Console に送るサイトマップ
 - `store/` — itch.io などに公開するときの説明文・画像と手順（`store/itch-io.md`）
