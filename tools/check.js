@@ -63,8 +63,19 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     await shot(n + 1 + '-' + id + '-c-result');
     runs.push({ entry: st.entry, reached: st.phase === 'result', cause: st.cause, size: st.size, rows: res.rows, zooms: res.zooms, seconds: Math.round((Date.now() - t0) / 1000) });
   }
+  /* In the all-life scope, force the human species and verify that country and sex are shown as lottery rows 4 and 5. */
+  await page.evaluate(() => { window.__inochikuji.setScope('all'); window.__inochikuji.force('human'); });
+  await page.tap('#btnRetry');
+  for (let i = 0; i < 160 && await page.isHidden('#reveal'); i++) await page.waitForTimeout(200);
+  const humanLottery = await page.evaluate(() => ({
+    reachedReveal: !document.querySelector('#reveal').hidden,
+    rows: [1, 2, 3, 4, 5].map(i => ({ visible: !document.querySelector('#lv' + i).hidden, heading: document.querySelector('#lv' + i + 'h').textContent }))
+  }));
+  const hasCountryAndSex = humanLottery.reachedReveal && humanLottery.rows[3].visible && humanLottery.rows[4].visible &&
+    humanLottery.rows[3].heading.length > 0 && humanLottery.rows[4].heading.length > 0;
+  runs.push({ entry: 'human-from-all', reached: hasCountryAndSex, lotteryRows: humanLottery.rows });
   await browser.close();
-  const ok = errors.length === 0 && runs.every(r => r.reached && r.rows > 0);
+  const ok = errors.length === 0 && runs.every(r => r.reached && (!r.rows || r.rows > 0));
   console.log(JSON.stringify({ ok: ok, lang: lang, size: size.join('x'), runs: runs, errors: errors }, null, 1));
   process.exit(ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });
