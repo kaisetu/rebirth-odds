@@ -90,6 +90,7 @@
   hibernate: [['冬眠中に脂肪が尽きた', 'Ran out of fat in hibernation'], null],
   old: [['寿命を迎えた', 'Died of old age'], null],
   afterMate: [['交尾を終えて、まもなく力尽きた', 'Died soon after mating'], null],
+  spawnEnd: [['産卵を終えて、力尽きた', 'Died after spawning'], null],
   queenFail: [['新しい巣を作れなかった', 'Failed to found a colony'], null],
   hiveLost: [['巣の病気（ダニやウイルス）にやられた', 'Killed by hive disease (mites, viruses)'], null],
   eatenEgg: [['仲間のエサにされた（栄養卵として）', 'Fed to nestmates as food'], null],
