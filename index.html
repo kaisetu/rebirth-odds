@@ -408,6 +408,7 @@ a.btn { display: inline-block; text-decoration: none; }
     r3: '一生が終わると、その生き物の<b>現実の数値</b>（生き延びる割合・寿命・死因の内訳など）が一覧で出る',
     scopeLbl: '転生の範囲（範囲の中の比率は現実のまま）',
     scopeNote: function (p, w) { return 'この範囲で1年に生まれる数 <b>' + w + '</b><br>そのうち人間に生まれる確率 <b>' + p + '</b>'; },
+    scopeNoteTop: function (w, name, p) { return 'この範囲で1年に生まれる数 <b>' + w + '</b><br>いちばん生まれやすいのは <b>' + name + '</b>で、<b>' + p + '</b>'; },
     start: '転生する', zukan: '図鑑', data: 'データ出典', soundOn: '音あり', soundOff: '音なし',
     recs: function (n, z, t, r, s) { return '転生 ' + n + '回 ・ 図鑑 ' + z + '/' + t + (r ? ' ・ いちばん珍しい転生 ' + r : '') + (s ? ' ・ いちばん細い生き残り ' + s : ''); },
     beta: 'β版：データは順次追加・更新中',
@@ -456,6 +457,7 @@ a.btn { display: inline-block; text-decoration: none; }
     r3: 'When it ends you get <b>real numbers</b> for that creature: survival, lifespan, causes of death and more',
     scopeLbl: 'Range of rebirth (real ratios inside the range)',
     scopeNote: function (p, w) { return 'Born per year in this range <b>' + w + '</b><br>Chance of being born human <b>' + p + '</b>'; },
+    scopeNoteTop: function (w, name, p) { return 'Born per year in this range <b>' + w + '</b><br>Most likely: <b>' + name + '</b> (' + p + ')'; },
     start: 'Reborn', zukan: 'Collection', data: 'Data sources', soundOn: 'Sound on', soundOff: 'Sound off',
     recs: function (n, z, t, r, s) { return 'Rebirths ' + n + ' · Collection ' + z + '/' + t + (r ? ' · Rarest rebirth ' + r : '') + (s ? ' · Narrowest survival ' + s : ''); },
     beta: 'Beta: data is still being added and updated',
@@ -700,6 +702,10 @@ a.btn { display: inline-block; text-decoration: none; }
     { id: 'ani', n: ['動物', 'Animals'], f: function (e) { return e.k === 'ani'; } },
     { id: 'vert', n: ['脊椎動物', 'Vertebrates'], f: function (e) { return e.k === 'ani' && /fish|amph|bird|mamm/.test(e.g); } },
     { id: 'mamm', n: ['哺乳類', 'Mammals'], f: function (e) { return e.g === 'mamm'; } },
+    { id: 'bird', n: ['鳥', 'Birds'], f: function (e) { return e.g === 'bird'; } },
+    { id: 'fish', n: ['魚', 'Fish'], f: function (e) { return e.g === 'fish'; } },
+    { id: 'arth', n: ['昆虫・ダニなど', 'Insects & mites'], f: function (e) { return e.g === 'arth'; } },
+    { id: 'pla', n: ['植物', 'Plants'], f: function (e) { return e.k === 'pla'; } },
     { id: 'human', n: ['人間', 'Humans'], f: function (e) { return e.id === 'human'; } }
   ];
   var W_ALL = 0; E.forEach(function (e) { W_ALL += e.w; });
@@ -1832,8 +1838,10 @@ a.btn { display: inline-block; text-decoration: none; }
       b.addEventListener('click', function () { G.scope = s.id; REC.scope = s.id; saveRec(); buildScopes(); });
       box.appendChild(b);
     });
-    var w = sumW(scopeList(G.scope));
-    $('scopeNote').innerHTML = STR.scopeNote(probLong(EBY.human.w / w), bigCount(w));
+    var sl = scopeList(G.scope), w = sumW(sl), top = sl[0];
+    sl.forEach(function (e) { if (e.w > top.w) top = e; });
+    /* a range without humans (birds, fish…) shows its most likely life instead of the chance of being human */
+    $('scopeNote').innerHTML = sl.indexOf(EBY.human) >= 0 ? STR.scopeNote(probLong(EBY.human.w / w), bigCount(w)) : STR.scopeNoteTop(bigCount(w), T(top.n), prob(top.w / w));
   }
   function refreshSound() {
     ui.btnSound.classList.toggle('off', !soundOn); ui.btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');

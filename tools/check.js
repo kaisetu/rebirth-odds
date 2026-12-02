@@ -8,7 +8,7 @@
     node tools/check.js
     node tools/check.js --entries=ant,pro,human,tree --lang=en-US --size=375x667 --shots=/tmp/shots
 
-    --entries  遊ぶ種類の id をカンマ区切りで（human は「人間」の範囲で国もくじ引き。既定: ant,pro,human）
+    --entries  遊ぶ種類の id をカンマ区切りで（human は「人間」の範囲で国もくじ引き。scope:bird のように書くと、その範囲でくじ引き。既定: ant,pro,human）
     --lang     ja-JP（既定）か en-US
     --size     画面の大きさ（既定: 390x844）
     --shots    スクリーンショットを保存するフォルダ（等倍。見た目を変えたときだけ使う）
@@ -44,7 +44,7 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
   const runs = [];
   for (let n = 0; n < entries.length; n++) {
     const id = entries[n], t0 = Date.now();
-    await page.evaluate(k => { const H = window.__inochikuji; if (k === 'human') H.setScope('human'); else { H.setScope('all'); H.force(k); } }, id);
+    await page.evaluate(k => { const H = window.__inochikuji; if (k === 'human') H.setScope('human'); else if (k.indexOf('scope:') === 0) H.setScope(k.slice(6)); else { H.setScope('all'); H.force(k); } }, id);
     await page.tap(n === 0 ? '#btnStart' : '#btnRetry');
     /* the first lottery runs its whole animation; the others are skipped with a tap */
     if (n === 0) { for (let i = 0; i < 80 && await page.isHidden('#reveal'); i++) await page.waitForTimeout(200); }
