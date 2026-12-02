@@ -297,6 +297,8 @@ a.btn { display: inline-block; text-decoration: none; }
         <div class="lv" id="lv1"><div class="lv-h" id="lv1h"></div><div class="lv-bar" id="lv1b" aria-hidden="true"></div><div class="lv-zoom" id="lv1z" aria-hidden="true" hidden></div><div class="lv-row" id="lv1r"></div></div>
         <div class="lv" id="lv2"><div class="lv-h" id="lv2h"></div><div class="lv-bar" id="lv2b" aria-hidden="true"></div><div class="lv-zoom" id="lv2z" aria-hidden="true" hidden></div><div class="lv-row" id="lv2r"></div></div>
         <div class="lv" id="lv3"><div class="lv-h" id="lv3h"></div><div class="lv-bar" id="lv3b" aria-hidden="true"></div><div class="lv-zoom" id="lv3z" aria-hidden="true" hidden></div><div class="lv-row" id="lv3r"></div></div>
+        <div class="lv" id="lv4" hidden><div class="lv-h" id="lv4h"></div><div class="lv-bar" id="lv4b" aria-hidden="true"></div><div class="lv-zoom" id="lv4z" aria-hidden="true" hidden></div><div class="lv-row" id="lv4r"></div></div>
+        <div class="lv" id="lv5" hidden><div class="lv-h" id="lv5h"></div><div class="lv-bar" id="lv5b" aria-hidden="true"></div><div class="lv-zoom" id="lv5z" aria-hidden="true" hidden></div><div class="lv-row" id="lv5r"></div></div>
         <p class="lot-skip" id="lotSkip"></p>
         <div id="reveal" hidden>
           <div id="revPath"></div>
@@ -2319,7 +2321,7 @@ a.btn { display: inline-block; text-decoration: none; }
     ui.lottery.hidden = false; ui.reveal.hidden = true; $('lotSkip').hidden = false;
     var rows = b.rows.filter(function (r) { return r.h; });
     G.lot = { rows: rows, R: [], ri: 0, t: 0, done: false, landed: false, tickAt: -1 };
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 5; i++) {
       var box = $('lv' + (i + 1)), r = rows[i];
       box.hidden = !r;
       if (!r) { $('lv' + (i + 1) + 'b').innerHTML = ''; $('lv' + (i + 1) + 'r').innerHTML = ''; continue; }
