@@ -301,6 +301,8 @@ a.btn { display: inline-block; text-decoration: none; }
         <div class="lv" id="lv1"><div class="lv-h" id="lv1h"></div><div class="lv-bar" id="lv1b" aria-hidden="true"></div><div class="lv-zoom" id="lv1z" aria-hidden="true" hidden></div><div class="lv-row" id="lv1r"></div></div>
         <div class="lv" id="lv2"><div class="lv-h" id="lv2h"></div><div class="lv-bar" id="lv2b" aria-hidden="true"></div><div class="lv-zoom" id="lv2z" aria-hidden="true" hidden></div><div class="lv-row" id="lv2r"></div></div>
         <div class="lv" id="lv3"><div class="lv-h" id="lv3h"></div><div class="lv-bar" id="lv3b" aria-hidden="true"></div><div class="lv-zoom" id="lv3z" aria-hidden="true" hidden></div><div class="lv-row" id="lv3r"></div></div>
+        <div class="lv" id="lv4" hidden><div class="lv-h" id="lv4h"></div><div class="lv-bar" id="lv4b" aria-hidden="true"></div><div class="lv-zoom" id="lv4z" aria-hidden="true" hidden></div><div class="lv-row" id="lv4r"></div></div>
+        <div class="lv" id="lv5" hidden><div class="lv-h" id="lv5h"></div><div class="lv-bar" id="lv5b" aria-hidden="true"></div><div class="lv-zoom" id="lv5z" aria-hidden="true" hidden></div><div class="lv-row" id="lv5r"></div></div>
         <p class="lot-skip" id="lotSkip"></p>
         <div id="reveal" hidden>
           <div id="revPath"></div>
@@ -856,7 +858,15 @@ a.btn { display: inline-block; text-decoration: none; }
       if (lv === 2) e = EBY[win.key];
     }
     var res = { e: e, rows: rows, p: p, pAll: e.w / W_ALL };
-    if (e.id === 'human') { res.hum = drawHuman(r); res.p *= res.hum.c[2] / EBY.human.w * (res.hum.sex === 'M' ? 0.512 : 0.488); res.pAll *= res.hum.c[2] / EBY.human.w * (res.hum.sex === 'M' ? 0.512 : 0.488); }
+    if (e.id === 'human') {
+      res.hum = drawHuman(r);
+      var htot = EBY.human.w;
+      var hcs = HC.slice().sort(function (a, b) { return b[2] - a[2]; }).map(function (c) { return { label: T([c[0], c[1]]), p: c[2] / htot, key: c }; });
+      rows.push({ h: STR.lvHuman[0], opts: hcs, win: res.hum.c });
+      rows.push({ h: STR.lvHuman[1], opts: [{ label: STR.sexM, p: 0.512, key: 'M' }, { label: STR.sexF, p: 0.488, key: 'F' }], win: res.hum.sex });
+      res.p *= res.hum.c[2] / htot * (res.hum.sex === 'M' ? 0.512 : 0.488);
+      res.pAll *= res.hum.c[2] / htot * (res.hum.sex === 'M' ? 0.512 : 0.488);
+    }
     return res;
   }
 
@@ -1957,7 +1967,7 @@ a.btn { display: inline-block; text-decoration: none; }
     ui.lottery.hidden = false; ui.reveal.hidden = true; $('lotSkip').hidden = false;
     var rows = b.rows.filter(function (r) { return r.h; });
     G.lot = { rows: rows, R: [], ri: 0, t: 0, done: false, landed: false, tickAt: -1 };
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 5; i++) {
       var box = $('lv' + (i + 1)), r = rows[i];
       box.hidden = !r;
       if (!r) { $('lv' + (i + 1) + 'b').innerHTML = ''; $('lv' + (i + 1) + 'r').innerHTML = ''; continue; }
