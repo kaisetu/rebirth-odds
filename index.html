@@ -156,6 +156,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .prob { display: grid; gap: .15em; }
 .prob .lbl { font-size: .68em; color: var(--mist); font-weight: 800; }
 #revProb { font: 800 1.55em/1.1 var(--font-num); color: var(--gold); font-variant-numeric: tabular-nums; }
+.nb { white-space: nowrap; }
 #revProb small { font-size: .5em; color: var(--mist); display: block; margin-top: .25em; font-weight: 700; }
 #revBirths, #revFact { font-size: .76em; line-height: 1.55; color: var(--paper); word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; margin: 0; }
 #revBirths { color: var(--mist); }
@@ -574,6 +575,12 @@ a.btn { display: inline-block; text-decoration: none; }
     if (JA && p < 1e-5) s += '（' + jaBig(1 / p) + '分の1）';
     return s;
   }
+  /* same text as HTML: the Japanese “（22垓分の1）” never breaks in the middle (it moves to the next line as a whole) */
+  function probLongHtml(p) {
+    var s = prob(p);
+    if (JA && p < 1e-5) s += '<span class="nb">（' + jaBig(1 / p) + '分の1）</span>';
+    return s;
+  }
   function pctTxt(f) {
     if (f <= 0) return '0%';
     if (f < 0.999) return (f * 100).toFixed(f < 0.1 ? 1 : 0) + '%';
@@ -710,6 +717,7 @@ a.btn { display: inline-block; text-decoration: none; }
     { id: 'fish', n: ['魚', 'Fish'], f: function (e) { return e.g === 'fish'; } },
     { id: 'arth', n: ['昆虫・ダニなど', 'Insects & mites'], f: function (e) { return e.g === 'arth'; } },
     { id: 'pla', n: ['植物', 'Plants'], f: function (e) { return e.k === 'pla'; } },
+    { id: 'farm', n: ['家畜・養殖', 'Farmed animals'], f: function (e) { return !!e.st && e.st.some(function (s) { return s.off === 'farm'; }); } },
     { id: 'human', n: ['人間', 'Humans'], f: function (e) { return e.id === 'human'; } }
   ];
   var W_ALL = 0; E.forEach(function (e) { W_ALL += e.w; });
@@ -1880,7 +1888,7 @@ a.btn { display: inline-block; text-decoration: none; }
     var sl = scopeList(G.scope), w = sumW(sl), top = sl[0];
     sl.forEach(function (e) { if (e.w > top.w) top = e; });
     /* a range without humans (birds, fish…) shows its most likely life instead of the chance of being human */
-    $('scopeNote').innerHTML = sl.indexOf(EBY.human) >= 0 ? STR.scopeNote(probLong(EBY.human.w / w), bigCount(w)) : STR.scopeNoteTop(bigCount(w), T(top.n), prob(top.w / w));
+    $('scopeNote').innerHTML = sl.indexOf(EBY.human) >= 0 ? STR.scopeNote(probLongHtml(EBY.human.w / w), bigCount(w)) : STR.scopeNoteTop(bigCount(w), T(top.n), prob(top.w / w));
   }
   function refreshSound() {
     ui.btnSound.classList.toggle('off', !soundOn); ui.btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
@@ -2051,7 +2059,7 @@ a.btn { display: inline-block; text-decoration: none; }
     $('revName').textContent = birthName(b);
     $('revProbL').textContent = STR.probL + (G.scope !== 'all' ? paren(T(SCOPE_BY[G.scope].n)) : '');
     $('revProb').innerHTML = '';
-    $('revProb').appendChild(document.createTextNode(probLong(b.p)));
+    $('revProb').innerHTML = probLongHtml(b.p);
     if (G.scope !== 'all') { var sm = document.createElement('small'); sm.textContent = STR2.inAll(probLong(b.pAll)); $('revProb').appendChild(sm); }
     $('revBirths').textContent = b.hum ? STR2.birthsC(bigCount(b.hum.c[2])) : STR.birthsY(bigCount(e.w));
     $('revFact').textContent = T(e.fact);
@@ -2157,14 +2165,14 @@ a.btn { display: inline-block; text-decoration: none; }
       /* your own cause is always listed, even when it is not among the top four */
       if (!mine && L.cause) { var own = hc.filter(function (q) { return q[0] === L.cause; })[0]; hl.push(['<em>' + T(HCAUSE[L.cause] || HCAUSE.other) + '</em>' + RW.you, own && own[1] > 0 ? '<em>' + hShare(own) + '</em>' : '']); }
       rows.push([RW.hCauses(RW.band(x)), lines(hl)]);
-      rows.push([RW.human, probLong(EBY.human.w / W_ALL)]);
-      rows.push([RW.odds, probLong(L.pAll)]);
+      rows.push([RW.human, probLongHtml(EBY.human.w / W_ALL)]);
+      rows.push([RW.odds, probLongHtml(L.pAll)]);
       if (G.lot && G.lot.rows) rows.push([RW.path, lotPathHtml(G.lot)]);
       rows.push([RW.world, RW.people(bigCount(EBY.human.w))]);
       return { rows: rows, src: RW.hSrc };
     }
     var ks = kindStats(e);
-    rows.push([RW.odds, '<b>' + probLong(L.pAll) + '</b>' + (G.scope !== 'all' && L.p !== L.pAll ? '<small>' + RW.inScope(T(SCOPE_BY[G.scope].n), prob(L.p)) + '</small>' : '')]);
+    rows.push([RW.odds, '<b>' + probLongHtml(L.pAll) + '</b>' + (G.scope !== 'all' && L.p !== L.pAll ? '<small>' + RW.inScope(T(SCOPE_BY[G.scope].n), prob(L.p)) + '</small>' : '')]);
     if (G.lot && G.lot.rows) rows.push([RW.path, lotPathHtml(G.lot)]);
     rows.push([RW.births, bigCount(e.w) + ' <small>' + RW.perSec(bigCount(e.w / YR)) + '</small>']);
     if (ks.cell) { rows.push([RW.div, '<b>' + pctOrProb(ks.divP) + '</b>']); rows.push([RW.gen, dur(ks.gen)]); }
