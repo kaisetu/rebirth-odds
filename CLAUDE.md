@@ -31,6 +31,7 @@
 ## 節約のこつ
 
 - `index.html`（約210KB）を丸ごと読まない。下の目印を `grep -n` で探し、`sed -n` で必要な行だけ読む。
+- 表（`game/`）を直したら、まず `node tools/check-data.js`（ブラウザなし・数秒。死因の記号・分かれ道の割合・出典の略号・国の英語名の綴りなどを確かめ、`ok: true` なら合格。GitHub Actions でも動く）。
 - 動作確認は `node tools/check.js`（スマホ縦画面でアリ・細菌・人間を結果画面まで遊び、JSON を出す。`ok: true` なら合格）。`--entries=`（`scope:bird` のように範囲でくじ引きもできる）・`--lang=en-US`・`--size=375x667`・`--shots=フォルダ` が使える。スクリーンショットは見た目を変えたときだけ、等倍で数枚。
 - 確率・生存率を変えたときは `window.__inochikuji.simulate(id, 'none', 2000, 1)` で変更前と比べる。人間は `humanCheck(国の番号, 'M')`、身長は `humanHeight(国の番号, 'F', 年齢)`。
 - 調べものは、まず WebSearch で一次資料を探し、読むページを絞る。

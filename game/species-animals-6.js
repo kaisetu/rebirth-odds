@@ -20,7 +20,7 @@
         st(['草や木の葉を食べて育つ', 'Browsing and growing'], 180 * DAY, 0.96, 7, { c: [['flockIll', 1]], off: 'farm', look: 'kid', end: 'fork', fork: [[0.76, 'die', 'slaughter'], [0.24, 2]], sz: '70 cm' }),
         st(['繁殖用・乳用の群れで暮らす', 'Living in the breeding or dairy herd'], 4 * YR, 0.8, 9, { c: [['flockIll', 1]], off: 'farm', rep: 5, end: 'die', dc: 'slaughter' })
       ], src: 'OWID21 UAEX ADW', est: 1 },
-    { id: 'duck', k: 'ani', g: 'bird', w: 4.5e9, n: ['アヒル（肉用のカモ）', 'Duck (meat duck)'], hab: ['大きなアヒル舎', 'a large duck house'], env: 'farm', look: 'duck', col: '#fbf8f0', size: '55 cm',
+    { id: 'duck', k: 'ani', g: 'bird', w: 4.5e9, n: ['アヒル（肉用のカモ）', 'Meat duck'], hab: ['大きなアヒル舎', 'a large duck house'], env: 'farm', look: 'duck', col: '#fbf8f0', size: '55 cm',
       fact: ['世界では1秒に約137羽のカモ（アヒルなど）が食肉処理されている（FAO 2021、Our World in Data）', 'About 137 ducks are slaughtered every second worldwide (FAO 2021, Our World in Data)'],
       st: [
         st(['ひな（ふ化場から農場へ）', 'Duckling, hatchery to farm'], 7 * DAY, 0.98, 4, { c: [['duckIll', 1]], off: 'farm', look: 'duckling', sz: '12 cm' }),

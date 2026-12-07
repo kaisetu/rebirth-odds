@@ -68,8 +68,14 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     await shot(n + 1 + '-' + id + '-c-result');
     runs.push({ entry: st.entry, reached: st.phase === 'result', cause: st.cause, size: st.size, rows: res.rows, zooms: res.zooms, seconds: Math.round((Date.now() - t0) / 1000) });
   }
+  /* ×3 carries over into the next life, but drops back to ×1 when the creature can protect itself (a bacterium can, from its first stage) */
+  await page.evaluate(() => { const H = window.__inochikuji; H.setSpeed(3); H.setScope('all'); H.force('strep'); });
+  await page.tap('#btnRetry'); await page.waitForTimeout(300); await page.tap('#lottery'); await page.waitForTimeout(300);
+  await page.tap('#btnLive'); await page.waitForTimeout(300);
+  const sp = await page.evaluate(() => window.__inochikuji.state());
+  const speedOk = sp.entry === 'strep' && sp.act === true && sp.speed === 1;
   await browser.close();
-  const ok = errors.length === 0 && runs.every(r => r.reached && r.rows > 0);
-  console.log(JSON.stringify({ ok: ok, lang: lang, size: size.join('x'), runs: runs, errors: errors }, null, 1));
+  const ok = errors.length === 0 && speedOk && runs.every(r => r.reached && r.rows > 0);
+  console.log(JSON.stringify({ ok: ok, lang: lang, size: size.join('x'), runs: runs, speedDropsInActStage: speedOk, errors: errors }, null, 1));
   process.exit(ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });
