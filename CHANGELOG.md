@@ -15,6 +15,7 @@
 - **大きさの出典の調査**（TODO「大きさの出典の補強」）：Haiku のサブエージェントで9項目を調べたが、確かめられたのは一部だけで、今の値を変える根拠は出なかった。子牛が生まれたときの肩の高さは 74〜79 cm（Animals 2024, 14(14):2125）、ボウフラ（4齢）は約1 cm（UGA Extension）、トビムシの卵は 0.11〜0.13 mm（Folsomia candida）、シロアリの働きアリは約5 mm（UC Berkeley）、バナメイエビの卵は約0.22 mm（FAO）で、いまの値と同じ範囲。段階の中の成長を入れるときの材料として TODO に残した。
 - **見送った提案**（PR #6、`proposals/2026-12-04-itchio-publishing-pack.md`）：itch.io の公開手順・CrazyGames・AdSense の比較。itch.io はもう公開して自動アップロードも動いている（`store/itch-io.md`）。CrazyGames の SDK や AdSense は外部のスクリプトで、ゲームの決まり（外部の通信・ライブラリを使わない）に合わない。ストア説明文のテンプレート（`2026-12-04-store-description.md`）は、`store/itch-io.md` にもっと詳しい日英の文があるため見送り、注意書きの1文だけ取り込んだ。
 - 作業のしかた：出典の調べものは Haiku のサブエージェント2つ（家畜の頭数・死亡率、段階の大きさ）に任せ、使う数値はヒツジの子の死亡率（OMAFRA）・ヤギの子の死亡率（アーカンソー大学）・アヒルの死亡率（Lohmann）・FAO 2021 の屠畜数・ADW の大きさを原文で確かめた。
+- 同じ `index.html` と `game/` の17ファイルを artifact の新しい版（version 1796636061-df32、Version 11）として公開。公開された `index.html` が、リポジトリのものに artifact の外枠（先頭の doctype〜`<body>` と末尾の `</body></html>`）が付いただけであること、`game/` のファイルのハッシュが一致することを確かめた。
 
 ## 2026-12-02
 
