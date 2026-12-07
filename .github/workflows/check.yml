@@ -1,6 +1,7 @@
 # プルリクエストと main への push のたびに、ゲームが動くかを自動で確かめる（ほかの AI のプルリクエストの検査にも使う）。
 # 1) JavaScript の構文（index.html の中のスクリプト、game/、tools/）  2) game/ の各ファイルが 10KB 以下
-# 3) tools/check.js（スマホ縦画面でアリ・細菌・人間を結果画面まで遊ぶ。ok: true で合格）
+# 3) tools/check-data.js（game/ の表の整合性：死因の記号・分かれ道の割合・出典の略号・国の英語名の綴りなど）
+# 4) tools/check.js（スマホ縦画面でアリ・細菌・人間を結果画面まで遊ぶ。ok: true で合格）
 name: 動作確認
 
 on:
@@ -33,6 +34,8 @@ jobs:
           node -e "const fs=require('fs'),vm=require('vm');const h=fs.readFileSync('index.html','utf8');const re=/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi;let m,n=0;while((m=re.exec(h))){const a=m[1]||'';if(/\bsrc=/.test(a)||/ld\+json/.test(a))continue;new vm.Script(m[2],{filename:'index.html#'+(++n)});}console.log('index.html の中のスクリプト：'+n+' 個、構文 OK');"
           big="$(find game -name '*.js' -size +10k)"
           if [ -n "$big" ]; then echo "10KB を超えるファイル：$big"; exit 1; fi
+      - name: 表の整合性（tools/check-data.js）
+        run: node tools/check-data.js
       - name: Playwright を入れる
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0

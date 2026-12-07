@@ -1,0 +1,122 @@
+#!/usr/bin/env node
+/*
+  game/ の表（生き物・死因・人間の国・身長）の整合性を確かめる。ブラウザは使わず、数秒で終わる。
+  表を直したあとに実行する：node tools/check-data.js（問題がなければ終了コード 0、JSON を出す）
+  確かめること：
+   - index.html の <script src="game/…"> のファイルがすべてあり、game/ のファイルがすべて読み込まれている
+   - 死因：[['日本語', 'English'], '絵の名前' または null] の形
+   - 生き物：日英の組・出生数・段階（生存率 0〜1、時間、終わり方、分かれ道の割合の合計が1、行き先と死因の記号）・出典の略号
+   - 人間：国・地域の行の形、出生数が多い順、所得グループ・地域の記号、身長の表と国の英語名の対応、年齢の列の長さ
+  使い方：node tools/check-data.js [--root=別のフォルダ]（--root は試験用。既定はこのリポジトリ）
+*/
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const args = {};
+process.argv.slice(2).forEach(a => { const m = a.match(/^--([^=]+)(?:=(.*))?$/); if (m) args[m[1]] = m[2] === undefined ? true : m[2]; });
+const root = args.root ? path.resolve(String(args.root)) : path.resolve(__dirname, '..');
+const problems = [];
+const bad = msg => { if (problems.length < 60) problems.push(msg); };
+
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const srcs = [...html.matchAll(/<script src="(game\/[^"]+)"><\/script>/g)].map(m => m[1]);
+const onDisk = fs.readdirSync(path.join(root, 'game')).filter(f => f.endsWith('.js')).map(f => 'game/' + f);
+
+srcs.forEach(s => { if (!onDisk.includes(s)) bad('index.html が読み込む ' + s + ' がない'); });
+onDisk.forEach(f => { if (!srcs.includes(f)) bad(f + ' は index.html から読み込まれていない（<script src> を足す）'); });
+
+const sandbox = { window: {} };
+vm.createContext(sandbox);
+srcs.forEach(s => {
+  const p = path.join(root, s);
+  if (!fs.existsSync(p)) return;
+  try { vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox, { filename: s }); } catch (e) { bad(s + ' を読み込めない：' + e.message); }
+});
+const D = sandbox.window.RO_DATA || {}, SP = sandbox.window.RO_SP || {};
+const CAUSE = D.CAUSE || {}, LIST = SP.list || [];
+
+const pair = v => Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'string' && x.length > 0);
+
+/* causes */
+Object.keys(CAUSE).forEach(k => {
+  const v = CAUSE[k];
+  if (!(Array.isArray(v) && pair(v[0]) && (v[1] === null || typeof v[1] === 'string'))) bad('死因 ' + k + ' の形が違う');
+});
+
+/* species */
+const srcBlock = (html.match(/var SRCN = \{[\s\S]*?\};/) || [''])[0];
+const KINGS = ['bac', 'arc', 'pro', 'fun', 'pla', 'ani'];
+const ids = {};
+LIST.forEach(e => {
+  const w = e.id || '(id なし)';
+  if (ids[e.id]) bad('生き物の id が重なっている：' + e.id);
+  ids[e.id] = 1;
+  if (!KINGS.includes(e.k)) bad(w + '：k（界）が違う ' + e.k);
+  if (typeof e.g !== 'string') bad(w + '：g（なかま）がない');
+  if (!(e.w > 0)) bad(w + '：w（1年の出生数）が正の数でない');
+  if (!pair(e.n)) bad(w + '：n（名前）が日英の組でない');
+  if (e.id !== 'human' && !pair(e.hab)) bad(w + '：hab が日英の組でない');
+  if (!pair(e.fact)) bad(w + '：fact が日英の組でない');
+  if (!e.size) bad(w + '：size（大きさ）がない');
+  (String(e.src || '').split(' ').filter(Boolean)).forEach(k => { if (!new RegExp('\\b' + k + ':').test(srcBlock)) bad(w + '：出典の略号 ' + k + ' が index.html の SRCN にない'); });
+  const st = e.st;
+  if (st === null || st === undefined) { if (e.id !== 'human') bad(w + '：st（段階）がない'); return; }
+  if (!Array.isArray(st) || !st.length) { bad(w + '：st が配列でない'); return; }
+  st.forEach((s, i) => {
+    const q = w + ' の段階' + (i + 1) + '（' + ((s.n && s.n[0]) || '名前なし') + '）';
+    if (!pair(s.n)) bad(q + '：名前が日英の組でない');
+    if (!(s.T > 0)) bad(q + '：T（実時間）が正の数でない');
+    if (!(s.S > 0 && s.S <= 1)) bad(q + '：S（生存率）が 0〜1 でない：' + s.S);
+    if (!(s.g > 0)) bad(q + '：g（ゲーム秒）が正の数でない');
+    if (s.sz !== undefined && !(typeof s.sz === 'string' || pair(s.sz))) bad(q + '：sz（大きさ）の形が違う');
+    (s.c || []).forEach(c => { if (!CAUSE[c[0]]) bad(q + '：死因 ' + c[0] + ' が causes にない'); if (!(c[1] > 0)) bad(q + '：死因 ' + c[0] + ' の割合が正の数でない'); });
+    if (s.dc && !CAUSE[s.dc]) bad(q + '：dc の死因 ' + s.dc + ' が causes にない');
+    if (s.end !== undefined && !['die', 'div', 'fork'].includes(s.end)) bad(q + '：end が違う ' + s.end);
+    if (s.end === 'fork') {
+      if (!Array.isArray(s.fork) || !s.fork.length) bad(q + '：fork がない');
+      else {
+        const sum = s.fork.reduce((a, f) => a + f[0], 0);
+        if (Math.abs(sum - 1) > 0.011) bad(q + '：fork の割合の合計が1でない（' + sum.toFixed(3) + '）');
+        s.fork.forEach(f => {
+          if (f[1] === 'die') { if (!CAUSE[f[2]]) bad(q + '：fork の死因 ' + f[2] + ' が causes にない'); }
+          else if (!(Number.isInteger(f[1]) && f[1] >= 0 && f[1] < st.length)) bad(q + '：fork の行き先 ' + f[1] + ' が段階の番号でない');
+        });
+      }
+    }
+    if (i === st.length - 1 && !s.end && !s.loop) bad(q + '：最後の段階に end（die など）がない');
+  });
+});
+
+/* humans */
+const HC = (D.HC1 || []).concat(D.HC2 || []);
+const INC = ['L', 'LM', 'UM', 'H'], REG = ['SA', 'EA', 'SSA', 'NA', 'LA', 'ME', 'EU', 'CA'];
+[['HC1', D.HC1], ['HC2', D.HC2]].forEach(([nm, arr]) => {
+  (arr || []).forEach((c, i) => {
+    const q = nm + ' の ' + (c && c[1]);
+    if (!Array.isArray(c) || c.length < 9) { bad(nm + ' の ' + (i + 1) + ' 行目の形が違う'); return; }
+    if (typeof c[0] !== 'string' || typeof c[1] !== 'string') bad(q + '：名前が文字列でない');
+    if (!(c[2] > 0)) bad(q + '：出生数が正の数でない');
+    if (!(c[3] > 40 && c[3] < 95 && c[4] > 40 && c[4] < 95)) bad(q + '：平均寿命が 40〜95 の外');
+    if (!(c[5] > 0.5 && c[5] < 250)) bad(q + '：5歳未満死亡率が 0.5〜250 の外');
+    if (!INC.includes(c[6])) bad(q + '：所得グループの記号が違う ' + c[6]);
+    if (!REG.includes(c[7])) bad(q + '：地域の記号が違う ' + c[7]);
+    if (!(c[8] >= 0 && c[8] <= 2)) bad(q + '：マラリアの重みが 0〜2 でない');
+    if (i > 0 && c[2] > arr[i - 1][2]) bad(q + '：出生数が多い順になっていない（直前の ' + arr[i - 1][1] + ' より多い）');
+  });
+});
+const names = HC.map(c => c && c[1]), seen = {};
+names.forEach(n => { if (seen[n]) bad('国・地域の英語名が重なっている：' + n); seen[n] = 1; });
+if (D.HHT && D.HHT_NEAR) {
+  names.forEach(n => { if (!(n in D.HHT) && !(n in D.HHT_NEAR)) bad('身長の表（humans-height.js）にない国・地域：' + n); });
+  Object.keys(D.HHT).concat(Object.keys(D.HHT_NEAR)).forEach(n => { if (!names.includes(n)) bad('身長の表の見出し ' + n + ' が国・地域の表にない（英語名の綴りを合わせる）'); });
+  Object.entries(D.HHT_NEAR).forEach(([k, v]) => { const t = Array.isArray(v) ? v[0] : v; if (!(t in D.HHT)) bad('HHT_NEAR の ' + k + ' の参照先 ' + t + ' が HHT にない'); });
+} else bad('humans-height.js の HHT・HHT_NEAR がない');
+if (D.HG_AGE && D.HG) ['M', 'F'].forEach(s => { if (!D.HG[s] || D.HG[s].length !== D.HG_AGE.length) bad('HG.' + s + ' の長さが HG_AGE と違う'); });
+else bad('HG_AGE・HG がない');
+if (!D.HCAUSE || !Object.keys(D.HCAUSE).length) bad('humans-causes.js の HCAUSE がない');
+else Object.entries(D.HCAUSE).forEach(([k, v]) => { if (!pair(v)) bad('人間の死因 ' + k + ' が日英の組でない'); });
+
+const ok = problems.length === 0;
+console.log(JSON.stringify({ ok: ok, files: srcs.length, species: LIST.length, causes: Object.keys(CAUSE).length, countries: HC.length, problems: problems }, null, 1));
+process.exit(ok ? 0 : 1);
