@@ -372,6 +372,7 @@ a.btn { display: inline-block; text-decoration: none; }
 </div>
 <noscript><p style="color:#f1f4fb;padding:16px;line-height:1.6">「生まれる確率」は、地球で1年に生まれる命の中から現実の確率でひとつに転生し、その一生を生きるブラウザゲームです。JavaScript を有効にすると遊べます。<br>Odds of Being Born is a browser game: be reborn as one of the lives born on Earth each year, with real-world odds. Please enable JavaScript to play.</p></noscript>
 <script src="game/causes.js"></script>
+<script src="game/causes-2.js"></script>
 <script src="game/humans-countries-1.js"></script>
 <script src="game/humans-countries-2.js"></script>
 <script src="game/humans-causes.js"></script>
@@ -386,6 +387,7 @@ a.btn { display: inline-block; text-decoration: none; }
 <script src="game/species-animals-3.js"></script>
 <script src="game/species-animals-4.js"></script>
 <script src="game/species-animals-5.js"></script>
+<script src="game/species-animals-6.js"></script>
 <script>
 (function () {
   'use strict';
@@ -423,6 +425,7 @@ a.btn { display: inline-block; text-decoration: none; }
     hintFirst: 'いまだ！ 長押しで守る',
     hintStarve: 'ずっと守っていると飢えてしまう',
     hintPassive: '×3 で早送りできる',
+    speedBack: '（守れる段階：早送りを ×1 に戻した）',
     guard: 'ガード！', dodge: 'セーフ', starving: '飢えてきた…',
     divided: function (n) { return '分裂した！ もう一方の娘は流れていった（' + n + '世代目へ）'; },
     laid: function (n) { return '子を残した：' + n; },
@@ -472,6 +475,7 @@ a.btn { display: inline-block; text-decoration: none; }
     hintFirst: 'Now! Press and hold',
     hintStarve: 'Hide too long and you starve',
     hintPassive: 'Tap ×3 to fast-forward',
+    speedBack: ' (you can act now: back to ×1)',
     guard: 'Blocked!', dodge: 'Missed you', starving: 'Starving…',
     divided: function (n) { return 'You divided! Your sister cell drifted away (generation ' + n + ')'; },
     laid: function (n) { return 'Offspring: ' + n; },
@@ -898,7 +902,7 @@ a.btn { display: inline-block; text-decoration: none; }
     rt.deco = !rt.act && vw > 0 && H > 0 ? 0.25 : 0;
     L.rt = rt; L.nextAtk = expR(rt.lam || rt.deco);
     if (first && rt.lam > 0 && s.g > 3) { var gr = 1.6; rt.lam *= s.g / (s.g - gr); L.nextAtk = gr + expR(rt.lam); }
-    if (!first && !again) { pushMsg(STR.reached(T(s.n)), 2.2); if (G.life === L) SFX.stage(); }
+    if (!first && !again) { var back = G.life === L && G.phase === 'life' && calmSpeed(L); pushMsg(STR.reached(T(s.n)) + (back ? STR.speedBack : ''), back ? 3 : 2.2); if (G.life === L) SFX.stage(); }
   }
   function pushMsg(t, d) { if (G.life) showBanner(t, d || 2); }
   function humanAge(L) { var s = L.stages[L.si]; return s.a0 + L.prog * (s.a1 - s.a0); }
@@ -1561,6 +1565,41 @@ a.btn { display: inline-block; text-decoration: none; }
         if (!cow) { ctx.strokeStyle = shade(col, -0.2); ctx.lineWidth = u * 0.07; ctx.beginPath(); ctx.arc(-u * 1.35, -u * 0.15, u * 0.15, 0, 4.5); ctx.stroke(); }
         ctx.restore(); break;
       }
+      case 'sheep': case 'lamb': case 'goat': case 'kid': {
+        var gt = look === 'goat' || look === 'kid', yg = look === 'lamb' || look === 'kid';
+        var gsc = yg ? (G.life && G.life.si === 0 ? 0.78 + 0.12 * prog : 0.9 + 0.1 * prog) : 1;
+        ctx.save(); ctx.scale(gsc, gsc);
+        ctx.fillStyle = gt ? shade(col, -0.3) : '#4a4038';
+        for (i = 0; i < 4; i++) ctx.fillRect(-u * 0.85 + i * u * 0.5, u * 0.4, u * 0.15, u * 0.8);
+        if (gt) {
+          blob(0, 0, u * 1.2, u * 0.62, 0, col);
+          blob(u * 1.25, -u * 0.35, u * 0.4, u * 0.34, 0.3, col);
+          blob(u * 1.55, -u * 0.22, u * 0.2, u * 0.16, 0.3, shade(col, -0.12));
+          if (!yg) { ctx.strokeStyle = '#8a7a66'; ctx.lineWidth = u * 0.1; ctx.beginPath(); ctx.moveTo(u * 1.15, -u * 0.62); ctx.quadraticCurveTo(u * 0.95, -u * 1.1, u * 0.55, -u * 1.0); ctx.stroke(); }
+          blob(u * 1.0, -u * 0.42, u * 0.22, u * 0.09, 0.5, shade(col, -0.15)); blob(u * 1.45, u * 0.02, u * 0.06, u * 0.16, 0.2, shade(col, -0.28));
+          eye(u * 1.38, -u * 0.44, u * 0.06);
+          ctx.strokeStyle = shade(col, -0.2); ctx.lineWidth = u * 0.1; ctx.beginPath(); ctx.moveTo(-u * 1.1, -u * 0.3); ctx.lineTo(-u * 1.3, -u * 0.55); ctx.stroke();
+        } else {
+          [[-0.75, 0.05, 0.5], [-0.25, -0.2, 0.55], [0.35, -0.1, 0.55], [0.8, 0.1, 0.42], [-0.35, 0.3, 0.5], [0.25, 0.3, 0.5], [-0.95, 0.3, 0.35], [0.05, -0.45, 0.4]].forEach(function (c) { blob(u * c[0], u * c[1], u * c[2], u * c[2] * 0.95, 0, col); });
+          blob(u * 1.4, -u * 0.12, u * 0.38, u * 0.34, 0.15, '#6a5a50'); blob(u * 1.08, -u * 0.35, u * 0.22, u * 0.1, -0.5, '#4a3e36');
+          eye(u * 1.5, -u * 0.22, u * 0.06);
+        }
+        ctx.restore(); break;
+      }
+      case 'duck': case 'duckling': {
+        var dkl = look === 'duckling', dsc = dkl ? 0.72 + 0.13 * prog : 0.85 + 0.15 * prog, dc = dkl ? '#ffe680' : col;
+        ctx.save(); ctx.scale(dsc, dsc);
+        ctx.fillStyle = '#f0a030'; ctx.fillRect(-u * 0.3, u * 0.6, u * 0.14, u * 0.45); ctx.fillRect(u * 0.15, u * 0.6, u * 0.14, u * 0.45);
+        blob(-u * 0.25, u * 1.05, u * 0.28, u * 0.08, 0, '#f0a030'); blob(u * 0.25, u * 1.05, u * 0.28, u * 0.08, 0, '#f0a030');
+        blob(0, u * 0.05, u * 1.15, u * 0.72, 0, dc);
+        blob(-u * 1.1, -u * 0.1, u * 0.4, u * 0.2, -0.45, shade(dc, -0.06));
+        blob(u * 0.4, -u * 0.35, u * 0.45, u * 0.5, 0.5, dc);
+        blob(u * 0.7, -u * 0.8, u * 0.4, u * 0.4, 0, dc);
+        blob(u * 1.12, -u * 0.72, u * 0.3, u * 0.12, 0.08, '#f0a030');
+        eye(u * 0.82, -u * 0.9, u * 0.07);
+        blob(-u * 0.1, u * 0.1, u * 0.6, u * 0.35, -0.2, shade(dc, -0.08));
+        ctx.restore(); break;
+      }
       case 'baby': case 'human': {
         drawHumanFig(u, t, prog); break;
       }
@@ -2068,7 +2107,8 @@ a.btn { display: inline-block; text-decoration: none; }
   };
   var SRCN = { W98: 'Whitman et al. 1998', F13: 'Flombaum et al. 2013', M02: 'Morris et al. 2002', S16: 'Sender et al. 2016', Z08: 'Zubkov & Tarran 2008', P15: 'Pernice et al. 2015',
     E07: 'Elbert et al. 2007', H19: 'van den Hoogen et al. 2019', R23: 'Rosenberg et al. 2023', A09: 'Atkinson et al. 2009', WHOI: 'WHOI', C21: 'Callaghan et al. 2021', G23: 'Greenspoon et al. 2023',
-    OWID: 'FAO 2022 (Our World in Data)', FC: 'fishcount 2022', NPFC: JA ? 'NPFC 2026・水産庁 2025（資源評価）' : 'NPFC 2026; Japan Fisheries Agency 2025', UN: JA ? '国連 世界人口推計2024' : 'UN WPP 2024', est: JA ? '文献値からの試算' : 'estimates from the literature' };
+    OWID: 'FAO 2022 (Our World in Data)', FC: 'fishcount 2022', NPFC: JA ? 'NPFC 2026・水産庁 2025（資源評価）' : 'NPFC 2026; Japan Fisheries Agency 2025', UN: JA ? '国連 世界人口推計2024' : 'UN WPP 2024', OWID21: 'FAO 2021 (Our World in Data)', OMAFRA: 'OMAFRA Ontario', UAEX: JA ? 'アーカンソー大学 普及資料' : 'Univ. of Arkansas Extension', LOH: 'Lohmann Breeders', ADW: 'Animal Diversity Web',
+    est: JA ? '文献値からの試算' : 'estimates from the literature' };
   function survTxt(S) {
     if (S >= 0.995) return '100%';
     if (S >= 0.1) return (S * 100).toFixed(0) + '%';
@@ -2152,12 +2192,13 @@ a.btn { display: inline-block; text-decoration: none; }
     if (!G.birth) return;
     SFX.ensure();
     var L = newLife(G.birth); G.life = L; G.phase = 'life'; G.phaseT = 0; G.paused = false; G.newBest = false; G.newKind = false;
-    hideAll(); ui.hud.hidden = false; ui.ctrl.hidden = false; G.speed = 1; refreshSpeed();
+    hideAll(); ui.hud.hidden = false; ui.ctrl.hidden = false;
+    var back = calmSpeed(L); refreshSpeed();
     $('orgDot').style.background = L.hum ? '#ffd479' : KING[L.e.k].col;
     $('orgName').textContent = birthName(G.birth);
     buildTimeline(L);
     refreshHold(L);
-    showBanner(L.hum ? STR2.human(T([L.hum.c[0], L.hum.c[1]]), L.hum.sex === 'M' ? STR.sexM : STR.sexF) : STR2.bornAt(T(L.e.hab)), 2.6);
+    showBanner((L.hum ? STR2.human(T([L.hum.c[0], L.hum.c[1]]), L.hum.sex === 'M' ? STR.sexM : STR.sexF) : STR2.bornAt(T(L.e.hab))) + (back ? STR.speedBack : ''), back ? 3.4 : 2.6);
   }
   function mainPath(L) {
     var st = L.stages, path = (L.visited || []).slice(), i = L.si, guard = 0;
@@ -2188,6 +2229,8 @@ a.btn { display: inline-block; text-decoration: none; }
     if (!act) setDefend(false);
     L.holdSi = L.si;
   }
+  /* ×3 stays on into the next life (the first stages are often ones you cannot act in), but it drops back to ×1 as soon as the creature can protect itself: the danger would come 3 times as fast */
+  function calmSpeed(L) { if (G.speed > 1 && L.rt && L.rt.act) { G.speed = 1; refreshSpeed(); return true; } return false; }
   function refreshSpeed() { ui.speed.textContent = '×' + G.speed; ui.speed.classList.toggle('on', G.speed > 1); ui.speed.setAttribute('aria-pressed', G.speed > 1 ? 'true' : 'false'); }
   var hudCache = {};
   function updateHud() {
@@ -2335,12 +2378,13 @@ a.btn { display: inline-block; text-decoration: none; }
       '<b>原生生物</b>：Zubkov & Tarran (2008) Nature、Pernice et al. (2015) ISME J の密度などからの試算。<b>菌類</b>：Elbert et al. (2007) ACP の胞子放出量（約50Tg/年）を1個約65pgとして個数に換算。<b>植物</b>：種子の数は概算です。',
       '<b>動物</b>：線虫 van den Hoogen et al. (2019) Nature、陸の節足動物 Rosenberg et al. (2023) PNAS、ナンキョクオキアミ Atkinson et al. (2009)、ヨコエソ WHOI、野鳥 Callaghan et al. (2021) PNAS、野生哺乳類 Greenspoon et al. (2023) PNAS、家畜の処理数 FAO 2022（Our World in Data）、養殖魚と甲殻類 fishcount (2022)。個体数から出生数への換算と、成長段階ごとの生存率は、寿命・産卵数と「親1匹あたり平均して次の世代を1匹残す」安定状態からの試算です。',
       '<b>スルメイカ</b>：NPFC 2026（種の概要）・水産庁 2025（資源評価）・FAO の漁獲統計、卵と卵塊は Watanabe et al. (1996)・Sakurai et al. (1996)。1年の出生数は、親魚量（冬季発生系群は2024年に約5.7万トン、北西太平洋の漁獲は1990年代に年50万トン前後）、1尾約0.25 kg（仮定）、1つの卵塊に約20万粒から、10¹³〜10¹⁴台と見て1×10¹⁴としました。段階ごとの生存率は、1尾のメスが産卵まで育つオスとメスを1匹ずつ残す安定状態（卵から産卵まで約10万分の1）に合わせた試算です。',
+      '<b>ヒツジ・ヤギ・アヒル</b>：1年に食肉処理される数は FAO 2021（Our World in Data）で、ヒツジ 約6.2億頭、ヤギ 約5.0億頭、アヒルなど肉用のカモ 約43億羽。生まれる数は、これを「出荷や繁殖に回る前に死ぬ分」で割り戻して見積もりました。ヒツジの子が離乳前に死ぬ割合は農場で1〜3割（OMAFRA：オンタリオの群れでは10〜30%が妥当、目標は10%）、ヤギの子は米国で約14%（アーカンソー大学の普及資料）、アヒルは7〜42日の死亡率が2.8%で出荷は36〜42日（Lohmann Breeders の試験）。繁殖用の群れは毎年2割ほど入れかわると仮定して、1年の出生数をヒツジ 約8×10⁸、ヤギ 約7×10⁸、アヒル 約4.5×10⁹ としました（推定を含みます）。成体の大きさは Animal Diversity Web の頭胴長（ヒツジ 1.2〜1.8 m、ヤギ 1.15〜1.7 m）をもとにヒツジ 1.5 m・ヤギ 1.2 m とし、子どもの段階は近い家畜から見積もった目安です。',
       '<b>人間</b>：国ごとの出生数は国連「世界人口推計2024」（2026年の推計値）、平均寿命は国連の2023年値、5歳未満死亡率は世界銀行の2023年値、所得グループは世界銀行の2027年度分類（2026年7月）。210の国・地域を一つずつ収録し、人口5万人未満の26の国・地域は「その他の小さな国・地域」にまとめて世界全体の目安の値を使っています。5歳未満死亡率の公表値がない24の地域（台湾・香港・プエルトリコなど）は、各国の平均寿命と5歳未満死亡率の関係から推定しました。年齢ごとの死亡率はこれらに合うなめらかな曲線で、死因の内訳はWHO世界保健推計の傾向を簡略化したものです。',
       '<b>大きさの目盛り</b>：画面左下の目盛りは、いまの成長段階の体の大きさの目安です（卵は直径、植物は草丈や樹高）。おもな出典は、ナンキョクオキアミ Animal Diversity Web ほか、タイセイヨウダラ NOAA・ICES・FishBase、カタクチイワシ 京都府・茨城県の水産資料、アオウミガメ Animal Diversity Web・フロリダ国際大学、カイアシ類 Lebour (1916)・Marshall & Orr (1954)、ヒキガエル ナチュラリス生物多様性センター、ミツバチ フロリダ大学、イネ・ブタ 農林水産省、コムギ 長野県農業試験場、コナラ 石川県林業試験場、新生子ブタ Lanh & Nguyen (2022)、カの卵（ネッタイシマカ）Parasites & Vectors (2021)、ヨコエソ FishBase、トビムシ Massey University、スルメイカ NPFC 2026・Watanabe et al. (1996)。値は丸めてあり、出典の見当たらない段階は、前後の段階や近い仲間から見積もった目安です。',
       '<b>人間の身長</b>：人間のときは、目盛りに年齢・国・性別ごとの身長の目安を出します。WHO の子どもの成長基準（2006年、0〜5歳）と成長参照値（2007年、5〜19歳）の中央値の伸び方を、その国の19歳の平均身長（NCD-RisC 2020、2019年の推計）に合わせて縮めたり伸ばしたりしたもので、生まれたときは WHO の中央値とし、2歳までに少しずつその国の値に合わせています。30歳を過ぎると少しずつ縮み、70歳で男性は約3 cm・女性は約5 cm、80歳で約5 cm・約8 cm低くなります（Sorkin, Muller & Andres 1999、ボルティモア加齢縦断研究。80歳より先は同じ速さで90歳まで縮むとしました）。推計のない18の地域（南スーダン・マヨット・マカオなど）は近い国・地域の値を、「その他の小さな国・地域」は出生数で重みづけた世界の平均を使っています。',
       '<b>結果の数値</b>：「ここまで生き延びる割合」は、守る操作をしなかった場合（現実の統計どおり）に、同じように生まれたもののうち何割がその時点まで生きるかです。細菌は分裂してもう一方の娘として生き続けた場合も含めます。',
-      '多くの値は「桁が合っている」レベルの推定で、研究によって数倍の幅があります。ウイルスは生物に含めていません。',
-      '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます（ここにはおもにデータの追加・修正を書きます）。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。2026-11-27 人間の生まれる国・地域を48から210に拡大。2026-11-30 成長段階ごとの体の大きさを追加。同日、題名を「1.8×10³⁰分の1」から「生まれる確率」に変更。2026-12-01 人間の身長（年齢・国・性別ごとの目安）を追加。2026-12-02 スルメイカを追加（69種類）。ブタの子・カの卵・ヨコエソ・トビムシの大きさを出典に合わせて修正。タイトル画面の数字（1年の出生数の合計）は、データを足すとそれに合わせて変わります。'
+      '多くの値は「桁が合っている」レベルの推定で、研究によって数倍の幅があります。ウイルスは生物に含めていません。このゲームの数字は、公表されている統計をもとにした読みものとしての目安です。ひとりひとりの寿命・健康・病気を予測するものではなく、医学的な判断には使えません。',
+      '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます（ここにはおもにデータの追加・修正を書きます）。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。2026-11-27 人間の生まれる国・地域を48から210に拡大。2026-11-30 成長段階ごとの体の大きさを追加。同日、題名を「1.8×10³⁰分の1」から「生まれる確率」に変更。2026-12-01 人間の身長（年齢・国・性別ごとの目安）を追加。2026-12-02 スルメイカを追加（69種類）。ブタの子・カの卵・ヨコエソ・トビムシの大きさを出典に合わせて修正。2026-12-07 ヒツジ・ヤギ・アヒルを追加（72種類）。タイトル画面の数字（1年の出生数の合計）は、データを足すとそれに合わせて変わります。'
     ] : [
       '<b>Where the odds come from</b>: your next life is drawn by the number of new individuals born per year — cells from division for bacteria, eggs or young for animals, seeds for plants, spores for fungi. With these numbers, about ' + sci(W_ALL / YR) + ' lives begin on Earth every second. In the lottery, each bar is split by the real shares at that level, and bigger shares get bigger labels (very small shares show as thin lines). When the pointer lands on a thin line, a second bar underneath shows the area around it at its real proportions, magnified by a power of ten (×10, ×100, …). The result screen repeats these bars and marks where you landed.',
       '<b>Bacteria & archaea</b>: yearly cell production from Whitman, Coleman & Wiebe (1998) PNAS, “Prokaryotes: the unseen majority” (~1.7×10³⁰ cells/yr) split into open ocean, deep ocean, soil, subsurface and livestock guts. Cyanobacteria counts: Flombaum et al. (2013) PNAS; SAR11: Morris et al. (2002) Nature; human gut: Sender, Fuchs & Milo (2016) PLOS Biology. Shares within each group are rough estimates from typical observations.',
@@ -2348,12 +2392,13 @@ a.btn { display: inline-block; text-decoration: none; }
       '<b>Protists</b>: estimated from densities in Zubkov & Tarran (2008) Nature and Pernice et al. (2015) ISME J. <b>Fungi</b>: Elbert et al. (2007) ACP spore emissions (~50 Tg/yr) converted at ~65 pg per spore. <b>Plants</b>: seed numbers are rough estimates.',
       '<b>Animals</b>: nematodes van den Hoogen et al. (2019) Nature; land arthropods Rosenberg et al. (2023) PNAS; Antarctic krill Atkinson et al. (2009); bristlemouths WHOI; wild birds Callaghan et al. (2021) PNAS; wild mammals Greenspoon et al. (2023) PNAS; livestock slaughter FAO 2022 (Our World in Data); farmed fish and crustaceans fishcount (2022). Turning head-counts into births, and survival at each life stage, are estimates from lifespans, fecundity and a stable population (each parent leaves one successor on average).',
       '<b>Japanese flying squid</b>: NPFC 2026 (species summary), Japan Fisheries Agency 2025 (stock assessment) and FAO catch statistics; eggs and egg masses from Watanabe et al. (1996) and Sakurai et al. (1996). Births per year are put at 1×10¹⁴, from the spawning stock (about 57,000 t for the winter-spawning group in 2024; catches of about 500,000 t a year in the north-west Pacific in the 1990s), an assumed 0.25 kg per squid and about 200,000 eggs per egg mass, which gives 10¹³–10¹⁴. Stage survival is a model in which each female leaves one daughter and one son that reach spawning (about 1 in 100,000 from egg to spawning).',
+      '<b>Sheep, goats and ducks</b>: slaughter counts per year are from FAO 2021 (via Our World in Data): about 617 million sheep, 501 million goats and 4.3 billion ducks (meat ducks). Births per year are those counts divided by the share that survive to slaughter or breeding. Lambs dying before weaning: 10–30% is a reasonable expectation in Ontario flocks, with a target of 10% (OMAFRA); kids: nearly 14% in the U.S. (University of Arkansas Extension); ducks: 2.8% mortality from day 7 to 42, slaughtered at 36–42 days (a Lohmann Breeders trial). Assuming about a fifth of the breeding flock is replaced every year gives roughly 8×10⁸ sheep, 7×10⁸ goats and 4.5×10⁹ ducks born per year (estimates). Adult sizes follow the head-and-body lengths in Animal Diversity Web (sheep 1.2–1.8 m, goats 1.15–1.7 m), set at 1.5 m and 1.2 m; the young stages are rough guesses from related livestock.',
       '<b>Humans</b>: births by country from UN World Population Prospects 2024 (2026 estimates); life expectancy from UN 2023; under-5 mortality from the World Bank 2023; income groups from the World Bank FY2027 classification (July 2026). 210 countries and areas are listed one by one; the 26 with fewer than 50,000 people are grouped as “Small countries and territories” with world-level values. For 24 areas with no published under-5 rate (Taiwan, Hong Kong, Puerto Rico and others) it is estimated from life expectancy, using the relationship between the two across countries. Death rates by age follow a smooth curve fitted to those, and causes of death simplify WHO Global Health Estimates patterns.',
       '<b>The scale bar</b> (bottom left) shows a rough body size for your current life stage (eggs by diameter, plants by height). Main sources: Antarctic krill, Animal Diversity Web and others; Atlantic cod, NOAA, ICES and FishBase; Japanese anchovy, fisheries notes from Kyoto and Ibaraki prefectures; green turtle, Animal Diversity Web and Florida International University; copepods, Lebour (1916) and Marshall & Orr (1954); toad, Naturalis Biodiversity Center; honeybee, University of Florida; rice and pigs, Japan’s Ministry of Agriculture, Forestry and Fisheries; wheat, the Nagano Agricultural Experiment Station; konara oak, the Ishikawa Forest Experiment Station; newborn piglets, Lanh & Nguyen (2022); mosquito eggs (Aedes aegypti), Parasites & Vectors (2021); bristlemouths, FishBase; springtails, Massey University; Japanese flying squid, NPFC 2026 and Watanabe et al. (1996). Values are rounded; stages with no source found are estimated from the stages around them or from close relatives.',
       '<b>Human height</b>: for humans the scale bar shows a rough height by age, country and sex. It follows the growth of the WHO medians (Child Growth Standards 2006 for ages 0–5, Growth Reference 2007 for 5–19), scaled to the mean height of 19-year-olds in that country (NCD-RisC 2020, estimates for 2019). At birth it is the WHO median, brought to the country’s level step by step until age 2. After 30 people slowly shrink: by about 3 cm (men) and 5 cm (women) at 70, and 5 cm and 8 cm at 80 (Sorkin, Muller & Andres 1999, Baltimore Longitudinal Study of Aging; past 80 the same pace is assumed up to 90). The 18 areas with no estimate (South Sudan, Mayotte, Macao and others) use a nearby country’s value, and the grouped smallest countries and territories use a births-weighted world average.',
       '<b>The numbers in your result</b>: “survive this long” is the share of those born like you who would live as long without protecting (the real statistics). For microbes, carrying on as one of the daughter cells after a division counts as surviving.',
-      'Most numbers are order-of-magnitude estimates; studies differ by a factor of several. Viruses are not counted as living things here.',
-      '<b>Beta / changelog</b>: the data is still being built and will keep being added and corrected on this same page (this list mainly records changes to the data). 2026-11-25 first release (68 kinds). 2026-11-26 the result now lists real numbers instead of a score; the same day the title changed from “INOCHIKUJI” to “1 in 1.8×10³⁰”. 2026-11-27 human births now cover 210 countries and areas instead of 48. 2026-11-30 a body size for each life stage; the same day the title changed from “1 in 1.8×10³⁰” to “Odds of Being Born”. 2026-12-01 human height by age, country and sex. 2026-12-02 Japanese flying squid added (69 kinds); sizes of piglets, mosquito eggs, bristlemouths and springtails corrected to sources. The number on the title screen follows the total births per year in the data and will change as data is added.'
+      'Most numbers are order-of-magnitude estimates; studies differ by a factor of several. Viruses are not counted as living things here. The figures in this game are statistics-based rough guides to read for fun; they do not predict anyone’s lifespan, health or illness and must not be used for medical decisions.',
+      '<b>Beta / changelog</b>: the data is still being built and will keep being added and corrected on this same page (this list mainly records changes to the data). 2026-11-25 first release (68 kinds). 2026-11-26 the result now lists real numbers instead of a score; the same day the title changed from “INOCHIKUJI” to “1 in 1.8×10³⁰”. 2026-11-27 human births now cover 210 countries and areas instead of 48. 2026-11-30 a body size for each life stage; the same day the title changed from “1 in 1.8×10³⁰” to “Odds of Being Born”. 2026-12-01 human height by age, country and sex. 2026-12-02 Japanese flying squid added (69 kinds); sizes of piglets, mosquito eggs, bristlemouths and springtails corrected to sources. 2026-12-07 sheep, goats and meat ducks added (72 kinds). The number on the title screen follows the total births per year in the data and will change as data is added.'
     ];
     var body = $('abBody'); body.innerHTML = '';
     P.forEach(function (h) { var p = document.createElement('p'); p.className = 'src'; p.innerHTML = h; body.appendChild(p); });
@@ -2476,8 +2521,9 @@ a.btn { display: inline-block; text-decoration: none; }
 
   /* hooks used by automated checks */
   window.__inochikuji = {
-    state: function () { var L = G.life; return { phase: G.phase, paused: G.paused, scope: G.scope, entry: L ? L.e.id : (G.birth ? G.birth.e.id : null), alive: L ? L.alive : null, stage: L ? L.si : null, size: stageSize(L), prog: L ? +L.prog.toFixed(3) : 0, age: L ? L.age : 0, score: L ? Math.floor(L.lg * 100) : 0, surv: L ? lifeSurv(L) : 1, gen: L ? L.gen : 0, kids: L ? Math.floor(L.kids) : 0, defend: L ? L.defend : false, act: L ? L.rt.act : null, threats: L ? L.threats.length : 0, cause: L ? L.cause : null, rec: { best: REC.best, n: REC.n, seen: Object.keys(REC.seen).length }, audio: SFX.info(), LH: LH }; },
+    state: function () { var L = G.life; return { phase: G.phase, paused: G.paused, speed: G.speed, scope: G.scope, entry: L ? L.e.id : (G.birth ? G.birth.e.id : null), alive: L ? L.alive : null, stage: L ? L.si : null, size: stageSize(L), prog: L ? +L.prog.toFixed(3) : 0, age: L ? L.age : 0, score: L ? Math.floor(L.lg * 100) : 0, surv: L ? lifeSurv(L) : 1, gen: L ? L.gen : 0, kids: L ? Math.floor(L.kids) : 0, defend: L ? L.defend : false, act: L ? L.rt.act : null, threats: L ? L.threats.length : 0, cause: L ? L.cause : null, rec: { best: REC.best, n: REC.n, seen: Object.keys(REC.seen).length }, audio: SFX.info(), LH: LH }; },
     force: function (id) { G.forced = id; },
+    setSpeed: function (n) { G.speed = n > 1 ? 3 : 1; refreshSpeed(); },
     setScope: function (s) { if (SCOPE_BY[s]) { G.scope = s; buildScopes(); } },
     setAuto: function (p) { G.auto = p || null; },
     skip: function () { skipLottery(); },

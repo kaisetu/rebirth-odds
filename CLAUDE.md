@@ -25,7 +25,7 @@
 - ゲームは複数のファイルに分けてよい（2026-12-01 に1ファイルの決まりを解除）。分けたファイルは `game/` に置き、`index.html` から `<script src>` や `<link>` で読み込む。`fetch` は使わない（file:// で開いても動くように）。外部のサイトからは読み込まない。
 - ほかの AI が直せるよう、1つ10KB 以下を目安にする。関数を使わない表（国別データ、身長、死因の名前など）から分けると安全。
 - 2026-12-01 に、関数を使わない表（死因の名前、国・地域、人間の死因の名前、身長）を `game/` の5つのファイル（各10KB 以下）に分けた。
-- 2026-12-02 に、生き物の表（69種類）も `game/species-*.js` の9つのファイル（各10KB 以下）に分けた。道具（`st()`・`cell()`・`DAY`・`C_SEA` など）は `game/species-base.js`（`window.RO_SP`）に置き、各ファイルが `RO_SP.list` に行を足す。`index.html` は `var E = RO_SP.list` で使う。`<script>` の読み込み順がそのまま図鑑とくじの並び。分ける前後で表の中身が同じことは、JSON の一致で確かめた。新しい生き物は近いなかまのファイルに行を足す（10KB を超えるなら新しいファイルを作り、`index.html` の `<script>` に足す）。出典の略号（`SRCN`）と「データについて」の文章は `index.html` にある。
+- 2026-12-02 に、生き物の表（69種類）も `game/species-*.js` の9つのファイル（各10KB 以下）に分けた（2026-12-07 に `species-animals-6.js` が増えて72種類・10ファイル）。道具（`st()`・`cell()`・`DAY`・`C_SEA` など）は `game/species-base.js`（`window.RO_SP`）に置き、各ファイルが `RO_SP.list` に行を足す。`index.html` は `var E = RO_SP.list` で使う。`<script>` の読み込み順がそのまま図鑑とくじの並び。分ける前後で表の中身が同じことは、JSON の一致で確かめた。新しい生き物は近いなかまのファイルに行を足す（10KB を超えるなら新しいファイルを作り、`index.html` の `<script>` に足す）。出典の略号（`SRCN`）と「データについて」の文章は `index.html` にある。
 - 分けたあとは `tools/check.js` と `simulate` で結果が変わらないことを確かめる。artifact に公開するときは `game/` のファイルも publish の `files` で一緒に送る。
 
 ## 節約のこつ
@@ -49,8 +49,8 @@
 - CSS：`/* ---------- life HUD`、`/* lottery */`、`.zm {`（細い当たりの拡大）、`/* result */`、`/* zukan & data */`
 - 画面：`<section id="title"`、`"lottery"`、`"result"`、`"about"`
 - 文章（日英）：`var STR = JA ?`（画面）、`var STR2 = JA`（1行の短い文）、`var RW = JA ?`（結果の一覧）、`function buildAbout`（データについて・β版の更新履歴）
-- `game/` の表（`window.RO_DATA` に入り、`index.html` の `var RO_DATA` から使う）：`game/causes.js`（死因の名前と絵）、`game/humans-countries-1.js`・`-2.js`（210の国・地域）、`game/humans-causes.js`（人間の死因の名前）、`game/humans-height.js`（WHO の中央値・国別の19歳の身長）。`index.html` の `<script src="game/…">` で読み込む
-- 生き物：`var KING`、`var GROUP`、`var E = RO_SP.list`（行は `game/species-*.js`、道具は `game/species-base.js`。69種類。w＝1年の出生数、st＝段階 `st(名前, 実時間, 生存率, ゲーム秒, {c 死因, act 守れる, off, end, fork, loop, rep, sz 大きさ, look, env})`）、`var SCOPES`
+- `game/` の表（`window.RO_DATA` に入り、`index.html` の `var RO_DATA` から使う）：`game/causes.js`・`game/causes-2.js`（死因の名前と絵。causes.js が10KB に近いので、足す死因は causes-2.js に書く）、`game/humans-countries-1.js`・`-2.js`（210の国・地域）、`game/humans-causes.js`（人間の死因の名前）、`game/humans-height.js`（WHO の中央値・国別の19歳の身長）。`index.html` の `<script src="game/…">` で読み込む
+- 生き物：`var KING`、`var GROUP`、`var E = RO_SP.list`（行は `game/species-*.js`、道具は `game/species-base.js`。72種類。w＝1年の出生数、st＝段階 `st(名前, 実時間, 生存率, ゲーム秒, {c 死因, act 守れる, off, end, fork, loop, rep, sz 大きさ, look, env})`）、`var SCOPES`
 - 人間：`var HC = RO_DATA`（列の説明は game/humans-countries-1.js）、`function humanCauses`（年齢帯・所得ごとの死因の割合）、`function humanModel`、`function humanHeight`、`var HAGES`（年齢の段階）
 - くじ：`function drawBirth`、`function rowOptions`、`function buildLotRow`、`function zoomHtml`、`function lotteryStep`、`function showReveal`
 - 一生：`function newLife`、`function enterStage`、`function stepLife`、`function completeStage`、`function die(`

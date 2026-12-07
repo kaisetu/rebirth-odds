@@ -53,10 +53,15 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     await page.tap('#btnLive');
     await page.waitForTimeout(800);
     await shot(n + 1 + '-' + id + '-b-life');
-    await page.tap('#btnSpeed');
+    /* ×3 carries over from the last life and drops back to ×1 in stages where the creature can protect itself; this check keeps it on to finish quickly */
+    if ((await page.evaluate(() => window.__inochikuji.state().speed)) < 2) await page.tap('#btnSpeed');
     await page.evaluate(() => window.__inochikuji.setAuto('smart'));
     let st = null;
-    for (let i = 0; i < 1200; i++) { st = await page.evaluate(() => window.__inochikuji.state()); if (st.phase === 'result') break; await page.waitForTimeout(200); }
+    for (let i = 0; i < 1200; i++) {
+      st = await page.evaluate(() => window.__inochikuji.state()); if (st.phase === 'result') break;
+      if (st.phase === 'life' && st.speed < 2) await page.tap('#btnSpeed');
+      await page.waitForTimeout(200);
+    }
     await page.evaluate(() => window.__inochikuji.setAuto(null));
     await page.waitForTimeout(300);
     const res = await page.evaluate(() => ({ rows: document.querySelectorAll('#resFacts > div').length, zooms: document.querySelectorAll('#resFacts .zm').length }));
