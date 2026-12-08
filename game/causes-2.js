@@ -5,5 +5,6 @@ Object.assign(window.RO_DATA.CAUSE, {
   lambIll: [['子ひつじのうちに、寒さ・飢え・病気で死んだ', 'Died as a lamb (cold, hunger or illness)'], null],
   kidIll: [['子ヤギのうちに、寒さ・飢え・病気で死んだ', 'Died as a kid (cold, hunger or illness)'], null],
   duckIll: [['ひなのうちに、病気やけがで死んだ', 'Died as a duckling (illness or injury)'], null],
-  flockIll: [['放牧や飼育のなかで、病気・けが・寒さで死んだ', 'Died on the farm or at pasture (disease, injury, cold)'], null]
+  flockIll: [['放牧や飼育のなかで、病気・けが・寒さで死んだ', 'Died on the farm or at pasture (disease, injury, cold)'], null],
+  turkeyIll: [['シチメンチョウのひなのうちに、病気やけがで死んだ', 'Died as a turkey poult (illness or injury)'], null]
 });

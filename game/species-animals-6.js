@@ -1,5 +1,5 @@
-/* 生き物の表（動物その6：家畜のヒツジ・ヤギ・アヒル）
-   ここにある行（id＝名前）：sheep＝ヒツジ、goat＝ヤギ、duck＝アヒル（肉用のカモ）
+/* 生き物の表（動物その6：家畜のヒツジ・ヤギ・アヒル・シチメンチョウ）
+   ここにある行（id＝名前）：sheep＝ヒツジ、goat＝ヤギ、duck＝アヒル（肉用のカモ）、turkey＝シチメンチョウ
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。
    1年の出生数 w は、FAO 2021 の「食肉処理された数」（Our World in Data）を、子の死亡（出荷や繁殖に回る前に死ぬ割合）で割り戻した試算。
    計算の考え方と出典は index.html の「データについて」と CHANGELOG.md（2026-12-07）にある。 */
@@ -25,6 +25,12 @@
       st: [
         st(['ひな（ふ化場から農場へ）', 'Duckling, hatchery to farm'], 7 * DAY, 0.98, 4, { c: [['duckIll', 1]], off: 'farm', look: 'duckling', sz: '12 cm' }),
         st(['アヒル舎で育つ', 'Growing in the house'], 35 * DAY, 0.972, 8, { c: [['duckIll', 1]], off: 'farm', end: 'die', dc: 'slaughter', sz: '40 cm' })
-      ], src: 'OWID21 LOH', est: 1 }
+      ], src: 'OWID21 LOH', est: 1 },
+    { id: 'turkey', k: 'ani', g: 'bird', w: 6e8, n: ['シチメンチョウ', 'Turkey'], hab: ['大きなシチメンチョウ舎', 'a large turkey house'], env: 'farm', look: 'chick', col: '#8a6a4a', size: '1 m',
+      fact: ['世界では1秒に約19羽のシチメンチョウが食肉処理されている（FAO 2021、Our World in Data）', 'About 19 turkeys are slaughtered every second worldwide (FAO 2021, Our World in Data)'],
+      st: [
+        st(['ひな（ふ化場から農場へ）', 'Poult, hatchery to farm'], 7 * DAY, 0.98, 4, { c: [['turkeyIll', 1]], off: 'farm', sz: '15 cm' }),
+        st(['シチメンチョウ舎で育つ', 'Growing in the house'], 112 * DAY, 0.94, 9, { c: [['turkeyIll', 1]], off: 'farm', look: 'hen', end: 'die', dc: 'slaughter' })
+      ], src: 'OWID21 ADW', est: 1 }
   );
 })(window.RO_SP);
