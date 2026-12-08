@@ -7,6 +7,7 @@
    - 死因：[['日本語', 'English'], '絵の名前' または null] の形
    - 生き物：日英の組・出生数・段階（生存率 0〜1、時間、終わり方、分かれ道の割合の合計が1、行き先と死因の記号）・出典の略号
    - 人間：国・地域の行の形、出生数が多い順、所得グループ・地域の記号、身長の表と国の英語名の対応、年齢の列の長さ
+   - 実績（game/meta-ach-*.js）：id が重ならない記号か、名前と条件が日英の組か、f・p が動くか
   使い方：node tools/check-data.js [--root=別のフォルダ]（--root は試験用。既定はこのリポジトリ）
 */
 const fs = require('fs');
@@ -117,6 +118,26 @@ else bad('HG_AGE・HG がない');
 if (!D.HCAUSE || !Object.keys(D.HCAUSE).length) bad('humans-causes.js の HCAUSE がない');
 else Object.entries(D.HCAUSE).forEach(([k, v]) => { if (!pair(v)) bad('人間の死因 ' + k + ' が日英の組でない'); });
 
+/* achievements (game/meta-ach-*.js): ids are saved in inochikuji.meta, so each must be unique; names and conditions are [ja, en] pairs; f and p must run */
+const ACH = (sandbox.window.RO_META || {}).ACH || [];
+if (!ACH.length) bad('実績の表（game/meta-ach-*.js の RO_META.ACH）がない');
+const sample = {
+  st: { n: 5, zk: 5, zkTotal: 72, kings: 2, kingsTotal: 6, groups: 3, groupsTotal: 24, vert: true, human: false, rare: 1e-9, narrow: 0.01, causes: 4, causesTotal: 133, guards: 7, scopes: 2, age: 1e7 },
+  life: { id: 'x', k: 'ani', g: 'fish', hum: false, cell: false, adult: true, age: 1e6, yrs: 0.03, S: 0.2, pAll: 1e-12, guards: 3, gen: 1, kids: 5, cause: 'old', scope: 'all', same: true }
+};
+const aids = {};
+ACH.forEach(a => {
+  const w = '実績 ' + (a && a.id || '(id なし)');
+  if (!a || typeof a.id !== 'string' || !/^[a-z][A-Za-z0-9]*$/.test(a.id)) { bad(w + '：id が文字と数字だけの記号でない'); return; }
+  if (aids[a.id]) bad(w + '：id が重なっている');
+  aids[a.id] = 1;
+  if (!pair(a.n)) bad(w + '：n（名前）が日英の組でない');
+  if (!pair(a.d)) bad(w + '：d（条件の説明）が日英の組でない');
+  if (a.sec !== undefined && !pair(a.sec)) bad(w + '：sec（見出し）が日英の組でない');
+  if (typeof a.f !== 'function') { bad(w + '：f（条件）が関数でない'); return; }
+  try { a.f(sample); if (a.p) { const r = a.p(sample); if (!(Array.isArray(r) && r.length === 2 && r.every(Number.isFinite))) bad(w + '：p（進み具合）が [いま, 目標] の数の組でない'); } } catch (e) { bad(w + '：f か p が動かない：' + e.message); }
+});
+
 const ok = problems.length === 0;
-console.log(JSON.stringify({ ok: ok, files: srcs.length, species: LIST.length, causes: Object.keys(CAUSE).length, countries: HC.length, problems: problems }, null, 1));
+console.log(JSON.stringify({ ok: ok, files: srcs.length, species: LIST.length, causes: Object.keys(CAUSE).length, countries: HC.length, achievements: ACH.length, problems: problems }, null, 1));
 process.exit(ok ? 0 : 1);
