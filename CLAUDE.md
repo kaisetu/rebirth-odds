@@ -32,7 +32,7 @@
 
 - `index.html`（約210KB）を丸ごと読まない。下の目印を `grep -n` で探し、`sed -n` で必要な行だけ読む。
 - 表（`game/`）を直したら、まず `node tools/check-data.js`（ブラウザなし・数秒。死因の記号・分かれ道の割合・出典の略号・国の英語名の綴りなどを確かめ、`ok: true` なら合格。GitHub Actions でも動く）。
-- 動作確認は `node tools/check.js`（スマホ縦画面でアリ・細菌・人間を結果画面まで遊び、JSON を出す。`ok: true` なら合格）。`--entries=`（`scope:bird` のように範囲でくじ引きもできる）・`--lang=en-US`・`--size=375x667`・`--shots=フォルダ` が使える。スクリーンショットは見た目を変えたときだけ、等倍で数枚。
+- 動作確認は `node tools/check.js`（スマホ縦画面でアリ・細菌・人間を結果画面まで遊び、実績の保存も確かめ、JSON を出す。`ok: true` なら合格）。`--entries=`（`scope:bird` のように範囲でくじ引きもできる）・`--lang=en-US`・`--size=375x667`・`--shots=フォルダ` が使える。スクリーンショットは見た目を変えたときだけ、等倍で数枚。
 - 確率・生存率を変えたときは `window.__inochikuji.simulate(id, 'none', 2000, 1)` で変更前と比べる。人間は `humanCheck(国の番号, 'M')`、身長は `humanHeight(国の番号, 'F', 年齢)`。
 - 調べものは、まず WebSearch で一次資料を探し、読むページを絞る。
 - 小さな改良はまとめて行う（準備と確認の手間は毎回同じ）。利用枠の範囲で、できるだけ多く。
@@ -52,6 +52,7 @@
 - 文章（日英）：`var STR = JA ?`（画面）、`var STR2 = JA`（1行の短い文）、`var RW = JA ?`（結果の一覧）、`function buildAbout`（データについて・β版の更新履歴）
 - `game/` の表（`window.RO_DATA` に入り、`index.html` の `var RO_DATA` から使う）：`game/causes.js`・`game/causes-2.js`（死因の名前と絵。causes.js が10KB に近いので、足す死因は causes-2.js に書く）、`game/humans-countries-1.js`・`-2.js`（210の国・地域）、`game/humans-causes.js`（人間の死因の名前）、`game/humans-height.js`（WHO の中央値・国別の19歳の身長）。`index.html` の `<script src="game/…">` で読み込む
 - 生き物：`var KING`、`var GROUP`、`var E = RO_SP.list`（行は `game/species-*.js`、道具は `game/species-base.js`。72種類。w＝1年の出生数、st＝段階 `st(名前, 実時間, 生存率, ゲーム秒, {c 死因, act 守れる, off, end, fork, loop, rep, sz 大きさ, look, env})`）、`var SCOPES`
+- 実績・記録（2026-12-08〜、大きな変更の第1段）：`game/meta-ach-1.js`・`meta-ach-2.js`（実績の表。`A('記号', 名前[日,英], 条件[日,英], f, { life, p, sec })`。記号は保存されるので変えない。足すときは meta-ach-2.js か新しいファイルへ）、`game/meta.js`（保存 `inochikuji.meta`・判定・記録・つぎの目標。10KB に近い）、`game/meta-css.js`・`game/meta-ui.js`（シート・ボタン・一行・結果の枠は自分で作って足す）。`index.html` のつなぎは `function metaCall`（`boot` の `init`、`finishLife` の `onLife`、`showResult` の `renderResult`、`refreshRecs` の `renderTitle`）だけ。確認は `window.__inochikuji.meta()`（`tools/check.js` も見る）。
 - 人間：`var HC = RO_DATA`（列の説明は game/humans-countries-1.js）、`function humanCauses`（年齢帯・所得ごとの死因の割合）、`function humanModel`、`function humanHeight`、`var HAGES`（年齢の段階）
 - くじ：`function drawBirth`、`function rowOptions`、`function buildLotRow`、`function zoomHtml`、`function lotteryStep`、`function showReveal`
 - 一生：`function newLife`、`function enterStage`、`function stepLife`、`function completeStage`、`function die(`

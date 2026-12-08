@@ -38,8 +38,8 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
   await page.goto(url);
   await page.waitForTimeout(500);
   await shot('0-title');
-  /* the collection and the data sheet open and close */
-  for (const pair of [['#btnZukan', '#btnZkClose'], ['#btnData', '#btnAbClose']]) { await page.tap(pair[0]); await page.waitForTimeout(150); await page.tap(pair[1]); }
+  /* the collection, the data sheet and the achievements sheet (game/meta*.js) open and close */
+  for (const pair of [['#btnZukan', '#btnZkClose'], ['#btnData', '#btnAbClose'], ['#btnMeta', '#btnMtClose']]) { await page.tap(pair[0]); await page.waitForTimeout(150); await page.tap(pair[1]); }
 
   const runs = [];
   for (let n = 0; n < entries.length; n++) {
@@ -74,8 +74,11 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
   await page.tap('#btnLive'); await page.waitForTimeout(300);
   const sp = await page.evaluate(() => window.__inochikuji.state());
   const speedOk = sp.entry === 'strep' && sp.act === true && sp.speed === 1;
+  /* achievements and records: the first finished life unlocks "first" and is saved under inochikuji.meta */
+  const meta = await page.evaluate(() => window.__inochikuji.meta());
+  const metaOk = !!(meta && meta.ready && meta.done.indexOf('first') >= 0 && meta.saved > 0);
   await browser.close();
-  const ok = errors.length === 0 && speedOk && runs.every(r => r.reached && r.rows > 0);
-  console.log(JSON.stringify({ ok: ok, lang: lang, size: size.join('x'), runs: runs, speedDropsInActStage: speedOk, errors: errors }, null, 1));
+  const ok = errors.length === 0 && speedOk && metaOk && runs.every(r => r.reached && r.rows > 0);
+  console.log(JSON.stringify({ ok: ok, lang: lang, size: size.join('x'), runs: runs, speedDropsInActStage: speedOk, meta: { ok: metaOk, unlocked: meta ? meta.done.length : 0, total: meta ? meta.total : 0 }, errors: errors }, null, 1));
   process.exit(ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });
