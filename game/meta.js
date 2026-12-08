@@ -80,7 +80,8 @@
     else if (cell) adult = (L.gen || 1) >= 2;
     else {
       for (i = 0; i < vis.length; i++) if (isAd(st[vis[i]])) adult = true;
-      if (isAd(st[L.si]) || L.si >= st.length - 1) adult = true;
+      /* kinds with no adult stage of their own (ducks, farmed fish…): finishing the last stage is adulthood */
+      if (isAd(st[L.si]) || (L.natural && L.si >= st.length - 1)) adult = true;
     }
     return { id: e.id, k: e.k, g: e.g, hum: !!L.hum, cell: cell, adult: adult, age: num(L.age), yrs: yrs, S: Math.pow(10, -num(L.lg)), pAll: num(L.pAll) > 0 ? L.pAll : 1,
       guards: num(L.guards), gen: L.gen || 1, kids: Math.floor(num(L.kids)), cause: (L.hum ? 'h:' : '') + String(L.cause), scope: scope || '', same: false };
