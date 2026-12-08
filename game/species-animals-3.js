@@ -8,7 +8,7 @@
     { id: 'bristle', k: 'ani', g: 'fish', w: 5e17, n: ['ヨコエソ（深海の小魚）', 'Bristlemouth'], hab: ['水深1000mの暗い海', 'the dark sea 1,000 m down'], env: 'deep', look: 'bristle', col: '#4a5a78', size: '4 cm',
       fact: ['地球で最も数の多い脊椎動物とされ、その数は数千兆匹（WHOI）。多くの種はオスとして育ち、のちにメスに変わる', 'Thought to be the most numerous vertebrate — quadrillions of them (WHOI). Many start life male and become female'],
       st: [
-        st(['卵', 'Egg'], 3 * DAY, 0.3, 5, { c: [['copeEat', 0.4], ['fishEat', 0.3], ['eggFail', 0.3]], off: 'egg', look: 'egg', env: 'ocean', sz: '0.7 mm' }),
+        st(['卵', 'Egg'], 3 * DAY, 0.3, 5, { c: [['copeEat', 0.4], ['fishEat', 0.3], ['eggFail', 0.3]], off: 'egg', look: 'egg', env: 'ocean', sz: '0.5 mm' }),
         st(['仔魚', 'Larva'], 30 * DAY, 0.03, 9, { c: [['fishEat', 0.35], ['jelly', 0.2], ['arrow', 0.15], ['starve', 0.3]], act: true, look: 'flarva', env: 'ocean', sz: '5 mm' }),
         st(['稚魚（深海へ）', 'Juvenile, moving deep'], 90 * DAY, 0.2, 8, { c: [['fishEat', 0.5], ['squid', 0.3], ['starve', 0.2]], act: true, sz: '1.5 cm' }),
         st(['成魚（オス→メス）', 'Adult (male, then female)'], YR, 0.3, 4, { c: [['fishEat', 0.5], ['squid', 0.3], ['disease', 0.2]], act: true, loop: 2, rep: 1000, end: 'die', dc: 'old' })
