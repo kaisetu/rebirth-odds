@@ -2,7 +2,7 @@
    index.html から使う窓口：init(host) → 一生が終わるたびに onLife(L, 範囲) → renderTitle() / renderResult(新しい実績)。
    保存先は localStorage の inochikuji.meta（inochikuji.rec・inochikuji.sound は変えない）。読めない・書けない・壊れていても、ゲームはそのまま遊べる。
    形：{ v:1, ach:{記号:解放した時刻}, last:直前の生き物の id, scopes:{範囲:回数}, causes:{死因:回数}, guards:守った回数の合計,
-        age:{s,id} いちばん長い一生, rare:{p,id}, narrow:{S,id}, kids:{n,id} }
+        age:{s,id} いちばん長い一生, rare:{p,id}, narrow:{S,id}, kids:{n,id}, x:{他のモジュールの棚。events は x.ev＝出会った出来事の回数} }
    はじめて読み込むとき、図鑑などの今までの記録（inochikuji.rec）から決まる実績は、静かに解放済みにする。 */
 (function () {
   var M = window.RO_META = window.RO_META || { ACH: [] };
@@ -10,7 +10,7 @@
 
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function num(x) { return typeof x === 'number' && isFinite(x) ? x : 0; }
-  function blank() { return { v: 1, ach: {}, last: '', scopes: {}, causes: {}, guards: 0, age: null, rare: null, narrow: null, kids: null }; }
+  function blank() { return { v: 1, ach: {}, last: '', scopes: {}, causes: {}, guards: 0, age: null, rare: null, narrow: null, kids: null, x: {} }; }
   /* a record { <field>: number, id: string } or null */
   function rec(x, f) { if (!isObj(x) || !(num(x[f]) > 0) || typeof x.id !== 'string') return null; var o = { id: x.id }; o[f] = x[f]; return o; }
   function load() {
@@ -27,6 +27,7 @@
         ['scopes', 'causes'].forEach(function (f) { if (isObj(j[f])) Object.keys(j[f]).forEach(function (k) { if (num(j[f][k]) > 0) s[f][k] = j[f][k]; }); });
         s.guards = num(j.guards);
         s.age = rec(j.age, 's'); s.rare = rec(j.rare, 'p'); s.narrow = rec(j.narrow, 'S'); s.kids = rec(j.kids, 'n');
+        if (isObj(j.x)) s.x = j.x;
       }
     } catch (e) { /* damaged: start again from nothing */ }
     return s;
@@ -84,7 +85,7 @@
       if (isAd(st[L.si]) || (L.natural && L.si >= st.length - 1)) adult = true;
     }
     return { id: e.id, k: e.k, g: e.g, hum: !!L.hum, cell: cell, adult: adult, age: num(L.age), yrs: yrs, S: Math.pow(10, -num(L.lg)), pAll: num(L.pAll) > 0 ? L.pAll : 1,
-      guards: num(L.guards), gen: L.gen || 1, kids: Math.floor(num(L.kids)), cause: (L.hum ? 'h:' : '') + String(L.cause), scope: scope || '', same: false };
+      guards: num(L.guards), evn: L.ev ? num(L.ev.n) : 0, gen: L.gen || 1, kids: Math.floor(num(L.kids)), cause: (L.hum ? 'h:' : '') + String(L.cause), scope: scope || '', same: false };
   }
 
   M.init = function (host) {
@@ -112,6 +113,8 @@
     save();
     return got;
   };
+  /* a small shelf for other modules (game/events-*.js): M.X(name) reads, M.X(name, value) writes and saves. Plain JSON only; readers must check what they read */
+  M.X = function (k, v) { if (!S) return undefined; if (arguments.length < 2) return S.x[k]; S.x[k] = v; save(); return v; };
   M.done = function (id) { return !!(S && S.ach[id]); };
   M.count = function () { var d = 0; M.ACH.forEach(function (a) { if (S && S.ach[a.id]) d++; }); return { done: d, total: M.ACH.length }; };
   /* the unfinished achievement that is closest to done (those with a progress number first) */

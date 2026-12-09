@@ -7,7 +7,8 @@
    - 死因：[['日本語', 'English'], '絵の名前' または null] の形
    - 生き物：日英の組・出生数・段階（生存率 0〜1、時間、終わり方、分かれ道の割合の合計が1、行き先と死因の記号）・出典の略号
    - 人間：国・地域の行の形、出生数が多い順、所得グループ・地域の記号、身長の表と国の英語名の対応、年齢の列の長さ
-   - 実績（game/meta-ach-*.js）：id が重ならない記号か、名前と条件が日英の組か、f・p が動くか
+   - 実績（game/meta-ach-*.js・events-ach.js）：id が重ならない記号か、名前と条件が日英の組か、f・p が動くか
+   - 一生の出来事（game/events*.js）：id が重ならない記号か、日英の組・長さ、演出と種類の名前、なかま・年齢の指定、すべての生き物のすべての段階で出せる出来事があるか
   使い方：node tools/check-data.js [--root=別のフォルダ]（--root は試験用。既定はこのリポジトリ）
 */
 const fs = require('fs');
@@ -122,8 +123,8 @@ else Object.entries(D.HCAUSE).forEach(([k, v]) => { if (!pair(v)) bad('人間の
 const ACH = (sandbox.window.RO_META || {}).ACH || [];
 if (!ACH.length) bad('実績の表（game/meta-ach-*.js の RO_META.ACH）がない');
 const sample = {
-  st: { n: 5, zk: 5, zkTotal: 72, kings: 2, kingsTotal: 6, groups: 3, groupsTotal: 24, vert: true, human: false, rare: 1e-9, narrow: 0.01, causes: 4, causesTotal: 133, guards: 7, scopes: 2, age: 1e7 },
-  life: { id: 'x', k: 'ani', g: 'fish', hum: false, cell: false, adult: true, age: 1e6, yrs: 0.03, S: 0.2, pAll: 1e-12, guards: 3, gen: 1, kids: 5, cause: 'old', scope: 'all', same: true }
+  st: { n: 5, zk: 5, zkTotal: 72, kings: 2, kingsTotal: 6, groups: 3, groupsTotal: 24, vert: true, human: false, rare: 1e-9, narrow: 0.01, causes: 4, causesTotal: 133, guards: 7, scopes: 2, age: 1e7, ev: 5, evTotal: 163, evc: { wx: 3, big: 1 } },
+  life: { id: 'x', k: 'ani', g: 'fish', hum: false, cell: false, adult: true, age: 1e6, yrs: 0.03, S: 0.2, pAll: 1e-12, guards: 3, gen: 1, kids: 5, cause: 'old', scope: 'all', same: true, evn: 2 }
 };
 const aids = {};
 ACH.forEach(a => {
@@ -138,6 +139,41 @@ ACH.forEach(a => {
   try { a.f(sample); if (a.p) { const r = a.p(sample); if (!(Array.isArray(r) && r.length === 2 && r.every(Number.isFinite))) bad(w + '：p（進み具合）が [いま, 目標] の数の組でない'); } } catch (e) { bad(w + '：f か p が動かない：' + e.message); }
 });
 
+/* life events (game/events*.js): ids are saved in inochikuji.meta (shelf x.ev), so each must be unique; text is [ja, en]; fx and categories must exist;
+   human events carry an age range; every stage of every creature must have at least one event it can show */
+const EV = sandbox.window.RO_EV || {}, EVL = EV.list || [];
+if (!EVL.length) bad('出来事の表（game/events*.js の RO_EV.list）がない');
+const EVFX = Object.keys(EV.fx || {}), EVCAT = EV.cats || [], evIds = {};
+const EVMAX = [34, 90];
+EVL.forEach(r => {
+  const w = '出来事 ' + (r && r.id || '(id なし)');
+  if (!r || typeof r.id !== 'string' || !/^[a-z]+:[a-z0-9]+$/.test(r.id)) { bad(w + '：id が「すみか:名前」の形でない'); return; }
+  if (evIds[r.id]) bad(w + '：id が重なっている');
+  evIds[r.id] = 1;
+  if (r.id.split(':')[0] !== r.env) bad(w + '：id の頭と env が違う');
+  if (!pair(r.t)) bad(w + '：t（文）が日英の組でない');
+  else if (r.t[0].length > EVMAX[0] || r.t[1].length > EVMAX[1]) bad(w + '：文が長い（日本語 ' + EVMAX[0] + '・英語 ' + EVMAX[1] + ' 文字まで）');
+  if (!EVFX.includes(r.fx)) bad(w + '：演出 ' + r.fx + ' が events-fx.js にない');
+  if (!EVCAT.includes(r.c)) bad(w + '：種類 ' + r.c + ' が違う');
+  if (r.k !== undefined && !(typeof r.k === 'string' && r.k.split(' ').every(k => KINGS.includes(k)))) bad(w + '：k（なかま）が違う ' + r.k);
+  if (r.e !== undefined && r.e !== 0 && r.e !== 1) bad(w + '：e は 0 か 1');
+  if (r.w !== undefined && !(r.w > 0)) bad(w + '：w（重み）が正の数でない');
+  if (r.env === 'human') { if (!(Array.isArray(r.ag) && r.ag.length === 2 && r.ag[0] >= 0 && r.ag[1] > r.ag[0])) bad(w + '：人間の出来事に ag（年齢の範囲）がない'); }
+  else if (r.ag) bad(w + '：人間以外に ag がある');
+});
+Object.keys(EV.fx || {}).forEach(k => { if (typeof EV.fx[k] !== 'function') bad('演出 ' + k + ' が関数でない'); });
+Object.entries(EV.warn || {}).forEach(([k, v]) => { if (!pair(v)) bad('近づくものの文 ' + k + ' が日英の組でない'); });
+Object.entries(EV.hold || {}).forEach(([k, v]) => { if (!(Array.isArray(v) && v.length === 4 && v.every(x => typeof x === 'string' && x))) bad('守り方の文 ' + k + ' が [名前日, 名前英, 日本語の言い方, 英語の言い方] でない'); });
+const eggish = s => ['egg', 'seed', 'spore'].includes(s.off);
+LIST.forEach(e => (e.st || []).forEach((s, i) => {
+  const en = s.env || e.env, egg = eggish(s);
+  const n = EVL.filter(r => r.env === en && !r.ag && (!r.k || r.k.split(' ').includes(e.k)) && !(r.e === 0 && egg) && !(r.e === 1 && !egg)).length;
+  if (!n) bad((e.id || '?') + ' の段階' + (i + 1) + '：すみか ' + en + ' に出せる出来事がない');
+}));
+const usedEnv = {};
+LIST.forEach(e => (e.st || []).forEach(s => { usedEnv[s.env || e.env] = 1; }));
+Object.keys(EVL.reduce((a, r) => (a[r.env] = 1, a), {})).forEach(n => { if (n !== 'human' && !usedEnv[n]) bad('出来事のすみか ' + n + ' を使う生き物がない（表だけが余っている）'); });
+
 const ok = problems.length === 0;
-console.log(JSON.stringify({ ok: ok, files: srcs.length, species: LIST.length, causes: Object.keys(CAUSE).length, countries: HC.length, achievements: ACH.length, problems: problems }, null, 1));
+console.log(JSON.stringify({ ok: ok, files: srcs.length, species: LIST.length, causes: Object.keys(CAUSE).length, countries: HC.length, achievements: ACH.length, events: EVL.length, problems: problems }, null, 1));
 process.exit(ok ? 0 : 1);

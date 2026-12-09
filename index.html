@@ -394,6 +394,14 @@ a.btn { display: inline-block; text-decoration: none; }
 <script src="game/meta.js"></script>
 <script src="game/meta-css.js"></script>
 <script src="game/meta-ui.js"></script>
+<script src="game/events.js"></script>
+<script src="game/events-2.js"></script>
+<script src="game/events-3.js"></script>
+<script src="game/events-4.js"></script>
+<script src="game/events-fx.js"></script>
+<script src="game/events-ui.js"></script>
+<script src="game/events-story.js"></script>
+<script src="game/events-ach.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1831,6 +1839,8 @@ a.btn { display: inline-block; text-decoration: none; }
     drawScrims();
     drawOrganism(L, t);
     drawThreats(L, t);
+    evView.x = -OX / S; evView.y = -OY / S; evView.w = W / S; evView.h = H / S;
+    evCall('draw', ctx, t, L, evView);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '800 16px ' + BODYFONT; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(6,10,20,0.6)';
     for (var p = 0; p < pops.length; p++) { var o = pops[p], py = OCY - 70 - o.t * 24; ctx.globalAlpha = 1 - o.t; ctx.strokeText(o.txt, OCX, py); ctx.fillStyle = o.col; ctx.fillText(o.txt, OCX, py); }
@@ -1902,6 +1912,9 @@ a.btn { display: inline-block; text-decoration: none; }
   function refreshRecs() { var z = 0; E.forEach(function (e) { if (REC.seen[e.id]) z++; }); $('recs').textContent = STR.recs(fmtInt(REC.n), z, E.length, REC.n ? prob(REC.rare) : '', REC.n && REC.minS < 0.5 ? prob(REC.minS) : ''); metaCall('renderTitle'); }
   /* achievements and records (game/meta*.js, saved under inochikuji.meta): optional, the game plays the same without them */
   function metaCall(name, a, b) { try { var M = window.RO_META; return M && M[name] ? M[name](a, b) : null; } catch (err) { if (window.console) console.error(err); return null; } }
+  /* life events (game/events*.js): a short line and an effect for what happens around you, and the story on the result screen. Flavour only (no effect on the odds); the game plays the same without them */
+  function evCall(name, a, b, c, d) { try { var V = window.RO_EV; return V && V[name] ? V[name](a, b, c, d) : null; } catch (err) { if (window.console) console.error(err); return null; } }
+  var evView = { x: 0, y: 0, w: 0, h: 0 };
   function toggleSound() { soundOn = !soundOn; store.set('inochikuji.sound', soundOn ? '1' : '0'); if (soundOn) SFX.ensure(); SFX.setOn(soundOn); refreshSound(); if (soundOn) SFX.divide(); }
   function showBanner(txt, dur) { ui.bannerTxt.textContent = txt; ui.banner.classList.add('show'); G.bannerUntil = G.clock + dur; }
   function hideBanner() { ui.banner.classList.remove('show'); G.bannerUntil = 0; }
@@ -2239,7 +2252,7 @@ a.btn { display: inline-block; text-decoration: none; }
     var s = L.stages[L.si], act = L.rt.act;
     ui.hold.disabled = !act;
     var animal = L.e.k === 'ani';
-    ui.holdTxt.textContent = act ? (animal ? STR.holdHide : STR.holdCell) : (STR.holdOff[s.off] || STR.holdOff.still);
+    ui.holdTxt.textContent = act ? (evCall('holdText', L) || (animal ? STR.holdHide : STR.holdCell)) : (STR.holdOff[s.off] || STR.holdOff.still);
     ui.holdHint.textContent = act ? STR.hintAct : STR.hintPassive;
     if (!act) setDefend(false);
     L.holdSi = L.si;
@@ -2282,6 +2295,7 @@ a.btn { display: inline-block; text-decoration: none; }
     if (typeof REC.minS !== 'number') REC.minS = 1;
     G.newBest = S < REC.minS && S < 0.5; if (S < REC.minS) REC.minS = S;
     REC.rare = Math.min(REC.rare, L.pAll); saveRec();
+    evCall('end', L);
     G.newAch = metaCall('onLife', L, G.scope);
   }
   function showResult() {
@@ -2293,6 +2307,7 @@ a.btn { display: inline-block; text-decoration: none; }
     $('resPct').innerHTML = STR2.surv(survTxt(S), S >= 0.01 ? oneIn(S) : '');
     var badge = $('resBadge'); badge.hidden = !(G.newBest || G.newKind); badge.textContent = G.newKind ? STR.newKind : STR2.rare;
     metaCall('renderResult', G.newAch || []);
+    evCall('renderResult', L);
     var rr = resultRows(L), dl = $('resFacts'); dl.innerHTML = '';
     rr.rows.forEach(function (r) { var d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r[0]; dd.innerHTML = r[1]; d.appendChild(dt); d.appendChild(dd); dl.appendChild(d); });
     $('resSrc').textContent = rr.src;
@@ -2400,6 +2415,7 @@ a.btn { display: inline-block; text-decoration: none; }
       '<b>大きさの目盛り</b>：画面左下の目盛りは、いまの成長段階の体の大きさの目安です（卵は直径、植物は草丈や樹高）。おもな出典は、ナンキョクオキアミ Animal Diversity Web ほか、タイセイヨウダラ NOAA・ICES・FishBase、カタクチイワシ 京都府・茨城県の水産資料、アオウミガメ Animal Diversity Web・フロリダ国際大学、カイアシ類 Lebour (1916)・Marshall & Orr (1954)、ヒキガエル ナチュラリス生物多様性センター、ミツバチ フロリダ大学、イネ・ブタ 農林水産省、コムギ 長野県農業試験場、コナラ 石川県林業試験場、新生子ブタ Lanh & Nguyen (2022)、カの卵（ネッタイシマカ）Parasites & Vectors (2021)、ヨコエソ FishBase・NOAA AFSC（卵）、トビムシ Massey University、スルメイカ NPFC 2026・Watanabe et al. (1996)。値は丸めてあり、出典の見当たらない段階は、前後の段階や近い仲間から見積もった目安です。',
       '<b>人間の身長</b>：人間のときは、目盛りに年齢・国・性別ごとの身長の目安を出します。WHO の子どもの成長基準（2006年、0〜5歳）と成長参照値（2007年、5〜19歳）の中央値の伸び方を、その国の19歳の平均身長（NCD-RisC 2020、2019年の推計）に合わせて縮めたり伸ばしたりしたもので、生まれたときは WHO の中央値とし、2歳までに少しずつその国の値に合わせています。30歳を過ぎると少しずつ縮み、70歳で男性は約3 cm・女性は約5 cm、80歳で約5 cm・約8 cm低くなります（Sorkin, Muller & Andres 1999、ボルティモア加齢縦断研究。80歳より先は同じ速さで90歳まで縮むとしました）。推計のない18の地域（南スーダン・マヨット・マカオなど）は近い国・地域の値を、「その他の小さな国・地域」は出生数で重みづけた世界の平均を使っています。',
       '<b>結果の数値</b>：「ここまで生き延びる割合」は、守る操作をしなかった場合（現実の統計どおり）に、同じように生まれたもののうち何割がその時点まで生きるかです。細菌は分裂してもう一方の娘として生き続けた場合も含めます。',
+      '<b>一生の出来事</b>：一生のあいだに出る「雨が降ってきた」「群れが通り過ぎた」などの短い出来事と、結果画面の「この一生の物語」は、読みものとしての演出です。生まれる確率・生存率・死因の割合は変えず、上に書いた統計や出典の値もそのままです（危険から逃れられたかどうかは、これまでどおりの決まりで決まります）。',
       '多くの値は「桁が合っている」レベルの推定で、研究によって数倍の幅があります。ウイルスは生物に含めていません。このゲームの数字は、公表されている統計をもとにした読みものとしての目安です。ひとりひとりの寿命・健康・病気を予測するものではなく、医学的な判断には使えません。',
       '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます（ここにはおもにデータの追加・修正を書きます）。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。2026-11-27 人間の生まれる国・地域を48から210に拡大。2026-11-30 成長段階ごとの体の大きさを追加。同日、題名を「1.8×10³⁰分の1」から「生まれる確率」に変更。2026-12-01 人間の身長（年齢・国・性別ごとの目安）を追加。2026-12-02 スルメイカを追加（69種類）。ブタの子・カの卵・ヨコエソ・トビムシの大きさを出典に合わせて修正。2026-12-07 ヒツジ・ヤギ・アヒルを追加（72種類）。2026-12-08 ヨコエソの卵の大きさを出典に合わせて修正（0.7 → 0.5 mm）。タイトル画面の数字（1年の出生数の合計）は、データを足すとそれに合わせて変わります。'
     ] : [
@@ -2414,6 +2430,7 @@ a.btn { display: inline-block; text-decoration: none; }
       '<b>The scale bar</b> (bottom left) shows a rough body size for your current life stage (eggs by diameter, plants by height). Main sources: Antarctic krill, Animal Diversity Web and others; Atlantic cod, NOAA, ICES and FishBase; Japanese anchovy, fisheries notes from Kyoto and Ibaraki prefectures; green turtle, Animal Diversity Web and Florida International University; copepods, Lebour (1916) and Marshall & Orr (1954); toad, Naturalis Biodiversity Center; honeybee, University of Florida; rice and pigs, Japan’s Ministry of Agriculture, Forestry and Fisheries; wheat, the Nagano Agricultural Experiment Station; konara oak, the Ishikawa Forest Experiment Station; newborn piglets, Lanh & Nguyen (2022); mosquito eggs (Aedes aegypti), Parasites & Vectors (2021); bristlemouths, FishBase and NOAA AFSC (eggs); springtails, Massey University; Japanese flying squid, NPFC 2026 and Watanabe et al. (1996). Values are rounded; stages with no source found are estimated from the stages around them or from close relatives.',
       '<b>Human height</b>: for humans the scale bar shows a rough height by age, country and sex. It follows the growth of the WHO medians (Child Growth Standards 2006 for ages 0–5, Growth Reference 2007 for 5–19), scaled to the mean height of 19-year-olds in that country (NCD-RisC 2020, estimates for 2019). At birth it is the WHO median, brought to the country’s level step by step until age 2. After 30 people slowly shrink: by about 3 cm (men) and 5 cm (women) at 70, and 5 cm and 8 cm at 80 (Sorkin, Muller & Andres 1999, Baltimore Longitudinal Study of Aging; past 80 the same pace is assumed up to 90). The 18 areas with no estimate (South Sudan, Mayotte, Macao and others) use a nearby country’s value, and the grouped smallest countries and territories use a births-weighted world average.',
       '<b>The numbers in your result</b>: “survive this long” is the share of those born like you who would live as long without protecting (the real statistics). For microbes, carrying on as one of the daughter cells after a division counts as surviving.',
+      '<b>Life events</b>: the short events that turn up during a life (“rain begins to fall”, “a flock passes overhead”) and the “story of this life” on the result screen are narrative flavor. They do not change the odds, the survival rates or the shares of causes of death, and the statistics and sources above stay as they are (whether you get through a danger is still decided by the same rules as before).',
       'Most numbers are order-of-magnitude estimates; studies differ by a factor of several. Viruses are not counted as living things here. The figures in this game are statistics-based rough guides to read for fun; they do not predict anyone’s lifespan, health or illness and must not be used for medical decisions.',
       '<b>Beta / changelog</b>: the data is still being built and will keep being added and corrected on this same page (this list mainly records changes to the data). 2026-11-25 first release (68 kinds). 2026-11-26 the result now lists real numbers instead of a score; the same day the title changed from “INOCHIKUJI” to “1 in 1.8×10³⁰”. 2026-11-27 human births now cover 210 countries and areas instead of 48. 2026-11-30 a body size for each life stage; the same day the title changed from “1 in 1.8×10³⁰” to “Odds of Being Born”. 2026-12-01 human height by age, country and sex. 2026-12-02 Japanese flying squid added (69 kinds); sizes of piglets, mosquito eggs, bristlemouths and springtails corrected to sources. 2026-12-07 sheep, goats and meat ducks added (72 kinds). 2026-12-08 bristlemouth egg size corrected to its source (0.7 → 0.5 mm). The number on the title screen follows the total births per year in the data and will change as data is added.'
     ];
@@ -2446,6 +2463,7 @@ a.btn { display: inline-block; text-decoration: none; }
     L.fx.forEach(function (f) { f.t += dt; }); L.fx = L.fx.filter(function (f) { return f.t < 1.6; });
     if (G.phase === 'life') {
       stepLife(L, gdt, G.auto ? autoPolicy(G.auto) : null);
+      evCall('tick', L, gdt);
       if (L.alive && L.rt.act && L.defendT > 2.6 && !L.starveWarned) { L.starveWarned = true; showBanner(STR.starving + ' ' + STR.hintStarve, 2.2); }
       if (L.defendT < 0.5) L.starveWarned = false;
       if (!L.alive) { G.phase = 'dead'; G.phaseT = 0; setDefend(false); finishLife(); }
@@ -2528,6 +2546,9 @@ a.btn { display: inline-block; text-decoration: none; }
     if (data && typeof data.soundOn === 'boolean') soundOn = data.soundOn;
     SFX.setOn(soundOn);
     metaCall('init', { E: E, EBY: EBY, KING: KING, KORDER: KORDER, GROUP: GROUP, REC: REC, HCAUSE: HCAUSE, YR: YR, JA: JA, T: T, fmtInt: fmtInt, prob: prob, dur: dur, kidsCount: kidsCount, sfx: SFX });
+    evCall('init', { JA: JA, T: T, dur: dur, kidsCount: kidsCount, font: BODYFONT, reduced: REDUCED, clock: function () { return G.clock; }, busy: function () { return G.bannerUntil > G.clock; }, banner: showBanner, envOf: envFor,
+      center: function () { return { x: OCX, y: OCY }; }, cause: lifeCauseText,
+      born: function (L) { return L.hum ? STR2.human(T([L.hum.c[0], L.hum.c[1]]), L.hum.sex === 'M' ? STR.sexM : STR.sexF) : STR2.bornAt(T(L.e.hab)); } });
     fillText();
     layout();
     if (window.ResizeObserver) { try { new ResizeObserver(function () { layout(); }).observe(app); } catch (e) { window.addEventListener('resize', layout); } }
@@ -2566,6 +2587,8 @@ a.btn { display: inline-block; text-decoration: none; }
     },
     kind: function (id) { return kindStats(EBY[id]); },
     meta: function () { var M = window.RO_META; return M && M.debug ? M.debug() : null; },
+    events: function () { var V = window.RO_EV; return V && V.debug ? V.debug(G.life) : null; },
+    fireEvent: function () { return evCall('force', G.life); },
     titleName: function () { return { ja: TP.m + '×10' + sup(TP.e) + '分の1', total: W_ALL }; },
     gallery: function (pg, env) { G.gallery = pg; G.galleryEnv = env || 'sea'; hideAll(); return galleryItems().length; },
     humanCheck: function (ci, sex) { var c = HC[ci], m = humanModel(c, sex); var S5 = Math.exp(-m.Lam(5)), s = 0; for (var x = 0; x < 125; x += 0.05) s += Math.exp(-m.Lam(x + 0.025)) * 0.05; return { country: c[1], e0: +s.toFixed(2), target: sex === 'M' ? c[3] : c[4], u5: +((1 - S5) * 1000).toFixed(1), u5target: c[5], S80: +Math.exp(-m.Lam(80)).toFixed(3), S100: +Math.exp(-m.Lam(100)).toFixed(4) }; },

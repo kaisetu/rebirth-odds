@@ -2,6 +2,7 @@
 /*
   index.html の動作確認（スマホ縦画面の大きさ）。タイトルから結果画面まで何回か遊び、
   コンソールのエラーと、結果画面まで進めたかを JSON で出す。問題がなければ終了コード 0。
+  実績（保存と判定）と、一生の出来事（出来事を1つ出して帯が出るか・演出20種が描けるか・結果画面に「この一生の物語」が出るか）も確かめる。
   window.__inochikuji（自動チェック用のフック）を使う。Playwright が必要。
 
   使い方:
@@ -53,6 +54,12 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     await page.tap('#btnLive');
     await page.waitForTimeout(800);
     await shot(n + 1 + '-' + id + '-b-life');
+    /* life events (game/events*.js): one is shown on the spot with a banner; the story box shows on the result screen */
+    /* the banner is read in the same breath: at ×3 the next stage can put its own banner over it within a quarter of a second */
+    const evFired = await page.evaluate(() => { const ok = window.__inochikuji.fireEvent(); return { ok: ok === true, banner: (document.getElementById('bannerTxt') || {}).textContent || '' }; });
+    await page.waitForTimeout(250);
+    const evNow = await page.evaluate(() => ({ e: window.__inochikuji.events() }));
+    await shot(n + 1 + '-' + id + '-b2-event');
     /* ×3 carries over from the last life and drops back to ×1 in stages where the creature can protect itself; this check keeps it on to finish quickly */
     if ((await page.evaluate(() => window.__inochikuji.state().speed)) < 2) await page.tap('#btnSpeed');
     await page.evaluate(() => window.__inochikuji.setAuto('smart'));
@@ -64,9 +71,9 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     }
     await page.evaluate(() => window.__inochikuji.setAuto(null));
     await page.waitForTimeout(300);
-    const res = await page.evaluate(() => ({ rows: document.querySelectorAll('#resFacts > div').length, zooms: document.querySelectorAll('#resFacts .zm').length }));
+    const res = await page.evaluate(() => ({ rows: document.querySelectorAll('#resFacts > div').length, zooms: document.querySelectorAll('#resFacts .zm').length, story: document.querySelectorAll('#resStory li').length, storyShown: !!document.getElementById('resStory') && !document.getElementById('resStory').hidden }));
     await shot(n + 1 + '-' + id + '-c-result');
-    runs.push({ entry: st.entry, reached: st.phase === 'result', cause: st.cause, size: st.size, rows: res.rows, zooms: res.zooms, seconds: Math.round((Date.now() - t0) / 1000) });
+    runs.push({ entry: st.entry, reached: st.phase === 'result', cause: st.cause, size: st.size, rows: res.rows, zooms: res.zooms, seconds: Math.round((Date.now() - t0) / 1000), events: { fired: evFired.ok, banner: /^◇/.test(evFired.banner), n: evNow.e ? evNow.e.n : 0, story: res.story, storyShown: res.storyShown } });
   }
   /* ×3 carries over into the next life, but drops back to ×1 when the creature can protect itself (a bacterium can, from its first stage) */
   await page.evaluate(() => { const H = window.__inochikuji; H.setSpeed(3); H.setScope('all'); H.force('strep'); });
@@ -77,8 +84,18 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
   /* achievements and records: the first finished life unlocks "first" and is saved under inochikuji.meta */
   const meta = await page.evaluate(() => window.__inochikuji.meta());
   const metaOk = !!(meta && meta.ready && meta.done.indexOf('first') >= 0 && meta.saved > 0);
+  /* the 20 canvas effects of the events (game/events-fx.js) draw without throwing, at the start, the middle and the end of their run */
+  const fxCheck = await page.evaluate(() => {
+    const V = window.RO_EV, out = { n: 0, errors: [] };
+    if (!V || !V.fx) return { n: 0, errors: ['RO_EV.fx がない'] };
+    const c = document.createElement('canvas'); c.width = 360; c.height = 640; const g = c.getContext('2d');
+    Object.keys(V.fx).forEach(k => [0, 0.5, 1].forEach(p => { try { g.save(); V.fx[k](g, p, 3.7 + p, { x: 0, y: 0, w: 360, h: 640 }, p); g.restore(); out.n++; } catch (e) { out.errors.push(k + ': ' + e.message); } }));
+    return out;
+  });
+  const evState = await page.evaluate(() => window.__inochikuji.events());
+  const evOk = !!(evState && evState.ready && !evState.off && evState.events > 0 && fxCheck.errors.length === 0 && runs.every(r => r.events.fired && r.events.banner && r.events.n >= 1 && r.events.storyShown && r.events.story >= 2));
   await browser.close();
-  const ok = errors.length === 0 && speedOk && metaOk && runs.every(r => r.reached && r.rows > 0);
-  console.log(JSON.stringify({ ok: ok, lang: lang, size: size.join('x'), runs: runs, speedDropsInActStage: speedOk, meta: { ok: metaOk, unlocked: meta ? meta.done.length : 0, total: meta ? meta.total : 0 }, errors: errors }, null, 1));
+  const ok = errors.length === 0 && speedOk && metaOk && evOk && runs.every(r => r.reached && r.rows > 0);
+  console.log(JSON.stringify({ ok: ok, lang: lang, size: size.join('x'), runs: runs, speedDropsInActStage: speedOk, meta: { ok: metaOk, unlocked: meta ? meta.done.length : 0, total: meta ? meta.total : 0 }, events: { ok: evOk, table: evState ? evState.events : 0, fxDrawn: fxCheck.n, fxErrors: fxCheck.errors }, errors: errors }, null, 1));
   process.exit(ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });
