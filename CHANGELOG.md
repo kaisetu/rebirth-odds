@@ -18,6 +18,7 @@
 - 「データについて」の「細菌・古細菌」の段落（日英）に、分けた経緯と出典を足し、「β版・更新履歴」に 2026-12-10 の1行（89種類）を足した。出典の略号 `J06 T09 G13 F12 R21 SA16 B21 T14 T17 P17 Z11 S07 SP13 FU05` を `SRCN` に足した。
 - 確かめたこと：`node tools/check-data.js` が合格（89種類・問題なし）。`node tools/check.js` が合格（ja 375×667：`--entries=sar116,deepgam,soilgemm,seaoth,ant,human` と `--entries=deepgam,rumen,soilbact,human`、en-US 375×667：`--entries=deepgam,actino,seaoth,soiloth`。コンソールのエラーなし）。図鑑（細菌のタブ 4/36）・当選の画面・一生の画面・結果の画面を画像で見て、具体名と分類が出ることを確かめた。
 - 宣伝：`promo/next-post.txt` は書きかえていない（kaisetu さんの指摘への対応のため。今日の定例の更新で、この変更も含めて判断する）。`sitemap.xml` の lastmod を 2026-12-10 に。
+- 同じ `index.html` と `game/` の36ファイルを artifact の新しい版（version 1796883058-46aa、Version 14）として公開（読み直しと公開は Haiku のサブエージェント1つ。最初の公開は、artifact 上の `game/species-bacteria-sea.js`・`species-bacteria-land.js` が最後に読んだ内容と違うと拒否されたので、2ファイルを読み直し［公開版は「その他」の枠を含む前の版で、差はこの変更分だけ］、そのうえで公開し直した）。公開後の一覧で37ファイル（`index.html` と `game/` の36）がそろい、`game/` の36ファイルのハッシュが手元と一致し、`index.html` は artifact の外枠（1行目と最後の余分な `</body></html>`）を除くと手元と同じ（最後の改行の有無だけが違う）ことを、自分でも確かめた。
 
 ## 2026-12-09
 
