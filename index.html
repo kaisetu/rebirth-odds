@@ -408,6 +408,11 @@ a.btn { display: inline-block; text-decoration: none; }
 <script src="game/events-ui.js"></script>
 <script src="game/events-story.js"></script>
 <script src="game/events-ach.js"></script>
+<script src="game/fx.js"></script>
+<script src="game/fx-css.js"></script>
+<script src="game/fx-sound.js"></script>
+<script src="game/fx-dive.js"></script>
+<script src="game/fx-life.js"></script>
 <script>
 (function () {
   'use strict';
@@ -685,6 +690,7 @@ a.btn { display: inline-block; text-decoration: none; }
       divide: function () { tone('sine', 523.25, 0, 0.1, 0.22); tone('sine', 784, 0.1, 0.1, 0.35); },
       stage: function () { [659.25, 880].forEach(function (f, i) { tone('sine', f, i * 0.1, 0.08, 0.6); }); },
       fanfare: function () { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone('sine', f, i * 0.1, 0.1, 1.2); }); },
+      api: function () { return live() ? { ctx: ctx, out: out, noise: noise, tone: tone, hiss: hiss } : null; },
       setOn: function (v) { on = !!v; if (ctx && out) { try { out.gain.setTargetAtTime(on ? 0.8 : 0, ctx.currentTime, 0.02); } catch (e) { out.gain.value = on ? 0.8 : 0; } } },
       info: function () { return { errors: errs, state: ctx ? ctx.state : 'none' }; }
     };
@@ -929,7 +935,7 @@ a.btn { display: inline-block; text-decoration: none; }
     rt.deco = !rt.act && vw > 0 && H > 0 ? 0.25 : 0;
     L.rt = rt; L.nextAtk = expR(rt.lam || rt.deco);
     if (first && rt.lam > 0 && s.g > 3) { var gr = 1.6; rt.lam *= s.g / (s.g - gr); L.nextAtk = gr + expR(rt.lam); }
-    if (!first && !again) { var back = G.life === L && G.phase === 'life' && calmSpeed(L); pushMsg(STR.reached(T(s.n)) + (back ? STR.speedBack : ''), back ? 3 : 2.2); if (G.life === L) SFX.stage(); }
+    if (!first && !again) { var back = G.life === L && G.phase === 'life' && calmSpeed(L); pushMsg(STR.reached(T(s.n)) + (back ? STR.speedBack : ''), back ? 3 : 2.2); if (G.life === L) { SFX.stage(); fxCall('stage', L); } }
   }
   function pushMsg(t, d) { if (G.life) showBanner(t, d || 2); }
   function humanAge(L) { var s = L.stages[L.si]; return s.a0 + L.prog * (s.a1 - s.a0); }
@@ -1030,7 +1036,7 @@ a.btn { display: inline-block; text-decoration: none; }
     if (!L.alive) return;
     L.alive = false; L.cause = ck; L.deadT = 0; L.natural = !!natural; L.defend = false;
     if (L.hum && natural) L.cause = 'old';
-    if (G.life === L) { SFX.die(); vibrate([30, 40, 30]); }
+    if (G.life === L) { SFX.die(); vibrate([30, 40, 30]); fxCall('dead', L); }
   }
   function lifeCauseText(L) {
     if (L.hum) return T(HCAUSE[L.cause] || HCAUSE.other);
@@ -1839,11 +1845,13 @@ a.btn { display: inline-block; text-decoration: none; }
   function render() {
     var t = G.clock;
     if (G.gallery) { drawEnv(G.galleryEnv || 'sea', t); drawGallery(t); return; }
-    if (G.phase === 'title' || G.phase === 'lottery') { drawEnv('sea', t); return; }
+    if (G.phase === 'title' || G.phase === 'lottery') { drawEnv((G.phase === 'lottery' && G.birth && fxCall('backEnv', G.birth.e)) || 'sea', t); return; }
     var L = G.life; if (!L) { drawEnv('sea', t); return; }
     drawEnv(envFor(L), t);
     drawScrims();
-    drawOrganism(L, t);
+    var fxPop = fxCall('pop', L, t);
+    if (fxPop > 1) { ctx.save(); ctx.translate(OCX, OCY); ctx.scale(fxPop, fxPop); ctx.translate(-OCX, -OCY); drawOrganism(L, t); ctx.restore(); }
+    else drawOrganism(L, t);
     drawThreats(L, t);
     evView.x = -OX / S; evView.y = -OY / S; evView.w = W / S; evView.h = H / S;
     evCall('draw', ctx, t, L, evView);
@@ -1865,6 +1873,7 @@ a.btn { display: inline-block; text-decoration: none; }
       ctx.fillRect(14, sy, 28, 2); ctx.fillText(sz, 46, sy + 1);
     }
     if (!L.alive) { ctx.fillStyle = 'rgba(6,10,20,' + clamp(L.deadT / 1.8, 0, 0.55).toFixed(2) + ')'; ctx.fillRect(-OX / S - 2, -OY / S - 2, W / S + 4, H / S + 4); }
+    fxCall('draw', ctx, t, L, evView);
   }
 
   /* =========================================================
@@ -1921,7 +1930,16 @@ a.btn { display: inline-block; text-decoration: none; }
   /* life events (game/events*.js): a short line and an effect for what happens around you, and the story on the result screen. Flavour only (no effect on the odds); the game plays the same without them */
   function evCall(name, a, b, c, d) { try { var V = window.RO_EV; return V && V[name] ? V[name](a, b, c, d) : null; } catch (err) { if (window.console) console.error(err); return null; } }
   var evView = { x: 0, y: 0, w: 0, h: 0 };
-  function toggleSound() { soundOn = !soundOn; store.set('inochikuji.sound', soundOn ? '1' : '0'); if (soundOn) SFX.ensure(); SFX.setOn(soundOn); refreshSound(); if (soundOn) SFX.divide(); }
+  /* presentation (game/fx*.js): the descent into a new life, stage changes, the last moments, sounds. Looks only (no effect on the odds); the game plays the same without them */
+  function fxCall(name, a, b, c, d) { try { var X = window.RO_FX; return X && X[name] ? X[name](a, b, c, d) : null; } catch (err) { if (window.console) console.error(err); return null; } }
+  /* the first-stage look of a kind, drawn on any canvas context (c2) around (0, 0); R is the radius of the round picture it sits in (as in drawReveal) */
+  function fxCreature(c2, e, R, t) {
+    var look = e.st ? (e.st[0].look || e.look) : e.look, keep = ctx, k = R / 58;
+    ctx = c2;
+    try { c2.save(); c2.scale(k, k); drawLook(look, lookSize(look) * 0.62, t, e.col, 0.3, false); c2.restore(); } catch (err) { /* decorative */ }
+    ctx = keep;
+  }
+  function toggleSound() { soundOn = !soundOn; store.set('inochikuji.sound', soundOn ? '1' : '0'); if (soundOn) SFX.ensure(); SFX.setOn(soundOn); refreshSound(); if (soundOn) SFX.divide(); fxCall('sound', soundOn); }
   function showBanner(txt, dur) { ui.bannerTxt.textContent = txt; ui.banner.classList.add('show'); G.bannerUntil = G.clock + dur; }
   function hideBanner() { ui.banner.classList.remove('show'); G.bannerUntil = 0; }
   function hideAll() { ['title', 'lottery', 'pause', 'result', 'zukan', 'about'].forEach(function (k) { ui[k].hidden = true; }); ui.hud.hidden = true; ui.ctrl.hidden = true; }
@@ -2023,7 +2041,7 @@ a.btn { display: inline-block; text-decoration: none; }
     }
   }
   function startRebirth() {
-    SFX.ensure(); SFX.setOn(soundOn);
+    SFX.ensure(); SFX.setOn(soundOn); fxCall('reset');
     lockedLH = 0; layout(); lockedLH = LH;
     var b = drawBirth(G.scope, G.forced ? EBY[G.forced] : null); G.forced = null; G.birth = b;
     hideAll(); hideBanner(); G.life = null; G.phase = 'lottery'; G.phaseT = 0; G.paused = false;
@@ -2059,7 +2077,7 @@ a.btn { display: inline-block; text-decoration: none; }
     if (!lot.landed) { lot.landed = true; lotLand(R); SFX.land(); }
     if (lot.t > R.spin + (R.zoom ? (lot.ri === lot.rows.length - 1 ? 1.4 : 0.8) : 0.35)) {
       lot.ri++; lot.t = 0; lot.landed = false;
-      if (lot.ri >= lot.rows.length) { lot.done = true; showReveal(); return; }
+      if (lot.ri >= lot.rows.length) { lot.done = true; revealStart(); return; }
       $('lv' + (lot.ri + 1)).style.opacity = '1';
       lotPtr(lot.R[lot.ri], 0); lotInView(lot.R[lot.ri].seg);
     }
@@ -2067,8 +2085,10 @@ a.btn { display: inline-block; text-decoration: none; }
   function skipLottery() {
     var lot = G.lot; if (!lot || lot.done) return;
     for (var i = 0; i < lot.rows.length; i++) { lotLand(lot.R[i]); $('lv' + (i + 1)).style.opacity = '1'; }
-    lot.done = true; showReveal();
+    lot.done = true; revealStart();
   }
+  /* the descent (game/fx-dive.js) plays first when there is one; either way the reveal card comes next */
+  function revealStart() { if (!fxCall('dive', G.birth, showReveal)) showReveal(); }
   function birthName(b) {
     if (b.hum) {
       var sx = b.hum.sex === 'M' ? STR.sexM : STR.sexF;
@@ -2091,6 +2111,7 @@ a.btn { display: inline-block; text-decoration: none; }
     $('revFact').textContent = T(e.fact);
     drawReveal(e);
     SFX.reveal(b.pAll < 1e-6);
+    fxCall('revealed', e);
     try { $('btnLive').focus({ preventScroll: true }); } catch (err) {}
   }
   function drawReveal(e) {
@@ -2227,9 +2248,9 @@ a.btn { display: inline-block; text-decoration: none; }
   /* ---------- life ---------- */
   function startLife() {
     if (!G.birth) return;
-    SFX.ensure();
+    SFX.ensure(); fxCall('reset');
     var L = newLife(G.birth); G.life = L; G.phase = 'life'; G.phaseT = 0; G.paused = false; G.newBest = false; G.newKind = false; G.newAch = null;
-    hideAll(); ui.hud.hidden = false; ui.ctrl.hidden = false;
+    hideAll(); ui.hud.hidden = false; ui.ctrl.hidden = false; fxCall('life', L);
     var back = calmSpeed(L); refreshSpeed();
     $('orgDot').style.background = L.hum ? '#ffd479' : KING[L.e.k].col;
     $('orgName').textContent = birthName(G.birth);
@@ -2322,6 +2343,7 @@ a.btn { display: inline-block; text-decoration: none; }
     $('resSrc').textContent = rr.src;
     ui.copyBox.hidden = true; ui.btnCopy.textContent = STR.copy; $('shareBox').hidden = true;
     try { $('result').querySelector('.card').scrollTop = 0; } catch (err) {}
+    fxCall('result', L, { newKind: G.newKind, rare: G.newBest, ach: (G.newAch || []).length });
     refreshRecs();
     try { $('btnRetry').focus({ preventScroll: true }); } catch (err) {}
   }
@@ -2426,7 +2448,7 @@ a.btn { display: inline-block; text-decoration: none; }
       '<b>大きさの目盛り</b>：画面左下の目盛りは、いまの成長段階の体の大きさの目安です（卵は直径、植物は草丈や樹高）。おもな出典は、ナンキョクオキアミ Animal Diversity Web ほか、タイセイヨウダラ NOAA・ICES・FishBase、カタクチイワシ 京都府・茨城県の水産資料、アオウミガメ Animal Diversity Web・フロリダ国際大学、カイアシ類 Lebour (1916)・Marshall & Orr (1954)、ヒキガエル ナチュラリス生物多様性センター、ミツバチ フロリダ大学、イネ・ブタ 農林水産省、コムギ 長野県農業試験場、コナラ 石川県林業試験場、新生子ブタ Lanh & Nguyen (2022)、カの卵（ネッタイシマカ）Parasites & Vectors (2021)、ヨコエソ FishBase・NOAA AFSC（卵）、トビムシ Massey University、スルメイカ NPFC 2026・Watanabe et al. (1996)。値は丸めてあり、出典の見当たらない段階は、前後の段階や近い仲間から見積もった目安です。',
       '<b>人間の身長</b>：人間のときは、目盛りに年齢・国・性別ごとの身長の目安を出します。WHO の子どもの成長基準（2006年、0〜5歳）と成長参照値（2007年、5〜19歳）の中央値の伸び方を、その国の19歳の平均身長（NCD-RisC 2020、2019年の推計）に合わせて縮めたり伸ばしたりしたもので、生まれたときは WHO の中央値とし、2歳までに少しずつその国の値に合わせています。30歳を過ぎると少しずつ縮み、70歳で男性は約3 cm・女性は約5 cm、80歳で約5 cm・約8 cm低くなります（Sorkin, Muller & Andres 1999、ボルティモア加齢縦断研究。80歳より先は同じ速さで90歳まで縮むとしました）。推計のない18の地域（南スーダン・マヨット・マカオなど）は近い国・地域の値を、「その他の小さな国・地域」は出生数で重みづけた世界の平均を使っています。',
       '<b>結果の数値</b>：「ここまで生き延びる割合」は、守る操作をしなかった場合（現実の統計どおり）に、同じように生まれたもののうち何割がその時点まで生きるかです。細菌は分裂してもう一方の娘として生き続けた場合も含めます。',
-      '<b>一生の出来事</b>：一生のあいだに出る「雨が降ってきた」「群れが通り過ぎた」などの短い出来事と、結果画面の「この一生の物語」は、読みものとしての演出です。生まれる確率・生存率・死因の割合は変えず、上に書いた統計や出典の値もそのままです（危険から逃れられたかどうかは、これまでどおりの決まりで決まります）。',
+      '<b>一生の出来事</b>：一生のあいだに出る「雨が降ってきた」「群れが通り過ぎた」などの短い出来事と、結果画面の「この一生の物語」は、読みものとしての演出です。生まれる確率・生存率・死因の割合は変えず、上に書いた統計や出典の値もそのままです（危険から逃れられたかどうかは、これまでどおりの決まりで決まります）。転生のときの「降下」の演出、段階が変わるときと最期の演出、結果画面の動き、効果音と環境音（外部の音源は使わず、その場で合成）も、見せ方だけです。',
       '多くの値は「桁が合っている」レベルの推定で、研究によって数倍の幅があります。ウイルスは生物に含めていません。このゲームの数字は、公表されている統計をもとにした読みものとしての目安です。ひとりひとりの寿命・健康・病気を予測するものではなく、医学的な判断には使えません。',
       '<b>β版・更新履歴</b>：データはまだ作成途中で、この同じページで順次追加・修正していきます（ここにはおもにデータの追加・修正を書きます）。2026-11-25 初公開（68種類）。2026-11-26 結果を点数から「現実の数値一覧」に変更。同日、題名を「いのちくじ」から「1.8×10³⁰分の1」に変更。2026-11-27 人間の生まれる国・地域を48から210に拡大。2026-11-30 成長段階ごとの体の大きさを追加。同日、題名を「1.8×10³⁰分の1」から「生まれる確率」に変更。2026-12-01 人間の身長（年齢・国・性別ごとの目安）を追加。2026-12-02 スルメイカを追加（69種類）。ブタの子・カの卵・ヨコエソ・トビムシの大きさを出典に合わせて修正。2026-12-07 ヒツジ・ヤギ・アヒルを追加（72種類）。2026-12-08 ヨコエソの卵の大きさを出典に合わせて修正（0.7 → 0.5 mm）。2026-12-09 トウモロコシ・ダイズ・養殖のタイセイヨウサケを追加（75種類）。2026-12-10 「その他の海・深海・土の細菌」を、SAR116・アクチノマリーナ・ウェルコミクロビウム門など14の系統に分けた（89種類。出生数の合計は同じ）。タイトル画面の数字（1年の出生数の合計）は、データを足すとそれに合わせて変わります。'
     ] : [
@@ -2443,7 +2465,7 @@ a.btn { display: inline-block; text-decoration: none; }
       '<b>The scale bar</b> (bottom left) shows a rough body size for your current life stage (eggs by diameter, plants by height). Main sources: Antarctic krill, Animal Diversity Web and others; Atlantic cod, NOAA, ICES and FishBase; Japanese anchovy, fisheries notes from Kyoto and Ibaraki prefectures; green turtle, Animal Diversity Web and Florida International University; copepods, Lebour (1916) and Marshall & Orr (1954); toad, Naturalis Biodiversity Center; honeybee, University of Florida; rice and pigs, Japan’s Ministry of Agriculture, Forestry and Fisheries; wheat, the Nagano Agricultural Experiment Station; konara oak, the Ishikawa Forest Experiment Station; newborn piglets, Lanh & Nguyen (2022); mosquito eggs (Aedes aegypti), Parasites & Vectors (2021); bristlemouths, FishBase and NOAA AFSC (eggs); springtails, Massey University; Japanese flying squid, NPFC 2026 and Watanabe et al. (1996). Values are rounded; stages with no source found are estimated from the stages around them or from close relatives.',
       '<b>Human height</b>: for humans the scale bar shows a rough height by age, country and sex. It follows the growth of the WHO medians (Child Growth Standards 2006 for ages 0–5, Growth Reference 2007 for 5–19), scaled to the mean height of 19-year-olds in that country (NCD-RisC 2020, estimates for 2019). At birth it is the WHO median, brought to the country’s level step by step until age 2. After 30 people slowly shrink: by about 3 cm (men) and 5 cm (women) at 70, and 5 cm and 8 cm at 80 (Sorkin, Muller & Andres 1999, Baltimore Longitudinal Study of Aging; past 80 the same pace is assumed up to 90). The 18 areas with no estimate (South Sudan, Mayotte, Macao and others) use a nearby country’s value, and the grouped smallest countries and territories use a births-weighted world average.',
       '<b>The numbers in your result</b>: “survive this long” is the share of those born like you who would live as long without protecting (the real statistics). For microbes, carrying on as one of the daughter cells after a division counts as surviving.',
-      '<b>Life events</b>: the short events that turn up during a life (“rain begins to fall”, “a flock passes overhead”) and the “story of this life” on the result screen are narrative flavor. They do not change the odds, the survival rates or the shares of causes of death, and the statistics and sources above stay as they are (whether you get through a danger is still decided by the same rules as before).',
+      '<b>Life events</b>: the short events that turn up during a life (“rain begins to fall”, “a flock passes overhead”) and the “story of this life” on the result screen are narrative flavor. They do not change the odds, the survival rates or the shares of causes of death, and the statistics and sources above stay as they are (whether you get through a danger is still decided by the same rules as before). The descent shown when you are reborn, the effects at stage changes and at the end of a life, the motion of the result screen, and the sound effects and ambient sounds (synthesized on the spot; no audio files) are presentation only as well.',
       'Most numbers are order-of-magnitude estimates; studies differ by a factor of several. Viruses are not counted as living things here. The figures in this game are statistics-based rough guides to read for fun; they do not predict anyone’s lifespan, health or illness and must not be used for medical decisions.',
       '<b>Beta / changelog</b>: the data is still being built and will keep being added and corrected on this same page (this list mainly records changes to the data). 2026-11-25 first release (68 kinds). 2026-11-26 the result now lists real numbers instead of a score; the same day the title changed from “INOCHIKUJI” to “1 in 1.8×10³⁰”. 2026-11-27 human births now cover 210 countries and areas instead of 48. 2026-11-30 a body size for each life stage; the same day the title changed from “1 in 1.8×10³⁰” to “Odds of Being Born”. 2026-12-01 human height by age, country and sex. 2026-12-02 Japanese flying squid added (69 kinds); sizes of piglets, mosquito eggs, bristlemouths and springtails corrected to sources. 2026-12-07 sheep, goats and meat ducks added (72 kinds). 2026-12-08 bristlemouth egg size corrected to its source (0.7 → 0.5 mm). 2026-12-09 maize, soybeans and farmed Atlantic salmon added (75 kinds). 2026-12-10 the “other ocean / deep-sea / soil bacteria” rows were split into 14 named lineages such as SAR116, Actinomarina and Verrucomicrobia (89 kinds; the total births are unchanged). The number on the title screen follows the total births per year in the data and will change as data is added.'
     ];
@@ -2455,11 +2477,11 @@ a.btn { display: inline-block; text-decoration: none; }
      Flow
      ========================================================= */
   function toTitle() {
-    G.phase = 'title'; G.paused = false; G.life = null; G.lot = null; lockedLH = 0; layout();
+    G.phase = 'title'; G.paused = false; G.life = null; G.lot = null; lockedLH = 0; layout(); fxCall('reset');
     hideAll(); ui.title.hidden = false; hideBanner(); buildScopes(); refreshRecs(); setDefend(false);
   }
-  function pauseGame() { if (G.phase !== 'life' || G.paused) return; G.paused = true; setDefend(false); ui.pause.hidden = false; try { $('btnResume').focus({ preventScroll: true }); } catch (e) {} }
-  function resumeGame() { if (!G.paused) return; G.paused = false; ui.pause.hidden = true; SFX.ensure(); }
+  function pauseGame() { if (G.phase !== 'life' || G.paused) return; G.paused = true; setDefend(false); ui.pause.hidden = false; fxCall('pause', true); try { $('btnResume').focus({ preventScroll: true }); } catch (e) {} }
+  function resumeGame() { if (!G.paused) return; G.paused = false; ui.pause.hidden = true; SFX.ensure(); fxCall('pause', false); }
   function autoPolicy(name) {
     if (name === 'smart') return function (L) { for (var i = 0; i < L.threats.length; i++) { var th = L.threats[i]; if (th.st === 'come' && !th.deco && th.T - th.t < 0.32) return true; } return false; };
     return function () { return false; };
@@ -2562,6 +2584,8 @@ a.btn { display: inline-block; text-decoration: none; }
     evCall('init', { JA: JA, T: T, dur: dur, kidsCount: kidsCount, font: BODYFONT, reduced: REDUCED, clock: function () { return G.clock; }, busy: function () { return G.bannerUntil > G.clock; }, banner: showBanner, envOf: envFor,
       center: function () { return { x: OCX, y: OCY }; }, cause: lifeCauseText,
       born: function (L) { return L.hum ? STR2.human(T([L.hum.c[0], L.hum.c[1]]), L.hum.sex === 'M' ? STR.sexM : STR.sexF) : STR2.bornAt(T(L.e.hab)); } });
+    fxCall('init', { JA: JA, T: T, prob: prob, ENV: ENV, font: BODYFONT, reduced: REDUCED, sfx: SFX, clock: function () { return G.clock; }, plays: function () { return REC.n || 0; },
+      area: function () { return { cx: OCX, cy: OCY, top: HUD_H, bottom: LH - CTRL_H }; }, envOf: envFor, cause: lifeCauseText, creature: fxCreature, life: function () { return G.phase === 'life' ? G.life : null; } });
     fillText();
     layout();
     if (window.ResizeObserver) { try { new ResizeObserver(function () { layout(); }).observe(app); } catch (e) { window.addEventListener('resize', layout); } }

@@ -3,6 +3,7 @@
   index.html の動作確認（スマホ縦画面の大きさ）。タイトルから結果画面まで何回か遊び、
   コンソールのエラーと、結果画面まで進めたかを JSON で出す。問題がなければ終了コード 0。
   実績（保存と判定）と、一生の出来事（出来事を1つ出して帯が出るか・演出20種が描けるか・結果画面に「この一生の物語」が出るか）も確かめる。
+  演出（game/fx*.js）：転生の降下が出るか・11の場面が描けるか（1コマの秒数も出す）・結果画面の順次表示が付くか・効果音の道具が動くか。
   window.__inochikuji（自動チェック用のフック）を使う。Playwright が必要。
 
   使い方:
@@ -48,8 +49,10 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     await page.evaluate(k => { const H = window.__inochikuji; if (k === 'human') H.setScope('human'); else if (k.indexOf('scope:') === 0) H.setScope(k.slice(6)); else { H.setScope('all'); H.force(k); } }, id);
     await page.tap(n === 0 ? '#btnStart' : '#btnRetry');
     /* the first lottery runs its whole animation; the others are skipped with a tap */
-    if (n === 0) { for (let i = 0; i < 80 && await page.isHidden('#reveal'); i++) await page.waitForTimeout(200); }
-    else { await page.waitForTimeout(300); await page.tap('#lottery'); }
+    /* the descent (game/fx-dive.js) shows on the lottery screen before the reveal card: look for its canvas */
+    let diveSeen = false; const seeDive = async () => { diveSeen = diveSeen || await page.evaluate(() => !!document.getElementById('fxDive')); };
+    if (n === 0) { for (let i = 0; i < 80 && await page.isHidden('#reveal'); i++) { await seeDive(); await page.waitForTimeout(200); } }
+    else { await page.waitForTimeout(300); await page.tap('#lottery'); await seeDive(); }
     await shot(n + 1 + '-' + id + '-a-reveal');
     await page.tap('#btnLive');
     await page.waitForTimeout(800);
@@ -71,9 +74,9 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     }
     await page.evaluate(() => window.__inochikuji.setAuto(null));
     await page.waitForTimeout(300);
-    const res = await page.evaluate(() => ({ rows: document.querySelectorAll('#resFacts > div').length, zooms: document.querySelectorAll('#resFacts .zm').length, story: document.querySelectorAll('#resStory li').length, storyShown: !!document.getElementById('resStory') && !document.getElementById('resStory').hidden }));
+    const res = await page.evaluate(() => ({ rows: document.querySelectorAll('#resFacts > div').length, zooms: document.querySelectorAll('#resFacts .zm').length, story: document.querySelectorAll('#resStory li').length, storyShown: !!document.getElementById('resStory') && !document.getElementById('resStory').hidden, fxr: document.getElementById('result').classList.contains('fxr') }));
     await shot(n + 1 + '-' + id + '-c-result');
-    runs.push({ entry: st.entry, reached: st.phase === 'result', cause: st.cause, size: st.size, rows: res.rows, zooms: res.zooms, seconds: Math.round((Date.now() - t0) / 1000), events: { fired: evFired.ok, banner: /^◇/.test(evFired.banner), n: evNow.e ? evNow.e.n : 0, story: res.story, storyShown: res.storyShown } });
+    runs.push({ entry: st.entry, reached: st.phase === 'result', cause: st.cause, size: st.size, rows: res.rows, zooms: res.zooms, seconds: Math.round((Date.now() - t0) / 1000), events: { fired: evFired.ok, banner: /^◇/.test(evFired.banner), n: evNow.e ? evNow.e.n : 0, story: res.story, storyShown: res.storyShown }, fx: { dive: diveSeen, result: res.fxr } });
   }
   /* ×3 carries over into the next life, but drops back to ×1 when the creature can protect itself (a bacterium can, from its first stage) */
   await page.evaluate(() => { const H = window.__inochikuji; H.setSpeed(3); H.setScope('all'); H.force('strep'); });
@@ -93,9 +96,20 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     return out;
   });
   const evState = await page.evaluate(() => window.__inochikuji.events());
+  /* the descent draws at 11 moments for 3 kinds without throwing (cost per frame on a phone-sized canvas is reported); the sound tools run */
+  const diveCheck = await page.evaluate(() => {
+    const F = window.RO_FX, out = { n: 0, ms: 0, errors: [] };
+    if (!F || !F.test || !F.test.dive) return { n: 0, ms: 0, errors: ['RO_FX.test.dive がない'] };
+    const c = document.createElement('canvas'); c.width = 390; c.height = 844; const g = c.getContext('2d'), L = window.RO_SP.list, es = [L[0], L[Math.floor(L.length / 2)], L[L.length - 1]], t0 = performance.now();
+    es.forEach(e => { for (let i = 0; i <= 10; i++) { try { F.test.dive(g, 390, 844, e, i / 10); out.n++; } catch (err) { out.errors.push(e.id + ' ' + i + ': ' + err.message); } } });
+    out.ms = +((performance.now() - t0) / Math.max(1, out.n)).toFixed(2);
+    try { const S = F.snd; S.dive(1); S.emerge(); S.stage(3); S.soul(); S.result({ newKind: true }); S.result({}); S.amb('sea'); S.amb('soil'); S.amb(null); } catch (err) { out.errors.push('snd: ' + err.message); }
+    return out;
+  });
+  const fxOk = diveCheck.errors.length === 0 && diveCheck.n === 33 && runs.every(r => r.fx.dive && r.fx.result);
   const evOk = !!(evState && evState.ready && !evState.off && evState.events > 0 && fxCheck.errors.length === 0 && runs.every(r => r.events.fired && r.events.banner && r.events.n >= 1 && r.events.storyShown && r.events.story >= 2));
   await browser.close();
-  const ok = errors.length === 0 && speedOk && metaOk && evOk && runs.every(r => r.reached && r.rows > 0);
-  console.log(JSON.stringify({ ok: ok, lang: lang, size: size.join('x'), runs: runs, speedDropsInActStage: speedOk, meta: { ok: metaOk, unlocked: meta ? meta.done.length : 0, total: meta ? meta.total : 0 }, events: { ok: evOk, table: evState ? evState.events : 0, fxDrawn: fxCheck.n, fxErrors: fxCheck.errors }, errors: errors }, null, 1));
+  const ok = errors.length === 0 && speedOk && metaOk && evOk && fxOk && runs.every(r => r.reached && r.rows > 0);
+  console.log(JSON.stringify({ ok: ok, lang: lang, size: size.join('x'), runs: runs, speedDropsInActStage: speedOk, meta: { ok: metaOk, unlocked: meta ? meta.done.length : 0, total: meta ? meta.total : 0 }, events: { ok: evOk, table: evState ? evState.events : 0, fxDrawn: fxCheck.n, fxErrors: fxCheck.errors }, fx: { ok: fxOk, diveFrames: diveCheck.n, diveMsPerFrame: diveCheck.ms, errors: diveCheck.errors }, errors: errors }, null, 1));
   process.exit(ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });
