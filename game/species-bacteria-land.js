@@ -1,5 +1,5 @@
 /* 生き物の表（細菌・古細菌：土の中・地下深く・動物の体の中）
-   ここにある行（id＝名前）：strep＝放線菌（ストレプトマイセス）、acido＝アシドバクテリア、soilpro＝土のプロテオバクテリア（根粒菌など）、bacil＝枯草菌の仲間（バチルス）、soilarc＝土の古細菌（ニトロソスファエラ）、soiloth＝その他の土の細菌、subarc＝海底下の古細菌（バシアーキオータ）、subbac＝海底下の細菌（クロロフレクサス門）、desulfo＝デスルフォルディス、rumen＝ウシなどの胃（ルーメン）の細菌、termgut＝シロアリの腸内細菌、livegut＝ブタなど家畜の腸内細菌、hgut＝ヒトの腸内細菌（バクテロイデス）、ecoli＝大腸菌、methano＝ウシの胃のメタン菌
+   ここにある行（id＝名前）：strep＝放線菌（ストレプトマイセス）、acido＝アシドバクテリア、soilpro＝土のプロテオバクテリア（根粒菌など）、bacil＝枯草菌の仲間（バチルス）、soilarc＝土の古細菌（ニトロソスファエラ）、soiloth＝ニトロスピラ門などの土の細菌（ここに挙げていない門の枠。2026-12-10 に大半を species-bacteria-soil-2.js の5行に分けた。id は保存データに使われているので変えない）、subarc＝海底下の古細菌（バシアーキオータ）、subbac＝海底下の細菌（クロロフレクサス門）、desulfo＝デスルフォルディス、rumen＝ウシなどの胃（ルーメン）の細菌、termgut＝シロアリの腸内細菌、livegut＝ブタなど家畜の腸内細菌、hgut＝ヒトの腸内細菌（バクテロイデス）、ecoli＝大腸菌、methano＝ウシの胃のメタン菌
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
 (function (B) {
   var st = B.st, cell = B.cell, DAY = B.DAY, HR = B.HR, MIN = B.MIN, YR = B.YR,
@@ -21,9 +21,9 @@
     { id: 'soilarc', k: 'arc', g: 'soil', w: 3e27, n: ['土の古細菌（ニトロソスファエラ）', 'Soil archaea (Nitrososphaera)'], hab: ['畑や森の土', 'field and forest soil'], env: 'soil', look: 'arc', col: '#d5b4ff', size: '1 µm',
       fact: ['土の中でアンモニアを酸化する古細菌。窒素の循環をになう', 'Ammonia-oxidizing archaea that drive the nitrogen cycle in soil'],
       st: cell(900 * DAY, C_SOIL), src: 'W98', est: 1 },
-    { id: 'soiloth', k: 'bac', g: 'soil', w: 2.2e28, n: ['その他の土の細菌', 'Other soil bacteria'], hab: ['土の中', 'soil'], env: 'soil', look: 'rod', col: '#cfae84', size: '1 µm',
-      fact: ['1gの土には数億〜数十億個の細菌がいて、その多くは眠った状態', 'A gram of soil holds hundreds of millions to billions of bacteria, most of them dormant'],
-      st: cell(900 * DAY, C_SOIL), src: 'W98', est: 1 },
+    { id: 'soiloth', k: 'bac', g: 'soil', w: 3e27, n: ['ニトロスピラ門などの土の細菌', 'Nitrospirae and other soil bacteria'], hab: ['土の中', 'soil'], env: 'soil', look: 'rod', col: '#cfae84', size: '1 µm',
+      fact: ['ここまでに挙げていない土の細菌をまとめた枠。ニトロスピラ門・クラミジア門・TM7など、ひとつひとつは小さい門が入る。1gの土には数億〜数十億個の細菌がいて、その多くは眠った状態', 'A catch-all for soil bacteria not listed here: many small phyla such as Nitrospirae, Chlamydiae and TM7. A gram of soil holds hundreds of millions to billions of bacteria, most of them dormant'],
+      st: cell(900 * DAY, C_SOIL), src: 'W98 J06', est: 1 },
     /* ---------- deep subsurface (Whitman: ~3e27 per year, turnover 1-2 thousand years) ---------- */
     { id: 'subarc', k: 'arc', g: 'sub', w: 1.5e27, n: ['海底下の古細菌（バシアーキオータ）', 'Subseafloor archaea (Bathyarchaeota)'], hab: ['海底の下、深い泥の中', 'deep mud below the seafloor'], env: 'sub', look: 'arc', col: '#a894e0', size: '1 µm',
       fact: ['エネルギーの乏しい海底下の泥にすむ。分裂は数百〜数千年に1回ほどと推定されている', 'Lives in energy-starved mud below the seafloor; divides perhaps once in hundreds to thousands of years'],
