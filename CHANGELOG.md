@@ -40,6 +40,10 @@
   - **死因を4つ足した**（`game/causes-3.js`）：`eatenBarley`・`eatenSorghum`・`pressedRapeseed`・`pressedSunflower`（日英）。出典の略号を7つ足した（`MSU UID FAOE ORST NSW CCC MB`。`SRCN`）。「データについて」に日英で段落を足し、「β版・更新履歴」に1行（93種類）足した。
   - **確かめたこと**：`node tools/check-data.js` が合格（93種類・死因115・問題なし）。`node tools/check.js --entries=barley,sorghum,rapeseed,sunflower`（ja 390×844）と `--entries=barley,sunflower --lang=en-US --size=375x667` が合格（コンソールのエラーなし）。1匹あたりの子の数の期待値（段階ごとの生存率×種の割合×rep）は 0.91〜0.95（トウモロコシ 0.97、ダイズ 0.85 と同じ程度）。`simulate` は種になる割合が小さく、3,000回では結果がぶれるので、式で確かめた。
   - **確かめられなかったこと**：粒・苗の大きさ（オオムギ 9 mm、ソルガム 4 mm、ナタネ 2 mm、ヒマワリ 1 cm と苗 10〜25 cm）は出典を見つけていない概算（「データについて」にも推定と書いた）。ソルガムの出芽（7割）とオオムギの出芽（8割）は推定。出生数の合計は 93種類で変わる（この4種で約2.7×10¹⁶ 増えるが、全体の 1.766×10³⁰ から見ると誤差の範囲）。
+- 宣伝：`promo/next-post.txt` を書きかえた（転生の演出と作物4種・93種類、本文92文字）。Buffer・Typefully のコネクタはこのセッションにはなく、X などへの投稿はしていない（`.github/workflows/announce.yml` が Bluesky・Mastodon・Misskey・Discord に投稿する）。`sitemap.xml` の lastmod は 2026-12-10（今日の日本時間）のまま。
+- 同じ `index.html` と `game/` の42ファイル（演出の `fx*.js` 5つと `species-plants-3.js` を含む）を artifact の新しい版（version 1796895532-c6c2、Version 15）として公開（読み直しと公開は Haiku のサブエージェント1つ。拒否・衝突なし。公開後に `list`（files）で43ファイルが載っていることを確かめた）。
+- 今日のほかの AI・Issue：kaisetu さんの open の Issue はなし。`proposals/` の案はなし。開いているプルリクエストは #5（ChatGPT の下書き「人間に当選した後の国・性別のくじを可視化」）だけで、扱っている箇所には触れていない。`ai/muse-turkey`（シチメンチョウ）も作業中のブランチなので触れていない。
+- 利用上限での途中終了はなし。次の候補：第4段の案（日替わりの転生・図鑑に出来事の一覧・結果の物語を画像で共有。TODO.md の6）、生き物の幅（オート麦・ライムギ・雑穀・ラッカセイなど）、今日の演出の実機（スマホ）での聞こえ方・重さの確認。
 
 ## 2026-12-09
 
