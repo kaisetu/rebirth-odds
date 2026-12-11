@@ -9,5 +9,6 @@ Object.assign(window.RO_DATA.CAUSE, {
   eatenBarley: [['収穫され、ビールの麦芽・家畜のえさ・食べ物になった', 'Harvested and used for malt, animal feed or food'], null],
   eatenSorghum: [['収穫され、主食・家畜のえさ・お酒の原料になった', 'Harvested and used as food, animal feed or a brewing grain'], null],
   pressedRapeseed: [['収穫され、搾られて菜種油と家畜のえさ（かす）になった', 'Harvested and pressed into rapeseed (canola) oil and animal-feed meal'], null],
-  pressedSunflower: [['収穫され、搾られてひまわり油になった', 'Harvested and pressed into sunflower oil'], null]
+  pressedSunflower: [['収穫され、搾られてひまわり油になった', 'Harvested and pressed into sunflower oil'], null],
+  eatenOats: [['収穫され、オートミールなどの食べ物・家畜のえさになった', 'Harvested and used as food such as oatmeal, or animal feed'], null]
 });
