@@ -12,7 +12,7 @@
    大きさは卵 0.7 mm（ミドリイシの卵 600〜700 µm、Nature Communications 2018）・プラヌラ幼生 1 mm・ポリプ 2 mm・若い群体 15 cm（2年で平均 11.1 cm、3年で 17 cm、Frontiers 2021）・成熟した群体 1 m。一生は約9年。
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
 (function (B) {
-  var st = B.st, DAY = B.DAY;
+  var st = B.st, DAY = B.DAY, YR = B.YR;
   B.list.push(
     { id: 'salmon', k: 'ani', g: 'fish', w: 9e8, n: ['養殖のタイセイヨウサケ', 'Farmed Atlantic salmon'], hab: ['北の海辺（ふ化場と海のいけす）', 'hatcheries and sea cages on northern coasts'], env: 'tank', look: 'fish', col: '#b8c2d0', size: '70 cm',
       fact: ['養殖のタイセイヨウサケは世界で年間約290万トン（2022年）。1尾 4〜5 kg ほどで出荷される（Kontali、Mowi）', 'About 2.9 million tonnes of farmed Atlantic salmon are harvested worldwide each year (2022), mostly at 4–5 kg a fish (Kontali, Mowi)'],
