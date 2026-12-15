@@ -105,5 +105,7 @@
   pondDie: [['池の中で病気や酸欠で死んだ', 'Died in the pond (disease, low oxygen)'], null],
   hatchFail: [['ふ化場で育ちきれなかった', 'Did not survive the hatchery'], null],
   hunger: [['守りすぎて、飢えてしまった', 'Hid too long and starved'], null],
-  eggFail: [['うまく育たなかった（発生の失敗・病気など）', 'Failed to develop (defects, disease…)'], null]
+  eggFail: [['うまく育たなかった（発生の失敗・病気など）', 'Failed to develop (defects, disease…)'], null],
+  eatenMillet: [['収穫され、主食や家畜のえさになった', 'Harvested and used as a staple food or animal feed'], null]
 };
+
