@@ -53,4 +53,5 @@
   Hd.ant = Hd.termite = ['巣にもどる', 'Retreat', '巣へかけこんで', 'ran back to the nest'];
   Hd.bee = ['巣にこもる', 'Stay in', '巣にこもって', 'stayed inside the hive'];
   Hd.turtle = ['海へもぐる', 'Dive', '海へもぐって', 'dived into the sea'];
+  Hd.oyster = ['殻を閉じる', 'Shut your shell', '殻を固く閉じて', 'shut your shell tight'];
 })();
