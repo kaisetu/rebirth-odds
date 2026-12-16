@@ -1,8 +1,19 @@
-/* 生き物の表（動物その6：家畜のヒツジ・ヤギ・アヒル）
-   ここにある行（id＝名前）：sheep＝ヒツジ、goat＝ヤギ、duck＝アヒル（肉用のカモ）
+/* 生き物の表（動物その6：家畜のヒツジ・ヤギ・アヒル・シチメンチョウ）
+   ここにある行（id＝名前）：sheep＝ヒツジ、goat＝ヤギ、duck＝アヒル（肉用のカモ）、turkey＝シチメンチョウ
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。
    1年の出生数 w は、FAO 2021 の「食肉処理された数」（Our World in Data）を、子の死亡（出荷や繁殖に回る前に死ぬ割合）で割り戻した試算。
-   計算の考え方と出典は index.html の「データについて」と CHANGELOG.md（2026-12-07）にある。 */
+   計算の考え方と出典は index.html の「データについて」と CHANGELOG.md（2026-12-07）にある。
+   シチメンチョウは 2026-12-16 に追加。食肉処理数は約5.8億羽/年（FAO 2021、Our World in Data の記事の図で1日約160万羽。
+   CSV の現行版は約5.4億羽・旧版は約6.6億羽で、出生数約6×10⁸はどの版でも同じ桁）。子の死亡は1週目 2% 以下・以後は週 0.5% 未満・
+   全期間でメス 5〜6%・オス 10〜12%、出荷はメス 14〜18週・オス 20週（The Poultry Site「turkey finishing」）のため、
+   ひな 7日（生存率 0.98）・育つ 112日＝16週（生存率 0.94）とし、出荷まで生き延びるのは約92%とした。
+   成体の大きさ 1 m は野生の体長（オス 100〜125 cm・メス 76〜95 cm、Animal Diversity Web）から、ひな 15 cm は近い家畜からの目安。
+   絵はニワトリのひな・めんどりを流用。死因 turkeyIll は、causes.js・causes-2.js・causes-3.js のすべてを
+   open PR（#11・#10・#8）が触っているため、競合回避で一時的にこのファイルに置いた。マージ後に causes-2.js へ移してよい。 */
+/* 死因（シチメンチョウ用。置き場所の理由は上のコメント参照） */
+Object.assign(window.RO_DATA.CAUSE, {
+  turkeyIll: [['シチメンチョウのひなのうちに、病気やけがで死んだ', 'Died as a turkey poult (illness or injury)'], null]
+});
 (function (B) {
   var st = B.st, DAY = B.DAY, YR = B.YR;
   B.list.push(
@@ -25,6 +36,12 @@
       st: [
         st(['ひな（ふ化場から農場へ）', 'Duckling, hatchery to farm'], 7 * DAY, 0.98, 4, { c: [['duckIll', 1]], off: 'farm', look: 'duckling', sz: '12 cm' }),
         st(['アヒル舎で育つ', 'Growing in the house'], 35 * DAY, 0.972, 8, { c: [['duckIll', 1]], off: 'farm', end: 'die', dc: 'slaughter', sz: '40 cm' })
-      ], src: 'OWID21 LOH', est: 1 }
+      ], src: 'OWID21 LOH', est: 1 },
+    { id: 'turkey', k: 'ani', g: 'bird', w: 6e8, n: ['シチメンチョウ', 'Turkey'], hab: ['大きなシチメンチョウ舎', 'a large turkey house'], env: 'farm', look: 'chick', col: '#8a6a4a', size: '1 m',
+      fact: ['世界では1秒に約19羽のシチメンチョウが食肉処理されている（FAO 2021、Our World in Data）', 'About 19 turkeys are slaughtered every second worldwide (FAO 2021, Our World in Data)'],
+      st: [
+        st(['ひな（ふ化場から農場へ）', 'Poult, hatchery to farm'], 7 * DAY, 0.98, 4, { c: [['turkeyIll', 1]], off: 'farm', sz: '15 cm' }),
+        st(['シチメンチョウ舎で育つ', 'Growing in the house'], 112 * DAY, 0.94, 9, { c: [['turkeyIll', 1]], off: 'farm', look: 'hen', end: 'die', dc: 'slaughter' })
+      ], src: 'OWID21 ADW', est: 1 }
   );
 })(window.RO_SP);
