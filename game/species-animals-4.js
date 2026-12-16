@@ -1,5 +1,10 @@
-/* 生き物の表（動物その4：両生類・は虫類・鳥（野鳥・スズメ・ツバメ））
-   ここにある行（id＝名前）：toad＝ヒキガエル、turtle＝アオウミガメ、wildbird＝野鳥（小鳥など）、sparrow＝イエスズメ、swallow＝ツバメ
+/* 生き物の表（動物その4：両生類・は虫類・鳥（野鳥・スズメ・ツバメ）・ウサギ）
+   ここにある行（id＝名前）：toad＝ヒキガエル、turtle＝アオウミガメ、wildbird＝野鳥（小鳥など）、sparrow＝イエスズメ、swallow＝ツバメ、rabbit＝ウサギ（肉用）
+   ウサギは 2026-12-16 に追加（家畜のファイル species-animals-5/6.js は未マージのブランチが触っているため、競合回避でここに置いた。マージ後に移してよい）。
+   1年の出生数は、OWID の種類別 CSV（land-animals-slaughtered-for-meat.csv、FAO）の2021年 食肉処理数 586,659,968羽を、
+   出荷まで生き残る割合 約74%（離乳まで約15%死亡［Planinc et al. 2011 ほか］、離乳〜出荷 10〜15%死亡［メイン大学 Extension #1044、出荷8〜10週・約2 kg］）で割り戻して約8×10⁸羽。
+   成体の大きさ 0.4 m はヨーロッパノウサギ頭胴長 34〜50 cm（コロンビア大学）の中ほど、子ウサギ 10 cm は生まれたとき4〜5インチ。
+   絵は mouse を流用。死因は既存の farmIll / slaughter を流用（causes 系は open PR が触っているため）。
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
 (function (B) {
   var st = B.st, cell = B.cell, DAY = B.DAY, HR = B.HR, MIN = B.MIN, YR = B.YR,
@@ -46,6 +51,12 @@
         st(['はじめての渡り', 'First migration'], 60 * DAY, 0.4, 9, { c: [['hawk', 0.3], ['migration', 0.5], ['collide', 0.2]], act: true, env: 'sky' }),
         st(['越冬地で1年目', 'First year in the winter range'], 300 * DAY, 0.6, 7, { c: [['hawk', 0.3], ['starve', 0.4], ['weather', 0.3]], act: true, env: 'sky' }),
         st(['成鳥：毎年の渡りと子育て', 'Adult, migrating and breeding'], YR, 0.45, 3, { c: [['migration', 0.5], ['hawk', 0.3], ['weather', 0.2]], act: true, env: 'sky', loop: 8, rep: 8, end: 'die', dc: 'old' })
-      ], src: 'C21', est: 1 }
+      ], src: 'C21', est: 1 },
+    { id: 'rabbit', k: 'ani', g: 'mamm', w: 8e8, n: ['ウサギ（肉用）', 'Meat rabbit'], hab: ['ウサギの飼育場', 'a rabbit farm'], env: 'farm', look: 'mouse', col: '#b8a88a', size: '40 cm',
+      fact: ['世界では1年に約5億8700万羽のウサギが食肉処理されている（FAO 2021、Our World in Data）', 'About 587 million rabbits are slaughtered for meat worldwide each year (FAO 2021, Our World in Data)'],
+      st: [
+        st(['子ウサギ（母乳で育つ）', 'Kit, nursing'], 28 * DAY, 0.85, 4, { c: [['farmIll', 1]], off: 'farm', sz: '10 cm' }),
+        st(['飼育場で育つ', 'Growing on the farm'], 42 * DAY, 0.875, 8, { c: [['farmIll', 1]], off: 'farm', end: 'die', dc: 'slaughter', sz: '35 cm' })
+      ], src: 'OWID21', est: 1 }
   );
 })(window.RO_SP);
