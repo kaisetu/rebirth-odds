@@ -1,5 +1,8 @@
-/* 生き物の表（動物その5：ニワトリ・哺乳類・ヒト）
-   ここにある行（id＝名前）：broiler＝ブロイラー（肉用のニワトリ）、layer＝採卵鶏のひな、mouse＝野ネズミ（アカネズミなど）、bat＝コウモリ、pig＝ブタ、cattle＝ウシ、human＝ヒト
+/* 生き物の表（動物その5：ニワトリ・ガチョウ・哺乳類・ヒト）
+   ここにある行（id＝名前）：broiler＝ブロイラー（肉用のニワトリ）、layer＝採卵鶏のひな、goose＝ガチョウ（肉用）、mouse＝野ネズミ（アカネズミなど）、bat＝コウモリ、pig＝ブタ、cattle＝ウシ、human＝ヒト
+   ガチョウは 2026-12-16 に追加。1年の出生数は、FAOSTAT 2021年の食肉処理数 約7.49億羽（748,725千羽、UNdata 経由）を、出荷まで生き残る割合 約93%（推定）で割り戻して約8×10⁸羽。
+   出荷はブロイラー型で8〜9週・約4 kg、重い型で12〜14週・約6 kg（Poultry Extension、TODO.md の調査メモ）ため、育つ段階は70日とした。ひな・育成の生存率とひなの大きさは推定。
+   成体の大きさ 85 cm はハイイロガン（家畜ガチョウの祖先）の全長 74〜91 cm の中ほど。絵は duck / duckling を流用。死因は既存の farmIll / slaughter を流用（causes 系は open PR が触っているため）。
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
 (function (B) {
   var st = B.st, cell = B.cell, DAY = B.DAY, HR = B.HR, MIN = B.MIN, YR = B.YR,
@@ -17,6 +20,12 @@
         st(['ふ化', 'Hatching'], HR, 1, 3, { c: [['farmIll', 1]], off: 'farm', end: 'fork', fork: [[0.5, 'die', 'culled'], [0.5, 1]], sz: '10 cm' }),
         st(['ひなから若鶏へ', 'Growing into a pullet'], 126 * DAY, 0.97, 7, { c: [['farmIll', 1]], off: 'farm', look: 'pullet', sz: '30 cm' }),
         st(['ほぼ毎日、卵を産む', 'Laying an egg almost every day'], 1.2 * YR, 0.92, 9, { c: [['farmIll', 1]], off: 'farm', look: 'hen', end: 'die', dc: 'spent' })
+      ], src: 'est', est: 1 },
+    { id: 'goose', k: 'ani', g: 'bird', w: 8e8, n: ['ガチョウ（肉用）', 'Meat goose'], hab: ['ガチョウの農場', 'a goose farm'], env: 'farm', look: 'duck', col: '#f2f2ee', size: '85 cm',
+      fact: ['世界では1年に約7億4900万羽のガチョウが食肉処理されている（FAOSTAT 2021）', 'About 749 million geese are slaughtered for meat worldwide each year (FAOSTAT 2021)'],
+      st: [
+        st(['ひな（ふ化場から農場へ）', 'Gosling, hatchery to farm'], 7 * DAY, 0.98, 4, { c: [['farmIll', 1]], off: 'farm', look: 'duckling', sz: '15 cm' }),
+        st(['農場で育つ', 'Growing on the farm'], 70 * DAY, 0.95, 8, { c: [['farmIll', 1]], off: 'farm', end: 'die', dc: 'slaughter', sz: '70 cm' })
       ], src: 'est', est: 1 },
     { id: 'mouse', k: 'ani', g: 'mamm', w: 1.6e11, n: ['野ネズミ（アカネズミなど）', 'Wild mouse (wood mouse etc.)'], hab: ['里山の草地', 'meadows and woods'], env: 'burrow', look: 'mouse', col: '#a07a5a', size: '10 cm',
       fact: ['1年に何度も出産するが、ほとんどは1年以内にフクロウやヘビなどに食べられる', 'Breeds several times a year, yet most are eaten by owls or snakes within a year'],
