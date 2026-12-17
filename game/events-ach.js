@@ -34,6 +34,12 @@
     function (c) { return ((c.st.evc && c.st.evc.wx) || 0) >= 8; }, { p: cat('wx', 8) });
   A('evbig', ['大きな影', 'A great shadow'], ['大きな影や足音が通りすぎる出来事に、3種類出会う', 'Meet 3 different events where something big passes by'],
     function (c) { return ((c.st.evc && c.st.evc.big) || 0) >= 3; }, { p: cat('big', 3) });
+  A('evfood', ['えさにめぐまれる', 'Well fed'], ['えさの出来事に、8種類出会う', 'Meet 8 different food events'],
+    function (c) { return ((c.st.evc && c.st.evc.food) || 0) >= 8; }, { p: cat('food', 8) });
+  A('evcrowd', ['仲間にかこまれて', 'Among companions'], ['仲間の出来事に、6種類出会う', 'Meet 6 different company events'],
+    function (c) { return ((c.st.evc && c.st.evc.crowd) || 0) >= 6; }, { p: cat('crowd', 6) });
+  A('evlight', ['朝と夜をわたる', 'Through dawn and dusk'], ['光と時間の出来事に、8種類出会う', 'Meet 8 different light and time events'],
+    function (c) { return ((c.st.evc && c.st.evc.light) || 0) >= 8; }, { p: cat('light', 8) });
   A('evlife', ['出来事の多い一生', 'An eventful life'], ['ひとつの一生で、6つ以上の出来事に出会う', 'Meet 6 or more events in one life'],
     function (c) { return c.life.evn >= 6; }, { life: 1 });
 })();
