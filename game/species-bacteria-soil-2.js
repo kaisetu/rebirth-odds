@@ -1,8 +1,14 @@
 /* 生き物の表（細菌：土の中。もとの「その他の土の細菌」を、名前のある系統に分けた行）
-   ここにある行（id＝名前）：soilverru＝ウェルコミクロビウム門（土）、soilbact＝バクテロイデス門（土のスフィンゴバクテリアなど）、soilchlor＝クロロフレクサス門（土）、soilplanc＝プランクトミケス門（土）、soilgemm＝ゲマティモナス門（土）
+   ここにある行（id＝名前）：soilverru＝ウェルコミクロビウム門（土）、soilbact＝バクテロイデス門（土のスフィンゴバクテリアなど）、soilchlor＝クロロフレクサス門（土）、soilplanc＝プランクトミケス門（土）、soilgemm＝ゲマティモナス門（土）、soilnitro＝ニトロスピラ門（土）、soiltm7＝TM7（サッカリバクテリア、土）、soilchlam＝クラミジア門（土）
    2026-12-10：species-bacteria-land.js の soiloth（その他の土の細菌）2.2×10²⁸ を、ここの5行（合計 1.9×10²⁸）と soiloth の残り（3×10²⁷）に分けた。土の出生数の合計は変えていない。
    割合は、Janssen (2006) の土の細菌の門ごとの平均（ウェルコミクロビウム7％・バクテロイデス5％・クロロフレクサス3％・プランクトミケス2％・ゲマティモナス2％）を、土の出生数（1.0×10²⁹）にかけた値。
    段階（成長して分裂へ）は、もとの soiloth と同じ（cell(900 * DAY, C_SOIL)）なので、生き残る確率の計算は変わらない。
+   2026-12-17：soiloth の残り 3×10²⁷ を、soilnitro（6×10²⁶）・soiltm7（7×10²⁶）・soilchlam（3×10²⁶）と
+   soiloth の残り（1.4×10²⁷）に分けた。土の出生数の合計は変えていない。割合は土の出生数（1.0×10²⁹）に対して
+   0.6％・0.7％・0.3％で、観測値の範囲に収まるよう割り振った概算（est）。Janssen (2006) ではこの3門は
+   「その他のグループ」平均5.2％（＋不明2.4％）の中に含まれ、門ごとの平均はない。ニュージーランドの
+   草地の土では TM7 0.58〜1.34％・クラミジア門 0.33〜0.44％（Griffith et al. 2017）。ニトロスピラ門は
+   土によって0.1％未満から1％超まで報告がある。段階はもとの soiloth と同じ（cell(900 * DAY, C_SOIL)）。
    書き方は species-base.js の先頭を見る。 */
 (function (B) {
   var cell = B.cell, DAY = B.DAY, C_SOIL = B.C_SOIL;
@@ -21,6 +27,15 @@
       st: cell(900 * DAY, C_SOIL), src: 'J06 FU05', est: 1 },
     { id: 'soilgemm', k: 'bac', g: 'soil', w: 2e27, n: ['ゲマティモナス門（土）', 'Gemmatimonadetes (soil)'], hab: ['世界の土', 'soils worldwide'], env: 'soil', look: 'rod', col: '#e0b88c', size: '1 µm',
       fact: ['土の細菌の平均約2％（0〜4％）。くらしぶりには、まだわからないことが多い', 'About 2% of soil bacteria (0–4%); much about how they live is still unknown'],
-      st: cell(900 * DAY, C_SOIL), src: 'J06', est: 1 }
+      st: cell(900 * DAY, C_SOIL), src: 'J06', est: 1 },
+    { id: 'soilnitro', k: 'bac', g: 'soil', w: 6e26, n: ['ニトロスピラ門（土）', 'Nitrospirae (soil)'], hab: ['世界の土', 'soils worldwide'], env: 'soil', look: 'rod', col: '#d8b48a', size: '1 µm',
+      fact: ['亜硝酸を硝酸に変える細菌の門。2015年には、アンモニアから硝酸までを1つの細胞でやりきるニトロスピラ（完全硝化）が見つかり、窒素循環の常識が書きかわった', 'A phylum of nitrite-oxidizing bacteria. In 2015 a Nitrospira that oxidizes ammonia all the way to nitrate in one cell (complete nitrification) was found, rewriting the nitrogen-cycle textbook'],
+      st: cell(900 * DAY, C_SOIL), src: 'est', est: 1 },
+    { id: 'soiltm7', k: 'bac', g: 'soil', w: 7e26, n: ['TM7（サッカリバクテリア、土）', 'TM7 (Saccharibacteria, soil)'], hab: ['世界の土', 'soils worldwide'], env: 'soil', look: 'rod', col: '#c8a8d8', size: '0.3 µm',
+      fact: ['大きさ0.2〜0.3µmほどの極小の細菌。自分で作れないものが多く、ほかの細菌の表面にくっついて暮らす寄生のくらしが、2015年に初めて培養されてわかった', 'Ultra-small bacteria, about 0.2–0.3 µm. Unable to make many essentials themselves, they live attached to the surface of other bacteria — shown when one was first cultured in 2015'],
+      st: cell(900 * DAY, C_SOIL), src: 'est', est: 1 },
+    { id: 'soilchlam', k: 'bac', g: 'soil', w: 3e26, n: ['クラミジア門（土）', 'Chlamydiae (soil)'], hab: ['土の中のアメーバなど', 'amoebae and others in soil'], env: 'soil', look: 'rod', col: '#e0a8b8', size: '0.5 µm',
+      fact: ['ヒトに感染するクラミジアの親戚は、土や水のアメーバなど原生生物の細胞の中でだけ増える。環境のクラミジアの多様さは、病原性のものよりずっと大きい', 'Relatives of the chlamydiae that infect humans grow only inside protists such as soil and water amoebae. Environmental chlamydiae are far more diverse than the pathogenic ones'],
+      st: cell(900 * DAY, C_SOIL), src: 'est', est: 1 }
   );
 })(window.RO_SP);
