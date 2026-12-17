@@ -18,6 +18,8 @@
   S('penguin', 'shadow', 'big', 'ペンギンが、すぐそばを泳ぎすぎた', 'A penguin shot past through the water');
   S('night', 'night', 'light', '長い夜がつづき、光がほとんど届かなくなった', 'The long night came and almost no light reached down');
   S('swarm', 'school', 'crowd', '何億もの仲間の群れに、ぐるりと囲まれた', 'You were surrounded by a swarm of billions', { k: 'ani' });
+  S('melt', 'bubbles', 'wx', '氷のはしが、少しずつとけていった', 'The edge of the ice slowly melted away');
+  S('seal', 'shadow', 'big', 'アザラシの影が、氷の下を横切った', 'A seal’s shadow crossed beneath the ice');
 
   S = V.at('tank');
   S('feed', 'bloom', 'food', 'えさの粒が、ぱらぱらと降ってきた', 'Pellets of feed rained down');
@@ -25,6 +27,8 @@
   S('crowd', 'school', 'crowd', 'まわりは、仲間でぎゅうぎゅうだった', 'You were packed in among your own kind');
   S('light', 'rays', 'light', '電灯がともり、水面がきらめいた', 'The lights came on and the surface glittered');
   S('net', 'shadow', 'big', '人の影が、水面の上をゆっくりよぎった', 'A person’s shadow slid slowly over the water');
+  S('clean', 'current', 'life', '水が取り替えられて、すっきりした', 'The water was changed and felt fresh again');
+  S('glass', 'spark', 'big', 'ガラスの向こうで、人の顔がのぞきこんだ', 'A face peered in from beyond the glass');
 
   S = V.at('colony');
   S('march', 'herd', 'crowd', '仲間たちが、行列をつくって進んでいった', 'Nestmates marched past in a long line');
@@ -56,6 +60,8 @@
   S('crowd', 'herd', 'crowd', '人通りが、にぎやかに行きかっていた', 'People bustled back and forth');
   S('wind', 'wind', 'wx', 'ビルのあいだを、強い風がふきぬけた', 'A strong wind funneled between the buildings');
   S('snow', 'snow', 'wx', '雪が、屋根をうっすらとおおった', 'Snow dusted the rooftops');
+  S('heat', 'heat', 'wx', '夏の日ざしで、アスファルトが熱くなった', 'Summer sun heated the asphalt');
+  S('dawn', 'rays', 'light', '夜明けとともに、街が目を覚ましはじめた', 'At dawn the town began to wake');
 
   S = V.at('hive');
   S('honey', 'bloom', 'food', '花のみつが、巣に運びこまれてきた', 'Nectar came pouring into the hive');
@@ -63,6 +69,8 @@
   S('dance', 'spark', 'crowd', '仲間が、花のありかを教えるダンスをおどっていた', 'A nestmate danced to show where the flowers were');
   S('heat', 'heat', 'wx', '暑い日で、巣の中がむっと熱くなった', 'A hot day made the hive stuffy');
   S('winter', 'snow', 'wx', '冬になり、みんなで身をよせあってあたためあった', 'Winter came and the bees huddled together for warmth');
+  S('rain', 'rain', 'wx', '雨の日は、みんな巣の中で待っていた', 'On a rainy day everyone waited inside the hive');
+  S('guard', 'spark', 'crowd', '入口では、見張りの仲間が目を光らせていた', 'Guard bees kept watch at the entrance');
 
   S = V.at('beach');
   S('wave', 'current', 'move', '波がうち寄せて、砂をさらっていった', 'A wave rolled in and swept the sand away');
@@ -70,6 +78,8 @@
   S('tracks', 'spark', 'crowd', '浜には、ほかのウミガメたちの足あとが続いていた', 'Tracks of other sea turtles ran across the sand');
   S('storm', 'storm', 'wx', '嵐の波が、浜のずっと上まで届いた', 'Storm waves reached far up the beach');
   S('sun', 'heat', 'wx', '砂が、焼けるように熱くなった', 'The sand grew scorching hot');
+  S('crab', 'spark', 'big', 'カニが、砂の上を横歩きで通りすぎた', 'A crab sidled across the sand');
+  S('dawn', 'rays', 'light', '夜明けの光が、波打ち際を金色にそめた', 'Dawn light gilded the water’s edge');
 
   S = V.at('nest');
   S('chicks', 'spark', 'crowd', 'きょうだいが、いっせいに口を開けて親を待った', 'Siblings opened their beaks wide for their parents', { e: 0 });
