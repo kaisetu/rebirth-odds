@@ -35,9 +35,9 @@
   }
 
   /* 1コマ。u は 0〜1（0〜0.3 宇宙の地球、0.3〜0.62 雲へ落ちる、0.58〜0.8 突き抜けてすみか、0.7〜 生き物が現れる、0.94〜 当選の画面へとけ込む） */
-  function scene(g, W, Hh, e, u, tt) {
+  function scene(g, W, Hh, e, u, tt, sc) {
     var cx = W / 2, cy = Hh * 0.46, m = Math.min(W, Hh), dg = Math.hypot(W, Hh), i, a, d1, d2, x, y, sp, sa, z, r0, R, at, sk, hz, fl, hr, hg;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, Hh);
+    g.setTransform(sc || 1, 0, 0, sc || 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, Hh);
     sp = g.createLinearGradient(0, 0, 0, Hh); sp.addColorStop(0, '#02040c'); sp.addColorStop(1, '#0a1630');
     g.fillStyle = sp; g.fillRect(0, 0, W, Hh);
     sa = 1 - sm(0.3, 0.58, u);
@@ -115,7 +115,7 @@
       u = (now - r.t0) / (r.D * 1000);
       if (u >= 1) { finish(true); return; }
       u = Math.max(0, u);
-      scene(r.g, r.W, r.H, r.e, u, now / 1000);
+      scene(r.g, r.W, r.H, r.e, u, now / 1000, r.sc);
       r.cv.style.opacity = (1 - sm(0.94, 1, u)).toFixed(3);
       if (!r.sounded && u > 0.74) { r.sounded = true; F.snd.emerge(); }
       if (!r.called && u >= 0.93) { r.called = true; r.panel.classList.remove('fxrun'); fire(r); }
@@ -127,14 +127,15 @@
   }
   /* b = くじの結果。done は当選の画面を出す関数。始めたら true */
   F.def('dive', function (b, done) {
-    var p, W, Hh, cv, g, r;
+    var p, W, Hh, cv, g, r, dpr;
     if (run || H.reduced || !b || !b.e) return false;
     p = document.getElementById('lottery'); if (!p) return false;
     W = p.clientWidth; Hh = p.clientHeight; if (W < 60 || Hh < 60) return false;
-    cv = document.createElement('canvas'); cv.id = 'fxDive'; cv.width = W; cv.height = Hh; cv.setAttribute('aria-hidden', 'true');
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv = document.createElement('canvas'); cv.id = 'fxDive'; cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.setAttribute('aria-hidden', 'true');
     g = cv.getContext('2d'); if (!g) return false;
     F.setBg(b.e);
-    r = run = { cv: cv, g: g, W: W, H: Hh, e: b.e, panel: p, done: done, D: F.quick ? 0.3 : (H.plays() < 4 ? 2.4 : 1.5), t0: performance.now(), called: false, sounded: false, raf: 0 };
+    r = run = { cv: cv, g: g, W: W, H: Hh, sc: dpr, e: b.e, panel: p, done: done, D: F.quick ? 0.3 : (H.plays() < 4 ? 2.4 : 1.5), t0: performance.now(), called: false, sounded: false, raf: 0 };
     p.classList.add('fxrun'); p.insertBefore(cv, p.firstChild);
     r.skip = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); finish(true); };
     cv.addEventListener('pointerdown', r.skip);
