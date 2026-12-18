@@ -26,5 +26,10 @@ window.RO_FX.css([
   '#lottery{transition:background-color .35s}',
   '#lottery.fxrun{background:transparent}',
   '#lottery.fxrun .card{visibility:hidden}',
-  '@media (prefers-reduced-motion:reduce){#reveal.fxs *,#result.fxr *,#result.fxr .card{animation:none!important}}'
+  /* 表示環境への対応：ハイコントラストでは輪（box-shadow）が消えるので outline で示し、印刷では遅延中の文字が消えたままにならないよう止める */
+  '@media (forced-colors:active){#reveal #revCanvas{outline:2px solid Highlight;outline-offset:2px}' +
+  '#result .badge{outline:1px solid Highlight;outline-offset:-1px}' +
+  '#reveal .card,#result .card{border-color:CanvasText}}',
+  '@media print{#reveal.fxs *,#result.fxr *,#result.fxr .card{animation:none!important}}',
+  '@media (prefers-reduced-motion:reduce){#reveal.fxs *,#result.fxr *,#result.fxr .card{animation:none!important}#lottery{transition:none}}'
 ].join('\n'));
