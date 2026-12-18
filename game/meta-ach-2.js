@@ -20,17 +20,27 @@
     function (c) { return c.st.age >= 10 * YR; });
   A('age100', ['100年を生きる', 'A century'], ['ひとつの一生で、100年以上生きる', 'Live a hundred years or longer in one life'],
     function (c) { return c.st.age >= 100 * YR; });
+  A('age1000', ['1000年を生きる', 'A millennium'], ['ひとつの一生で、1000年以上生きる', 'Live a thousand years or longer in one life'],
+    function (c) { return c.st.age >= 1000 * YR; });
 
   A('play10', ['10回の転生', '10 rebirths'], ['10回、一生を最後まで生きる', 'Live 10 lives to their end'],
     function (c) { return c.st.n >= 10; }, { p: ge('n', 10), sec: ['くり返し', 'Keep going'] });
   A('play50', ['50回の転生', '50 rebirths'], ['50回、一生を最後まで生きる', 'Live 50 lives to their end'],
     function (c) { return c.st.n >= 50; }, { p: ge('n', 50) });
+  A('play100', ['100回の転生', '100 rebirths'], ['100回、一生を最後まで生きる', 'Live 100 lives to their end'],
+    function (c) { return c.st.n >= 100; }, { p: ge('n', 100) });
+  A('play200', ['200回の転生', '200 rebirths'], ['200回、一生を最後まで生きる', 'Live 200 lives to their end'],
+    function (c) { return c.st.n >= 200; }, { p: ge('n', 200) });
   A('causes10', ['10通りの最期', '10 ways to go'], ['10種類の死因を見る', 'See 10 different causes of death'],
     function (c) { return c.st.causes >= 10; }, { p: ge('causes', 10) });
   A('causes30', ['30通りの最期', '30 ways to go'], ['30種類の死因を見る', 'See 30 different causes of death'],
     function (c) { return c.st.causes >= 30; }, { p: ge('causes', 30) });
   A('causes60', ['60通りの最期', '60 ways to go'], ['60種類の死因を見る', 'See 60 different causes of death'],
     function (c) { return c.st.causes >= 60; }, { p: ge('causes', 60) });
+  A('causes100', ['100通りの最期', '100 ways to go'], ['100種類の死因を見る', 'See 100 different causes of death'],
+    function (c) { return c.st.causes >= 100; }, { p: ge('causes', 100) });
   A('scopes6', ['いろいろな範囲', 'Many ranges'], ['6つの範囲（全生物・鳥・人間など）で転生する', 'Be reborn in 6 different ranges (all life, birds, humans…)'],
     function (c) { return c.st.scopes >= 6; }, { p: ge('scopes', 6) });
+  A('scopes11', ['すべての範囲', 'Every range'], ['11つの範囲（全生物から人間まで）すべてで転生する', 'Be reborn in all 11 ranges (from all life to humans)'],
+    function (c) { return c.st.scopes >= 11; }, { p: ge('scopes', 11) });
 })();
