@@ -67,8 +67,23 @@
     src.connect(f); f.connect(g); g.connect(a.out); src.start(t, Math.random() * 2); lfo.start(t);
     return { src: src, lfo: lfo, g: g, gain: p[4], c: c, kind: kind };
   }
+  /* ときどきの小さな音：水・深海は泡、夜は虫の声、風・浜はそよぎ。一時停止中は鳴らさない */
+  function ambAccent(o) {
+    if (o.kind !== 'water' && o.kind !== 'deep' && o.kind !== 'night' && o.kind !== 'wind' && o.kind !== 'surf') return;
+    o.timer = setTimeout(function () {
+      var a = A(), i, f;
+      if (amb !== o) return;
+      if (a && !hold) {
+        if (o.kind === 'water' || o.kind === 'deep') { f = 480 + Math.random() * 520; a.tone('sine', f, 0, 0.012, 0.16, f * 1.5); }
+        else if (o.kind === 'night') { for (i = 0; i < 3; i++) a.tone('sine', 4200 + Math.random() * 600, i * 0.09, 0.006, 0.05); }
+        else if (o.kind === 'wind' || o.kind === 'surf') a.hiss(0.01, 1400, 1.4, 'bandpass');
+      }
+      ambAccent(o);
+    }, 2600 + Math.random() * 4200);
+  }
   function ambStop(o, sec) {
     var t = o.c.currentTime, v = Math.max(o.g.gain.value, 0.0002);
+    if (o.timer) { clearTimeout(o.timer); o.timer = null; }
     o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(v, t); o.g.gain.exponentialRampToValueAtTime(0.0001, t + sec);
     o.src.stop(t + sec + 0.05); o.lfo.stop(t + sec + 0.05);
   }
@@ -77,7 +92,7 @@
     if (old && old.kind === kind) return;
     amb = null;
     if (old) ambStop(old, 0.9);
-    if (kind) amb = ambStart(kind);
+    if (kind) { amb = ambStart(kind); if (amb) ambAccent(amb); }
   });
   F.stops.push(function () { S.amb(null); });
   F.def('pause', function (on) {
