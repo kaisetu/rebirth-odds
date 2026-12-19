@@ -45,3 +45,20 @@
 (window.RO_DATA = window.RO_DATA || {}).HHT_NEAR = { 'South Sudan': 'Sudan', 'Mayotte': 'Comoros', 'Réunion': 'Mauritius', 'Western Sahara': 'Morocco', 'French Guiana': 'Suriname', 'Macao': 'Hong Kong',
   'New Caledonia': 'Fiji', 'Guadeloupe': 'Dominica', 'Martinique': 'Saint Lucia', 'Guam': 'Micronesia', 'Curaçao': 'Venezuela', 'Aruba': 'Venezuela',
   'United States Virgin Islands': 'Puerto Rico', 'Jersey': 'United Kingdom', 'Cayman Islands': 'Jamaica', 'Faroe Islands': 'Denmark', 'Isle of Man': 'United Kingdom', 'Guernsey': 'United Kingdom' };
+
+/* 身長の表は読み取り専用：1要素の書き換えが世界平均や成長の補間へ波及しないよう、子配列ごと凍結する。
+   RO_DATA 本体は凍結しない（後続ファイルが項目を足すため）。読み取り・キー列挙・長さは変わらない。 */
+(function () {
+  var D = window.RO_DATA;
+  function freezeTable(o) {
+    if (!o || typeof o !== 'object') return;
+    Object.keys(o).forEach(function (k) {
+      if (o[k] && typeof o[k] === 'object') Object.freeze(o[k]);
+    });
+    Object.freeze(o);
+  }
+  if (D.HG_AGE) Object.freeze(D.HG_AGE);
+  freezeTable(D.HG);
+  freezeTable(D.HHT);
+  if (D.HHT_NEAR) Object.freeze(D.HHT_NEAR);
+})();
