@@ -118,23 +118,25 @@
     watch(L, ev);
   });
   V.draw = ok(function (c, t, L, R) {
-    var ev = L && L.ev, now, i, f, p, k, a, ct;
+    var ev = L && L.ev, now, i, f, p, k, a, ct, mw;
     if (!ev) return;
     now = H.clock();
     for (i = ev.fx.length - 1; i >= 0; i--) {
       f = ev.fx[i]; p = (now - f.t0) / f.d;
-      if (p >= 1) { ev.fx.splice(i, 1); continue; }
+      /* a broken entry (NaN progress, unknown fx name) must not throw and stop events for the session */
+      if (!(p >= 0) || p >= 1 || typeof V.fx[f.id] !== 'function') { ev.fx.splice(i, 1); continue; }
       k = Math.min(1, p * 4, (1 - p) * 2.5); k = k * k * (3 - 2 * k);
       c.save(); try { V.fx[f.id](c, k, H.reduced ? 0 : now, R, p); } finally { c.restore(); }
     }
     if (ev.cap) {
       a = (now - ev.cap.t0) / 2.3;
-      if (a >= 1) ev.cap = null;
+      if (!(a >= 0) || a >= 1) ev.cap = null;
       else {
         ct = H.center(); c.save();
         c.globalAlpha = Math.min(1, a * 8, (1 - a) * 2.5); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 13px ' + H.font;
         c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = 'rgba(6,10,20,0.78)'; c.fillStyle = '#d4eeff';
-        c.strokeText(ev.cap.x, ct.x, ct.y + 76 - a * 6, 330); c.fillText(ev.cap.x, ct.x, ct.y + 76 - a * 6, 330);
+        mw = Math.min(330, Math.max(40, (R && R.w > 0 ? R.w : 354) - 24));
+        c.strokeText(ev.cap.x, ct.x, ct.y + 76 - a * 6, mw); c.fillText(ev.cap.x, ct.x, ct.y + 76 - a * 6, mw);
         c.restore();
       }
     }
