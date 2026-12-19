@@ -12,3 +12,14 @@
   copd: ['慢性閉塞性肺疾患（COPD）', 'COPD'], diab: ['糖尿病', 'Diabetes'], tb: ['結核', 'Tuberculosis'], dementia: ['認知症', 'Dementia'],
   kidney: ['腎臓の病気', 'Kidney disease'], hhd: ['高血圧性心疾患', 'Hypertensive heart disease'], other: ['その他の原因', 'Other causes'], old: ['老衰', 'Old age']
 };
+
+/* 死因の名前は読み取り専用：1つの書き換えが表示や死因キー一覧へ波及しないよう、日英の組ごと凍結する。
+   RO_DATA 本体は凍結しない（後続ファイルが項目を足すため）。読み取り・キー列挙は変わらない。 */
+(function (ro) {
+  var hc = ro && ro.HCAUSE;
+  if (!hc || typeof hc !== 'object') return;
+  Object.keys(hc).forEach(function (k) {
+    if (Array.isArray(hc[k])) Object.freeze(hc[k]);
+  });
+  Object.freeze(hc);
+})(window.RO_DATA);
