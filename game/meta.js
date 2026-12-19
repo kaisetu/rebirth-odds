@@ -3,19 +3,20 @@
    保存先は localStorage の inochikuji.meta（inochikuji.rec・inochikuji.sound は変えない）。読めない・書けない・壊れていても、ゲームはそのまま遊べる。
    形：{ v:1, ach:{記号:解放した時刻}, last:直前の生き物の id, scopes:{範囲:回数}, causes:{死因:回数}, guards:守った回数の合計,
         age:{s,id} いちばん長い一生, rare:{p,id}, narrow:{S,id}, kids:{n,id}, x:{他のモジュールの棚。events は x.ev＝出会った出来事の回数} }
-   はじめて読み込むとき、図鑑などの今までの記録（inochikuji.rec）から決まる実績は、静かに解放済みにする。 */
+   初回は、図鑑などの今までの記録（inochikuji.rec）から決まる実績は、静かに解放済みにする。 */
 (function () {
   var M = window.RO_META = window.RO_META || { ACH: [] };
   var KEY = 'inochikuji.meta', H = null, S = null, isNew = true, cache = {};
 
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function num(x) { return typeof x === 'number' && isFinite(x) ? x : 0; }
-  function blank() { return { v: 1, ach: {}, last: '', scopes: {}, causes: {}, guards: 0, age: null, rare: null, narrow: null, kids: null, x: {} }; }
+  function cnt(x) { return Math.floor(Math.max(0, num(x))); }
+  function blank() { var d = function () { return Object.create(null); }; return { v: 1, ach: d(), last: '', scopes: d(), causes: d(), guards: 0, age: null, rare: null, narrow: null, kids: null, x: d() }; }
   /* a record { <field>: number, id: string } or null */
   function rec(x, f) { if (!isObj(x) || !(num(x[f]) > 0) || typeof x.id !== 'string') return null; var o = { id: x.id }; o[f] = x[f]; return o; }
   function load() {
     var s = blank(), raw = null;
-    isNew = true; /* nothing saved, or saved but damaged: either way the older record (inochikuji.rec) fills in what it can */
+    isNew = true; /* no save or damaged: older record fills in */
     try { raw = window.localStorage.getItem(KEY); } catch (e) { raw = null; }
     if (raw === null || raw === undefined) return s;
     try {
@@ -24,10 +25,10 @@
         isNew = false;
         Object.keys(j.ach).forEach(function (k) { if (num(j.ach[k]) > 0) s.ach[k] = j.ach[k]; });
         if (typeof j.last === 'string') s.last = j.last;
-        ['scopes', 'causes'].forEach(function (f) { if (isObj(j[f])) Object.keys(j[f]).forEach(function (k) { if (num(j[f][k]) > 0) s[f][k] = j[f][k]; }); });
-        s.guards = num(j.guards);
+        ['scopes', 'causes'].forEach(function (f) { if (isObj(j[f])) Object.keys(j[f]).forEach(function (k) { if (cnt(j[f][k]) > 0) s[f][k] = cnt(j[f][k]); }); });
+        s.guards = cnt(j.guards);
         s.age = rec(j.age, 's'); s.rare = rec(j.rare, 'p'); s.narrow = rec(j.narrow, 'S'); s.kids = rec(j.kids, 'n');
-        if (isObj(j.x)) s.x = j.x;
+        if (isObj(j.x)) Object.assign(s.x, j.x);
       }
     } catch (e) { /* damaged: start again from nothing */ }
     return s;
@@ -76,7 +77,7 @@
   function isAd(s) { return !!(s && (s.ad || s.rep || s.loop)); }
   /* what the achievements need to know about the life that just ended */
   function lifeInfo(L, scope) {
-    var e = L.e, st = L.stages || [], vis = L.visited || [], cell = !L.hum && !!(st[0] && st[0].end === 'div'), yrs = num(L.age) / H.YR, adult = false, i;
+    var e = L.e, st = L.stages || [], vis = L.visited || [], cell = !L.hum && !!(st[0] && st[0].end === 'div'), age = Math.max(0, num(L.age)), yrs = age / H.YR, adult = false, i;
     if (L.hum) adult = yrs >= 18;
     else if (cell) adult = (L.gen || 1) >= 2;
     else {
@@ -84,8 +85,8 @@
       /* kinds with no adult stage of their own (ducks, farmed fish…): finishing the last stage is adulthood */
       if (isAd(st[L.si]) || (L.natural && L.si >= st.length - 1)) adult = true;
     }
-    return { id: e.id, k: e.k, g: e.g, hum: !!L.hum, cell: cell, adult: adult, age: num(L.age), yrs: yrs, S: Math.pow(10, -num(L.lg)), pAll: num(L.pAll) > 0 ? L.pAll : 1,
-      guards: num(L.guards), evn: L.ev ? num(L.ev.n) : 0, gen: L.gen || 1, kids: Math.floor(num(L.kids)), cause: (L.hum ? 'h:' : '') + String(L.cause), scope: scope || '', same: false };
+    return { id: e.id, k: e.k, g: e.g, hum: !!L.hum, cell: cell, adult: adult, age: age, yrs: yrs, S: Math.min(1, Math.pow(10, -num(L.lg))), pAll: num(L.pAll) > 0 ? Math.min(1, L.pAll) : 1,
+      guards: cnt(L.guards), evn: cnt(L.ev && L.ev.n), gen: L.gen || 1, kids: cnt(L.kids), cause: (L.hum ? 'h:' : '') + String(L.cause || 'unk'), scope: scope || '', same: false };
   }
 
   M.init = function (host) {
@@ -99,7 +100,7 @@
   M.ready = function () { return !!S && M.ACH.length > 0; };
   /* call after REC has been updated for the life that just ended; returns the achievements unlocked by it */
   M.onLife = function (L, scope) {
-    if (!S) return [];
+    if (!S || !L || !L.e || typeof L.e.id !== 'string') return [];
     var c = lifeInfo(L, scope);
     c.same = !!S.last && S.last === c.id; S.last = c.id;
     if (c.scope) S.scopes[c.scope] = (S.scopes[c.scope] || 0) + 1;
