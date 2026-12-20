@@ -43,4 +43,12 @@
     function (c) { return c.st.scopes >= 6; }, { p: ge('scopes', 6) });
   A('scopes11', ['すべての範囲', 'Every range'], ['11つの範囲（全生物から人間まで）すべてで転生する', 'Be reborn in all 11 ranges (from all life to humans)'],
     function (c) { return c.st.scopes >= 11; }, { p: ge('scopes', 11) });
+  A('play500', ['五百の朝', 'Five Hundred Dawns'], ['500回、一生を最後まで生きる', 'Live 500 lives to their end'],
+    function (c) { return c.st.n >= 500; }, { p: ge('n', 500) });
+  A('play1000', ['千の朝', 'A Thousand Dawns'], ['1000回、一生を最後まで生きる', 'Live 1,000 lives to their end'],
+    function (c) { return c.st.n >= 1000; }, { p: ge('n', 1000) });
+  A('guards500', ['五百の盾', 'Five Hundred Shields'], ['長押しで身を守りきった回数が、通算500回になる', 'Guard yourself 500 times in total'],
+    function (c) { return c.st.guards >= 500; }, { p: ge('guards', 500) });
+  A('guards1000', ['千の盾', 'A Thousand Shields'], ['長押しで身を守りきった回数が、通算1000回になる', 'Guard yourself 1,000 times in total'],
+    function (c) { return c.st.guards >= 1000; }, { p: ge('guards', 1000) });
 })();
