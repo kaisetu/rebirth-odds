@@ -40,6 +40,12 @@
     function (c) { return ((c.st.evc && c.st.evc.crowd) || 0) >= 6; }, { p: cat('crowd', 6) });
   A('evlight', ['朝と夜をわたる', 'Through dawn and dusk'], ['光と時間の出来事に、8種類出会う', 'Meet 8 different light and time events'],
     function (c) { return ((c.st.evc && c.st.evc.light) || 0) >= 8; }, { p: cat('light', 8) });
+  A('evmove', ['流れにゆられる', 'Drifting along'], ['流れたり運ばれたりする出来事に、4種類出会う', 'Meet 4 different drifting or carried events'],
+    function (c) { return ((c.st.evc && c.st.evc.move) || 0) >= 4; }, { p: cat('move', 4) });
+  A('evearth', ['土と水にふれる', 'Touching earth and water'], ['地面や水の出来事に、3種類出会う', 'Meet 3 different ground or water events'],
+    function (c) { return ((c.st.evc && c.st.evc.earth) || 0) >= 3; }, { p: cat('earth', 3) });
+  A('evbody', ['からだになじむ', 'Settling into a body'], ['からだや暮らしの出来事に、8種類出会う', 'Meet 8 different body or daily life events'],
+    function (c) { return ((c.st.evc && c.st.evc.life) || 0) >= 8; }, { p: cat('life', 8) });
   A('evlife', ['出来事の多い一生', 'An eventful life'], ['ひとつの一生で、6つ以上の出来事に出会う', 'Meet 6 or more events in one life'],
     function (c) { return c.life.evn >= 6; }, { life: 1 });
 })();
