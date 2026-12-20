@@ -113,3 +113,10 @@
   ['エリトリア', 'Eritrea', 105398, 66.51, 70.66, 35.4, 'L', 'SSA', 1],
   ['ベルギー', 'Belgium', 100860, 79.86, 84.33, 3.6, 'H', 'EU', 0]
 ];
+
+/* 読み取り専用：外側と各行を凍結（RO_DATA 本体は凍結しない。concat 先への追加は不変） */
+(function (rows) {
+  if (!Array.isArray(rows)) return;
+  rows.forEach(function (r) { if (Array.isArray(r)) Object.freeze(r); });
+  Object.freeze(rows);
+})((window.RO_DATA || {}).HC1);

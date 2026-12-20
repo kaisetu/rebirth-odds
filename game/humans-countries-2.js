@@ -113,3 +113,10 @@
   ['ガーンジー', 'Guernsey', 524, 81.01, 85.58, 3.5, 'H', 'EU', 0, 1],
   ['バミューダ諸島', 'Bermuda', 500, 78.86, 85.74, 4.0, 'H', 'NA', 0, 1]
 ];
+
+/* 読み取り専用：外側と各行を凍結（RO_DATA 本体は凍結しない。concat 先への追加は不変） */
+(function (rows) {
+  if (!Array.isArray(rows)) return;
+  rows.forEach(function (r) { if (Array.isArray(r)) Object.freeze(r); });
+  Object.freeze(rows);
+})((window.RO_DATA || {}).HC2);
