@@ -1,6 +1,13 @@
-/* 生き物の表（動物その1：線虫・甲殻類・ダニ）
-   ここにある行（id＝名前）：nema＝土の線虫、seanema＝海底の線虫、cope＝カイアシ類（コペポーダ）、krill＝ナンキョクオキアミ、shrimp＝養殖エビ（バナメイエビなど）、mite＝ササラダニ
-   書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
+/* 生き物の表（動物その1：線虫・甲殻類・ダニ・カキ）
+   ここにある行（id＝名前）：nema＝土の線虫、seanema＝海底の線虫、cope＝カイアシ類（コペポーダ）、krill＝ナンキョクオキアミ、shrimp＝養殖エビ（バナメイエビなど）、mite＝ササラダニ、oyster＝養殖のカキ
+   書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。
+   カキは 2026-12-17 に追加（貝類のファイルが未マージの PR と重なるため競合回避でここに配置。マージ後に移してよい）。
+   1年の出生数（卵）w=5×10¹³ は、世界の生産量 約760万トン（2023年。FAO：養殖 7,504,482トン＋天然 約10万トン）を
+   出荷の大きさ 約60 g（フランスの出荷は 30〜45 g、地中海では 40 g から）で割った出荷数 約1.3×10¹¹個を、
+   段階の生き残り（卵 0.5 × 幼生 0.10 × 稚貝 0.10 × 成貝 0.50 ＝ 0.0025）で割り戻した試算。
+   照合：マガキのメスは1回の産卵で 5,000万〜2億個の卵を産み、幼生は 20〜22日ただよって着底する（NOAA）。出荷まで 18〜30か月。
+   絵は卵・ノープリウス幼生・ドングリ（殻の代用）を流用。死因は既存のものだけを使い、新しい死因は足していない。
+   出典の略号は既存の est（文献値からの試算）。出典はこのコメントと fact に明記した。 */
 (function (B) {
   var st = B.st, cell = B.cell, DAY = B.DAY, HR = B.HR, MIN = B.MIN, YR = B.YR,
     C_SEA = B.C_SEA, C_DEEP = B.C_DEEP, C_SOIL = B.C_SOIL, C_SUB = B.C_SUB, C_RUM = B.C_RUM, C_GUT = B.C_GUT;
@@ -52,6 +59,14 @@
         st(['幼虫', 'Larva'], 20 * DAY, 0.5, 7, { c: [['mite', 0.4], ['antEat', 0.2], ['dry', 0.2], ['parasite', 0.2]], act: true, sz: '0.2 mm' }),
         st(['若虫', 'Nymph'], 120 * DAY, 0.5, 8, { c: [['mite', 0.4], ['antEat', 0.2], ['dry', 0.2], ['parasite', 0.2]], act: true, sz: '0.3 mm' }),
         st(['成虫', 'Adult'], 1.5 * YR, 0.3, 10, { c: [['mite', 0.3], ['antEat', 0.2], ['beetle', 0.2], ['disease', 0.3]], act: true, rep: 20, end: 'die', dc: 'old' })
-      ], src: 'R23', est: 1 }
+      ], src: 'R23', est: 1 },
+    { id: 'oyster', k: 'ani', g: 'moll', w: 5e13, n: ['養殖のカキ（マガキなど）', 'Farmed oyster (Pacific oyster and others)'], hab: ['世界の浅い海辺の養殖場', 'oyster farms on shallow coasts worldwide'], env: 'ocean', look: 'acorn', col: '#c2b096', size: '10 cm',
+      fact: ['世界のカキの生産量は年間約760万トン（2023年、FAO）。1秒に約160万個の卵が産まれている（試算）', 'World oyster production is about 7.6 million tonnes a year (2023, FAO). About 1.6 million eggs are spawned every second (estimate)'],
+      st: [
+        st(['卵', 'Egg'], 1 * DAY, 0.5, 5, { c: [['hatchFail', 1]], off: 'egg', look: 'egg', sz: '50 µm' }),
+        st(['幼生（海をただよう）', 'Larva, drifting in the sea'], 21 * DAY, 0.1, 9, { c: [['fishEat', 0.4], ['starve', 0.3], ['disease', 0.3]], act: true, look: 'naup', sz: '0.3 mm' }),
+        st(['稚貝（殻にくっついて育つ）', 'Spat, growing on a shell'], 1 * YR, 0.1, 9, { c: [['crab', 0.4], ['fishEat', 0.2], ['starve', 0.2], ['disease', 0.2]], off: 'farm', sz: '1 cm' }),
+        st(['成貝（出荷まで育つ）', 'Adult, growing to market size'], 1 * YR, 0.5, 8, { c: [['crab', 0.3], ['disease', 0.3], ['starve', 0.2], ['dry', 0.2]], off: 'farm', end: 'die', dc: 'harvestFish', sz: '8 cm' })
+      ], src: 'est', est: 1 }
   );
 })(window.RO_SP);
