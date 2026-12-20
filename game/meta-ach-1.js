@@ -9,7 +9,21 @@
 (function () {
   var M = window.RO_META = window.RO_META || {};
   M.ACH = M.ACH || [];
-  M.A = function (id, n, d, f, o) { var a = { id: id, n: n, d: d, f: f }; for (var k in o) a[k] = o[k]; M.ACH.push(a); return a; };
+  /* 登録の約束を守る: id は空でない文字列で重ならない（inochikuji.meta に保存される）、f は関数、
+     o は省略か普通のオブジェクトで、id/n/d/f を上書きしない。破れたら登録せず止める（半端な実績を残さない）。 */
+  M.A = function (id, n, d, f, o) {
+    if (typeof id !== 'string' || !id) throw new Error('RO_META.A: invalid id (' + typeof id + ')');
+    if (typeof f !== 'function') throw new Error('RO_META.A: f must be a function (' + id + ')');
+    if (o != null && (typeof o !== 'object' || Array.isArray(o))) throw new Error('RO_META.A: invalid options (' + id + ')');
+    for (var i = 0; i < M.ACH.length; i++) if (M.ACH[i] && M.ACH[i].id === id) throw new Error('RO_META.A: duplicate id (' + id + ')');
+    var a = { id: id, n: n, d: d, f: f }, keys = o != null ? Object.keys(o) : [];
+    for (var j = 0; j < keys.length; j++) {
+      var k = keys[j];
+      if (k === 'id' || k === 'n' || k === 'd' || k === 'f') throw new Error('RO_META.A: option overrides ' + k + ' (' + id + ')');
+      a[k] = o[k];
+    }
+    M.ACH.push(a); return a;
+  };
   var A = M.A;
   function ge(key, to) { return function (c) { return [Math.min(c.st[key], to), to]; }; }
 
