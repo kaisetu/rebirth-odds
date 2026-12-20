@@ -28,12 +28,16 @@
   S('wind', 'wind', 'wx', '風がふくたび、稲穂がゆれた', 'The ears of rice rippled in the wind');
   S('typhoon', 'storm', 'wx', '台風が近づき、風と雨がつよまった', 'A typhoon drew near and the wind and rain grew strong');
   S('sun', 'rays', 'light', '夏の日ざしが、田んぼをてらした', 'Summer sun shone over the paddy');
+  S('dragonfly', 'spark', 'life', 'トンボが、水面すれすれを飛んでいった', 'A dragonfly skimmed over the water');
+  S('dusk', 'night', 'light', '夕やけが、田んぼの水面にうつった', 'The sunset glowed on the paddy water');
 
   S = V.at('barn');
   S('dark', 'night', 'light', '暗い納屋の中で、静かな時間がすぎた', 'Quiet hours passed in the dark barn');
   S('mice', 'shadow', 'big', '屋根裏で、ネズミの足音がした', 'Mice pattered in the rafters');
   S('cold', 'snow', 'wx', '冬の冷えこみが、納屋にまでしのびこんだ', 'Winter cold crept into the barn');
   S('door', 'rays', 'light', '戸が開いて、光がさっと差しこんだ', 'The door opened and light flooded in');
+  S('hay', 'bloom', 'food', '干し草の、甘いにおいがした', 'The sweet smell of hay hung in the air');
+  S('rain', 'rain', 'wx', '屋根をたたく雨音が、納屋にひびいた', 'Rain pattered on the barn roof');
 
   S = V.at('farm');
   S('feed', 'bloom', 'food', 'えさの時間になり、みんなが集まってきた', 'It was feeding time and everyone crowded in');
@@ -49,6 +53,8 @@
   S('seeds', 'bloom', 'food', 'たくわえた木の実で、おなかを満たした', 'You filled up on the nuts you had stored');
   S('winter', 'snow', 'wx', '寒さをさけて、巣穴で丸くなった', 'You curled up in the burrow against the cold');
   S('steps', 'shadow', 'big', '頭の上を、大きなものが通る足音がひびいた', 'Heavy footsteps thudded overhead');
+  S('dawn', 'rays', 'light', '巣穴の入口から、朝の光がさした', 'Morning light reached the burrow entrance');
+  S('breath', 'spark', 'life', '仲間の寝息が、そばで聞こえた', 'You heard your companions breathing beside you');
 
   S = V.at('cave');
   S('colony', 'night', 'crowd', '洞くつの天井に、仲間がびっしりぶらさがっていた', 'Bats hung packed together from the cave roof');
@@ -56,12 +62,16 @@
   S('dusk', 'night', 'light', '夕やみがせまり、飛び立つ時間になった', 'Dusk fell and it was time to fly out');
   S('calls', 'spark', 'life', 'あたりに、超音波の声がとびかっていた', 'Ultrasonic calls filled the air');
   S('insects', 'bloom', 'food', '夜空に、虫の群れが飛びかっていた', 'A swarm of insects filled the night air');
+  S('wind', 'wind', 'wx', '洞くつの入口から、冷たい風が吹きこんだ', 'A cold wind blew in from the cave mouth');
+  S('return', 'night', 'crowd', '夜明け前に、仲間が次々と帰ってきた', 'Before dawn the others came streaming back');
 
   S = V.at('night');
   S('stars', 'night', 'light', '満天の星が、またたいていた', 'Stars twinkled across the whole sky');
   S('moon', 'rays', 'light', '月がのぼり、あたりがほんのり明るくなった', 'The moon rose and softly lit the world');
   S('cold', 'fog', 'wx', '夜の冷えこみで、霧がたちこめた', 'The night cooled and mist drifted in');
   S('insects', 'spark', 'crowd', '虫の声が、あたりに満ちていた', 'The sound of insects filled the night');
+  S('owl', 'shadow', 'big', 'フクロウの声が、遠くで聞こえた', 'An owl called in the distance');
+  S('dawn', 'rays', 'light', '空が白みはじめ、夜が明けていった', 'The sky paled and night gave way to dawn');
 
   S = V.at('human');
   S('smile', 'spark', 'life', 'はじめて、にっこりと笑った', 'You smiled for the first time', { ag: [0, 1] });
