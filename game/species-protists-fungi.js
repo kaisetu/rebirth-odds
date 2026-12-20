@@ -1,6 +1,13 @@
 /* 生き物の表（原生生物と菌類）
-   ここにある行（id＝名前）：pico＝ピコ真核藻類（オストレオコッカスなど）、hnf＝海の鞭毛虫（細菌を食べる）、cocco＝円石藻（エミリアニア・ハクスレイ）、diatom＝珪藻、dino＝渦鞭毛藻、cil＝繊毛虫、deepflag＝深海の鞭毛虫、amoeba＝土のアメーバ、mold＝カビの胞子（子のう菌など）、mush＝キノコの胞子（担子菌）
-   書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
+   ここにある行（id＝名前）：pico＝ピコ真核藻類（オストレオコッカスなど）、hnf＝海の鞭毛虫（細菌を食べる）、cocco＝円石藻（エミリアニア・ハクスレイ）、diatom＝珪藻、dino＝渦鞭毛藻、cil＝繊毛虫、deepflag＝深海の鞭毛虫、amoeba＝土のアメーバ、mold＝カビの胞子（子のう菌など）、mush＝キノコの胞子（担子菌）、yeast＝パンとビールの酵母（培養される出芽酵母）
+   書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。
+   酵母は 2026-12-17 に追加。野生の酵母は数えず、人が培養する分だけの行。
+   1年の出生数 w=1×10²² は、世界の酵母バイオマス生産量 約40万トン/年（うちパン酵母 約20万トン。
+   Gómez-Pastor et al. 2011）を、2倍体細胞の乾燥重量 約31 pg（出芽酵母の細胞壁バイオナンバー総説）で
+   割ると約1.3×10²²個、生重量（約90 pg）なら約4×10²¹個。ビール・ワインの発酵中の増殖も同じ桁なので
+   丸めて 1×10²² とした試算。細胞は直径 5〜10 µm、出芽で増え、栄養のよい培地では約90分で倍になる
+   （Sherman 2002、BioNumbers 108255）。絵は胞子、水槽の環境を流用。死因は既存のものだけを使った。
+   出典の略号は既存の est（文献値からの試算）。出典はこのコメントと fact に明記した。 */
 (function (B) {
   var st = B.st, cell = B.cell, DAY = B.DAY, HR = B.HR, MIN = B.MIN, YR = B.YR,
     C_SEA = B.C_SEA, C_DEEP = B.C_DEEP, C_SOIL = B.C_SOIL, C_SUB = B.C_SUB, C_RUM = B.C_RUM, C_GUT = B.C_GUT;
@@ -47,6 +54,9 @@
         st(['菌糸をのばす', 'Spreading hyphae'], YR, 0.0001, 8, { c: [['compete', 0.4], ['noMate', 0.4], ['grazed', 0.2]], off: 'still', env: 'forest', look: 'hypha', sz: '10 cm' }),
         st(['きのこを出す', 'Fruiting'], 3 * YR, 0.05, 8, { c: [['compete', 0.5], ['drought', 0.5]], off: 'still', env: 'forest', look: 'mush', rep: 2e9, sz: ['きのこ 10 cm', 'mushroom 10 cm'] }),
         st(['大きな菌糸体', 'A large mycelium'], YR, 0.85, 3, { c: [['compete', 0.6], ['drought', 0.4]], off: 'still', env: 'forest', look: 'mush', loop: 30, rep: 1e9, end: 'die', dc: 'old', sz: ['菌糸体 5 m', 'mycelium 5 m'] })
-      ], src: 'E07', est: 1 }
+      ], src: 'E07', est: 1 },
+    { id: 'yeast', k: 'fun', g: 'spore', w: 1e22, n: ['パンとビールの酵母（培養される出芽酵母）', 'Baker’s and brewer’s yeast (cultivated)'], hab: ['発酵タンクとパン生地', 'fermentation tanks and bread dough'], env: 'tank', look: 'spore', col: '#e8d8a8', size: '6 µm',
+      fact: ['世界で培養される酵母は年間約40万トン（Gómez-Pastor et al. 2011）。栄養がよければ約90分で倍に増える', 'About 0.4 million tonnes of yeast are cultivated worldwide each year (Gómez-Pastor et al. 2011). Well fed, it doubles in about 90 minutes'],
+      st: cell(1.5 * HR, [['compete', 0.3], ['starveC', 0.4], ['virus', 0.1], ['unk', 0.2]]), src: 'est', est: 1 }
   );
 })(window.RO_SP);
