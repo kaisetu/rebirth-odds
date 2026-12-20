@@ -1,6 +1,18 @@
 /* 生き物の表（植物）
-   ここにある行（id＝名前）：grass＝野の草の種、tree＝どんぐり（コナラなど）、rice＝イネ（お米のつぶ）、wheat＝コムギ（麦のつぶ）
+   ここにある行（id＝名前）：grass＝野の草の種、tree＝どんぐり（コナラなど）、rice＝イネ（お米のつぶ）、wheat＝コムギ（麦のつぶ）、peanut＝ラッカセイ（豆）
+   ラッカセイは 2026-12-16 に追加。1年の出生数は「世界の収穫量（殻つき）× 子実の割合 ÷ 1粒の重さ」：
+   収穫量は USDA FAS（2024/25年度 約5,180万トン、殻つき）。子実の割合（kernel rate）は研究例で約65〜80%のため約70%、
+   1粒の重さは100粒重の平均 約52.8 g（USDA ARS の遺伝資源の調査）やランナー型 1ポンドあたり約650〜850粒（フロリダ大学普及資料）から約0.55 g とし、
+   1年の出生数は約6.6×10¹³粒。まく量は約130〜150ポンド/エーカー（フロリダ大学普及資料）で、米国の収量（約3,800ポンド/エーカー）に対して約4%。
+   世界平均の収量はそれより低いため、種になる割合は約5.5%と置いた（推定）。芽生えの割合は、1フィートあたり6粒まいて約5.5株が立った試験（ジョージア大学普及）から約85%。
+   1株が実らせる粒数 rep=24 は、最終の株数（1フィートあたり約4株）と収量からの概算（推定）。連鎖は 0.055×0.95×0.85×0.95×24 ≒ 1.01。
+   死因 eatenPeanut は、causes.js・causes-2.js・causes-3.js のすべてを open PR（#11・#10・#8）が触っているため、競合回避で一時的にこのファイルに置いた。
+   マージ後に causes-3.js へ移してよい。
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
+/* 死因（ラッカセイ用。置き場所の理由は上のコメント参照） */
+Object.assign(window.RO_DATA.CAUSE, {
+  eatenPeanut: [['収穫され、ピーナッツや油・家畜のえさになった', 'Harvested and used as peanuts, oil or animal feed'], null]
+});
 (function (B) {
   var st = B.st, cell = B.cell, DAY = B.DAY, HR = B.HR, MIN = B.MIN, YR = B.YR,
     C_SEA = B.C_SEA, C_DEEP = B.C_DEEP, C_SOIL = B.C_SOIL, C_SUB = B.C_SUB, C_RUM = B.C_RUM, C_GUT = B.C_GUT;
@@ -41,6 +53,14 @@
         st(['種として保存される', 'Stored as seed'], 120 * DAY, 0.95, 5, { c: [['lostGrain', 1]], off: 'seed', env: 'barn' }),
         st(['芽を出し、冬を越す', 'Sprouting and overwintering'], 150 * DAY, 0.9, 6, { c: [['cold', 0.5], ['disease', 0.5]], off: 'still', look: 'sprout', sz: '15 cm' }),
         st(['育って実を結ぶ', 'Growing and setting grain'], 90 * DAY, 0.9, 7, { c: [['disease', 0.4], ['drought', 0.3], ['parasite', 0.3]], off: 'still', look: 'grass', rep: 50, end: 'die', dc: 'harvestPlant', sz: '90 cm' })
-      ], src: 'est', est: 1 }
+      ], src: 'est', est: 1 },
+    { id: 'peanut', k: 'pla', g: 'crop', w: 6.6e13, n: ['ラッカセイ（豆）', 'Peanut seed'], hab: ['ラッカセイ畑', 'a peanut field'], env: 'field', look: 'grain', col: '#d9a066', size: '1.5 cm',
+      fact: ['世界の年間生産量は殻つきで約5,200万トン（USDA FAS 2024/25）。花のあと子房柄が土に潜り、さやは地下で育つ', 'World output is about 52 million tonnes in shell a year (USDA FAS 2024/25); after flowering, pegs push into the soil and the pods grow underground'],
+      st: [
+        st(['地下のさやの中で実る', 'Ripening underground in the pod'], 60 * DAY, 0.95, 7, { c: [['rot', 0.6], ['beetle', 0.4]], off: 'seed', end: 'fork', fork: [[0.89, 'die', 'eatenPeanut'], [0.055, 'die', 'lostGrain'], [0.055, 1]] }),
+        st(['種として保存される', 'Stored as seed'], 150 * DAY, 0.95, 5, { c: [['lostGrain', 1]], off: 'seed', env: 'barn' }),
+        st(['芽を出し、苗になる', 'Sprouting into a seedling'], 25 * DAY, 0.85, 6, { c: [['disease', 0.4], ['drought', 0.3], ['beetle', 0.3]], off: 'still', look: 'sprout', sz: '15 cm' }),
+        st(['育って花を咲かせ、地下に実る', 'Growing, flowering and fruiting underground'], 90 * DAY, 0.95, 7, { c: [['disease', 0.4], ['drought', 0.35], ['weather', 0.25]], off: 'still', look: 'grass', rep: 24, end: 'die', dc: 'harvestPlant', sz: '50 cm' })
+      ], src: 'USDA est', est: 1 }
   );
 })(window.RO_SP);
