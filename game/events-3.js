@@ -38,6 +38,7 @@
   S('door', 'rays', 'light', '戸が開いて、光がさっと差しこんだ', 'The door opened and light flooded in');
   S('hay', 'bloom', 'food', '干し草の、甘いにおいがした', 'The sweet smell of hay hung in the air');
   S('rain', 'rain', 'wx', '屋根をたたく雨音が、納屋にひびいた', 'Rain pattered on the barn roof');
+  S('dust', 'dust', 'earth', '土ぼこりが、そっとただよった', 'Fine dust drifted softly');
 
   S = V.at('farm');
   S('feed', 'bloom', 'food', 'えさの時間になり、みんなが集まってきた', 'It was feeding time and everyone crowded in');
@@ -72,6 +73,7 @@
   S('insects', 'spark', 'crowd', '虫の声が、あたりに満ちていた', 'The sound of insects filled the night');
   S('owl', 'shadow', 'big', 'フクロウの声が、遠くで聞こえた', 'An owl called in the distance');
   S('dawn', 'rays', 'light', '空が白みはじめ、夜が明けていった', 'The sky paled and night gave way to dawn');
+  S('flock', 'shadow', 'move', '鳥のむれが、夜空をわたった', 'A flock crossed the night sky');
 
   S = V.at('human');
   S('smile', 'spark', 'life', 'はじめて、にっこりと笑った', 'You smiled for the first time', { ag: [0, 1] });
