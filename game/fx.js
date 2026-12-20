@@ -29,7 +29,14 @@
   /* 生き物が生まれる最初のすみか。降下の演出のあと、当選の画面の背景もこのすみかにする */
   F.envKey = function (e) { return (e && ((e.st && e.st[0] && e.st[0].env) || e.env)) || 'sea'; };
   F.setBg = function (e) { bg = F.envKey(e); };
-  F.def('reset', function () { bg = null; F.stops.forEach(function (f) { f(); }); }, null);
+  var lifeEl = null;
+  function stopCount(el) {
+    if (!el) return;
+    el._fx = (el._fx || 0) + 1;
+    if (el._fxT) { clearTimeout(el._fxT); el._fxT = null; }
+    if (el === lifeEl) lifeEl = null;
+  }
+  F.def('reset', function () { bg = null; stopCount(lifeEl); F.stops.forEach(function (f) { f(); }); }, null);
   F.def('backEnv', function (e) { return bg && e ? bg : null; }, null);
 
   function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
@@ -42,16 +49,29 @@
 
   /* 数字がひとつだけの文字列（3.2年・12日・1,234 yr）は 0 から数え上げる。途中で次の画面になっても、ほかの文字は壊さない */
   function countUp(el, ms) {
-    var txt = el.textContent, m = /^(\D*)(\d[\d,]*(?:\.\d+)?)(\D*)$/.exec(txt), v, dec, comma, t0, tok;
+    var txt, m, v, dec, comma, t0, tok;
+    if (!el) { stopCount(lifeEl); return; }
+    if (lifeEl && lifeEl !== el) stopCount(lifeEl);
+    stopCount(el);
+    txt = el.textContent; m = /^(\D*)(\d[\d,]*(?:\.\d+)?)(\D*)$/.exec(txt);
     if (!m) return;
     v = parseFloat(m[2].replace(/,/g, '')); dec = (m[2].split('.')[1] || '').length; comma = m[2].indexOf(',') >= 0;
     if (!(v > 0)) return;
-    tok = el._fx = (el._fx || 0) + 1; t0 = performance.now();
+    tok = el._fx; lifeEl = el; t0 = performance.now();
     function fmt(x) { var p = x.toFixed(dec).split('.'); if (comma) p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.'); }
-    function put(u) { if (el._fx === tok) el.textContent = u < 1 ? m[1] + fmt(v * (1 - Math.pow(1 - u, 3))) + m[3] : txt; }
-    function step(now) { var u = Math.min(1, (now - t0) / ms); put(u); if (u < 1 && el._fx === tok) window.requestAnimationFrame(step); }
+    function put(u) {
+      if (el._fx !== tok) return;
+      el.textContent = u < 1 ? m[1] + fmt(v * (1 - Math.pow(1 - u, 3))) + m[3] : txt;
+      if (u >= 1) stopCount(el);
+    }
+    function step(now) {
+      if (el._fx !== tok) return;
+      var u = Math.max(0, Math.min(1, (now - t0) / ms));
+      put(u);
+      if (u < 1 && el._fx === tok) window.requestAnimationFrame(step);
+    }
     put(0); window.requestAnimationFrame(step);
-    setTimeout(function () { put(1); }, ms + 250);
+    el._fxT = setTimeout(function () { put(1); }, ms + 250);
   }
   /* 結果画面：枠が入り、行が順に出て、生きた時間が数え上がる。o は { newKind, rare, ach }（音の選び方に使う） */
   F.def('result', function (L, o) {
@@ -60,6 +80,8 @@
       rows = box.querySelectorAll('#resFacts > div');
       for (i = 0; i < rows.length; i++) rows[i].style.setProperty('--i', Math.min(i, 12));
       restart(box, 'fxr'); countUp(document.getElementById('resLife'), 900);
+    } else {
+      stopCount(lifeEl);
     }
     if (F.snd.result) F.snd.result(o || {});
   }, null);
