@@ -36,6 +36,7 @@
   S('shadow', 'shadow', 'big', '暗やみの上を、大きな影がゆっくり通りすぎた', 'A huge shape glided past overhead in the dark');
   S('fall', 'bloom', 'food', '大きな生き物のなきがらが沈んできて、えさがあふれた', 'A great carcass sank down and food spilled out');
   S('quiet', 'night', 'light', '何も起こらない、静かな暗やみがつづいた', 'Nothing happened in the quiet dark');
+  S('press', 'fog', 'earth', '重い水圧が、四方から押してきた', 'Heavy water pressed in from all sides');
 
   S = V.at('soil');
   S('rain', 'rain', 'wx', '雨がしみこみ、土がしめった', 'Rain soaked in and the soil turned damp');
@@ -53,6 +54,7 @@
   S('gas', 'bubbles', 'food', 'メタンの泡が、下からゆっくり上がってきた', 'Bubbles of methane rose slowly from below');
   S('hot', 'heat', 'earth', '岩の奥から、地熱のぬくもりが伝わってきた', 'Warmth from deep in the earth reached through the rock');
   S('crowd', 'spark', 'crowd', '岩の表面に、仲間の細胞がうっすら膜をつくっていた', 'A thin film of fellow cells coated the rock', { k: 'bac arc' });
+  S('crystal', 'spark', 'earth', '鉱物の結晶が育ち、岩のすきまがせまくなった', 'Mineral crystals grew, narrowing the pore');
 
   S = V.at('rumen');
   S('grass', 'bloom', 'food', 'ウシが草をたくさん食べて、えさがどっと届いた', 'The cow ate plenty of grass and the food poured in');
@@ -77,6 +79,7 @@
   S('rain', 'rain', 'wx', '雨つぶにとらえられて、落ちはじめた', 'A raindrop caught you and you began to fall');
   S('dust', 'dust', 'earth', '砂ぼこりの粒と一緒に、空をただよった', 'You drifted through the sky with grains of dust');
   S('night', 'night', 'light', '夜になり、冷たい空気の中をただよった', 'Night fell and you drifted in the cold air');
+  S('updraft', 'wind', 'move', '上昇気流に、高く押しあげられた', 'Carried high on an updraft');
 
   S = V.at('seafloor');
   S('mud', 'dust', 'earth', '海底の泥が、ふわっと舞い上がった', 'A puff of mud billowed up from the seabed');
@@ -85,5 +88,6 @@
   S('current', 'current', 'move', '底の流れが、泥の表面をなでていった', 'A bottom current stroked the surface of the mud');
   S('burrow', 'dust', 'big', '泥を掘る生き物が、すぐそばを通りすぎた', 'A burrowing creature passed close by in the mud');
   S('glow', 'glow', 'light', '泥の上の生き物が、ぼんやり光った', 'A creature on the mud glowed faintly');
+  S('vent', 'bubbles', 'earth', '海底の割れ目から、熱水がわきだした', 'Hot water gushed from a seabed crack');
 })();
 
