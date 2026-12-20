@@ -51,28 +51,39 @@
   S('seep', 'current', 'move', '岩のすきまを、水がゆっくりしみ出していった', 'Water seeped slowly through the cracks in the rock');
   S('quake', 'dust', 'earth', '遠くの地震で、地層がかすかにゆれた', 'A distant earthquake faintly shook the layers');
   S('gas', 'bubbles', 'food', 'メタンの泡が、下からゆっくり上がってきた', 'Bubbles of methane rose slowly from below');
+  S('hot', 'heat', 'earth', '岩の奥から、地熱のぬくもりが伝わってきた', 'Warmth from deep in the earth reached through the rock');
+  S('crowd', 'spark', 'crowd', '岩の表面に、仲間の細胞がうっすら膜をつくっていた', 'A thin film of fellow cells coated the rock', { k: 'bac arc' });
 
   S = V.at('rumen');
   S('grass', 'bloom', 'food', 'ウシが草をたくさん食べて、えさがどっと届いた', 'The cow ate plenty of grass and the food poured in');
   S('chew', 'current', 'move', 'ウシが反すうして、胃の中がゆっくり混ざった', 'The cow chewed its cud and the stomach slowly churned');
   S('gas', 'bubbles', 'life', '発酵で出たガスの泡が、あたりを通りすぎた', 'Bubbles of fermentation gas drifted past');
   S('warm', 'heat', 'life', 'からだの中は、ちょうどよいあたたかさだった', 'It was snug and warm inside');
+  S('acid', 'bubbles', 'life', '発酵が進んで、あたりが少し酸っぱくなった', 'Fermentation went on and the surroundings turned a little sour');
+  S('drink', 'current', 'move', 'ウシが水を飲んで、胃の中に流れが起きた', 'The cow drank water and a current stirred the stomach');
 
   S = V.at('gut');
   S('meal', 'bloom', 'food', '食べ物がどっと運ばれてきた', 'A meal arrived all at once');
   S('squeeze', 'current', 'move', '腸がうごき、ぐいぐいと運ばれていった', 'The gut squeezed and swept you along');
   S('crowd', 'spark', 'crowd', '仲間の細菌でぎゅうぎゅうの、にぎやかな腸のなか', 'The gut was packed with countless bacteria');
   S('fast', 'night', 'life', '食べ物がとだえ、ひもじい時間がつづいた', 'Food stopped coming and hungry hours passed');
+  S('mucus', 'fog', 'life', '腸の粘液の層に、ふわりと包まれた', 'A soft layer of gut mucus wrapped around you');
+  S('bile', 'bubbles', 'life', '胆汁が流れてきて、あたりの様子が変わった', 'Bile flowed in and changed the surroundings');
 
   S = V.at('air');
   S('wind', 'wind', 'move', '風にのって、遠くまで飛ばされた', 'The wind lifted you far away');
   S('cloud', 'fog', 'wx', '雲の中を、ふわりと通りぬけた', 'You drifted through a cloud');
   S('sun', 'heat', 'wx', '強い日ざしが、あたりにふりそそいだ', 'Strong sunlight beat down');
   S('rain', 'rain', 'wx', '雨つぶにとらえられて、落ちはじめた', 'A raindrop caught you and you began to fall');
+  S('dust', 'dust', 'earth', '砂ぼこりの粒と一緒に、空をただよった', 'You drifted through the sky with grains of dust');
+  S('night', 'night', 'light', '夜になり、冷たい空気の中をただよった', 'Night fell and you drifted in the cold air');
 
   S = V.at('seafloor');
   S('mud', 'dust', 'earth', '海底の泥が、ふわっと舞い上がった', 'A puff of mud billowed up from the seabed');
   S('snow', 'snow', 'food', '上から、マリンスノーが積もっていった', 'Marine snow settled in a soft layer');
   S('crawl', 'shadow', 'big', '大きな生き物が、泥の上を通りすぎた', 'Something big crawled over the mud');
   S('current', 'current', 'move', '底の流れが、泥の表面をなでていった', 'A bottom current stroked the surface of the mud');
+  S('burrow', 'dust', 'big', '泥を掘る生き物が、すぐそばを通りすぎた', 'A burrowing creature passed close by in the mud');
+  S('glow', 'glow', 'light', '泥の上の生き物が、ぼんやり光った', 'A creature on the mud glowed faintly');
 })();
+
