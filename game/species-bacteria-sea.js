@@ -1,5 +1,5 @@
 /* 生き物の表（細菌・古細菌：海の表層と深海）
-   ここにある行（id＝名前）：pro＝プロクロロコッカス、syn＝シネココッカス、sar11＝ペラギバクター（SAR11）、flavo＝フラボバクテリア、roseo＝ロゼオバクター、sar86＝SAR86、vib＝ビブリオ・アルテロモナス、seaoth＝SAR92・OM60などの海の細菌（ここに挙げていない系統の枠）、mg2＝海洋性古細菌（ポセイドニア目）、nitro＝ニトロソプミルス、sar202＝SAR202、deepoth＝アクチノバクテリアなどの深海の細菌（ここに挙げていない系統の枠）
+   ここにある行（id＝名前）：pro＝プロクロロコッカス、syn＝シネココッカス、sar11＝ペラギバクター（SAR11）、flavo＝フラボバクテリア、roseo＝ロゼオバクター、sar86＝SAR86、vib＝ビブリオ・アルテロモナス、seaoth＝その他の海の細菌（ここに挙げていない系統の枠。2026-12-17 に SAR92・OM60/NOR5 を species-bacteria-sea-2.js の行に分けた。id は保存データに使われているので変えない）、mg2＝海洋性古細菌（ポセイドニア目）、nitro＝ニトロソプミルス、sar202＝SAR202、deepoth＝アクチノバクテリアなどの深海の細菌（ここに挙げていない系統の枠）
    2026-12-10：seaoth と deepoth のもとの出生数（1.97×10²⁹・7.15×10²⁸）の大半を、species-bacteria-sea-2.js（海の表層の4系統）と species-bacteria-deep-2.js（深海の5系統）の名前のある行に分けた。残りがここの seaoth（3.7×10²⁸）・deepoth（1.0×10²⁸）。id は保存データ（inochikuji.rec）に使われているので変えない。
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
 (function (B) {
@@ -28,8 +28,8 @@
     { id: 'vib', k: 'bac', g: 'sea', w: 4.1e28, n: ['ビブリオ・アルテロモナス', 'Vibrio & Alteromonas'], hab: ['栄養のかたまり（マリンスノー）', 'nutrient-rich particles (marine snow)'], env: 'sea', look: 'vib', col: '#d6f08f', size: '2 µm',
       fact: ['栄養のかたまりを見つけると一気に増える「機会主義者」。条件がよいととても速く分裂する', 'Opportunists that boom on nutrient patches; in good conditions they divide very fast'],
       st: cell(2 * DAY, C_SEA), src: 'W98', est: 1 },
-    { id: 'seaoth', k: 'bac', g: 'sea', w: 3.7e28, n: ['SAR92・OM60などの海の細菌', 'SAR92, OM60 and other ocean bacteria'], hab: ['海の表層', 'the sunlit ocean'], env: 'sea', look: 'rod', col: '#9fe0d0', size: '1 µm',
-      fact: ['ここまでに挙げていない海の細菌をまとめた枠。ガンマプロテオバクテリア（SAR92・OM60など）は海水の細菌の多数派のひとつで、培養されたことのない系統もたくさんまじる。海水1mLには、ふつう数十万〜100万個ほどの細菌がいる', 'A catch-all for ocean bacteria not listed here. Gammaproteobacteria (SAR92, OM60 and others) are among the majority groups in seawater, mixed with many lineages never grown in culture. A millilitre of seawater usually holds a few hundred thousand to a million bacteria'],
+    { id: 'seaoth', k: 'bac', g: 'sea', w: 1.5e28, n: ['その他の海の細菌', 'Other ocean bacteria'], hab: ['海の表層', 'the sunlit ocean'], env: 'sea', look: 'rod', col: '#9fe0d0', size: '1 µm',
+      fact: ['ここまでに挙げていない海の細菌をまとめた枠。培養されたことのない系統もたくさんまじる。海水1mLには、ふつう数十万〜100万個ほどの細菌がいる', 'A catch-all for ocean bacteria not listed here, mixed with many lineages never grown in culture. A millilitre of seawater usually holds a few hundred thousand to a million bacteria'],
       st: cell(8 * DAY, C_SEA), src: 'W98 Z11 S07 SP13', est: 1 },
     /* ---------- archaea: sunlit ocean ---------- */
     { id: 'mg2', k: 'arc', g: 'sea', w: 4.9e28, n: ['海洋性古細菌（ポセイドニア目）', 'Marine Group II archaea'], hab: ['外洋の表層', 'the open sunlit ocean'], env: 'sea', look: 'arc', col: '#c7a6ff', size: '1 µm',
