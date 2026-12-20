@@ -31,15 +31,28 @@
     if (F.snd.amb) F.snd.amb(null);
   }, null);
 
-  function label(c, txt, x, y, al, size) {
-    c.globalAlpha = al; c.font = '800 ' + size + 'px ' + H.font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 4;
-    c.strokeStyle = 'rgba(6,10,20,0.75)'; c.strokeText(txt, x, y); c.fillStyle = '#f1f4fb'; c.fillText(txt, x, y); c.globalAlpha = 1;
+  function label(c, txt, x, y, al, size, maxW) {
+    var fs = size, w;
+    if (!txt || al <= 0) return;
+    c.font = '800 ' + fs + 'px ' + H.font;
+    if (maxW > 0) {
+      w = c.measureText(txt).width;
+      if (w > maxW) {
+        fs = Math.max(10, Math.floor(size * maxW / w));
+        c.font = '800 ' + fs + 'px ' + H.font;
+      }
+    }
+    c.globalAlpha = al; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 4;
+    c.strokeStyle = 'rgba(6,10,20,0.75)';
+    if (maxW > 0) { c.strokeText(txt, x, y, maxW); c.fillStyle = '#f1f4fb'; c.fillText(txt, x, y, maxW); }
+    else { c.strokeText(txt, x, y); c.fillStyle = '#f1f4fb'; c.fillText(txt, x, y); }
+    c.globalAlpha = 1;
   }
   /* render() の最後に。c は論理座標に合わせてある */
   F.def('draw', function (c, t, L) {
-    var f = L.fx2, ar, cx, cy, col, a, k, i, e1, an, dd, px, py, rr, d, life, rise, fs;
+    var f = L.fx2, ar, cx, cy, col, mw, a, k, i, e1, an, dd, px, py, rr, d, life, rise;
     if (!f) return;
-    ar = H.area(); cx = ar.cx; cy = ar.cy; col = L.e.col || '#8ff0c8';
+    ar = H.area(); cx = ar.cx; cy = ar.cy; col = L.e.col || '#8ff0c8'; mw = Math.min(320, Math.max(40, cx * 2 - 24));
     c.save();
     a = t - f.t0;
     if (a >= 0 && a < 3.4) {
@@ -60,7 +73,7 @@
           c.fill();
         }
       }
-      if (f.cap) label(c, f.cap, cx, ar.bottom - 46 + (1 - Math.min(1, a / 0.4)) * 6, sm(0, 0.25, a) * (1 - sm(2.6, 3.2, a)), 12.5);
+      if (f.cap) label(c, f.cap, cx, ar.bottom - 46 + (1 - Math.min(1, a / 0.4)) * 6, sm(0, 0.25, a) * (1 - sm(2.6, 3.2, a)), 12.5, mw);
     }
     if (!L.alive && f.d0 > -90) {
       d = t - f.d0; life = Math.min(1, d / 1.9); rise = 1 - Math.pow(1 - life, 2.2);
@@ -73,8 +86,7 @@
         }
         c.globalAlpha = 1;
       }
-      c.font = '800 15px ' + H.font; fs = Math.max(10, Math.floor(15 * Math.min(1, 320 / Math.max(1, c.measureText(f.ct).width))));
-      label(c, f.ct, cx, cy + 96, sm(0.45, 1, d) * (1 - sm(1.85, 2, d)), fs);
+      label(c, f.ct, cx, cy + 96, sm(0.45, 1, d) * (1 - sm(1.85, 2, d)), 15, mw);
     }
     c.restore();
   }, null);
