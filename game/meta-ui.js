@@ -64,7 +64,11 @@
     tabs.innerHTML = '';
     [['ach', L('実績', 'Achievements')], ['rec', L('記録', 'Records')], ['grp', L('なかま', 'Groups')]].forEach(function (t) {
       var b = el('button', 'chip' + (t[0] === tab ? ' on' : ''), t[1]); b.type = 'button'; b.setAttribute('aria-pressed', t[0] === tab ? 'true' : 'false');
-      b.addEventListener('click', function () { tab = t[0]; render(); body.scrollTop = 0; });
+      b.addEventListener('click', function () {
+        tab = t[0]; render(); body.scrollTop = 0;
+        var on = $('mtTabs').querySelector('[aria-pressed="true"]');
+        if (on) try { on.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ }
+      });
       tabs.appendChild(b);
     });
     body.innerHTML = '';
@@ -88,9 +92,9 @@
       var st = document.createElement('style'); st.id = 'metaCss'; st.textContent = CSS; document.head.appendChild(st);
       var ab = $('about'), recs = $('recs'), z = $('btnZukan'), bar = $('resBadge');
       if (ab && ab.parentNode) {
-        sheet = document.createElement('section'); sheet.id = 'meta'; sheet.className = 'panel overlay'; sheet.hidden = true; sheet.setAttribute('aria-labelledby', 'mtTitle');
+        sheet = document.createElement('section'); sheet.id = 'meta'; sheet.className = 'panel overlay'; sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'mtTitle');
         sheet.innerHTML = '<div class="sheet"><div class="sheet-h"><h2 id="mtTitle"></h2><button id="btnMtClose" class="icon-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>' +
-          '<p class="sheet-sub" id="mtSub"></p><div class="zk-bar" aria-hidden="true"><i id="mtBar"></i></div><div class="chips zk-tabs" id="mtTabs" role="group"></div><div class="sheet-body scroll" id="mtBody"></div></div>';
+          '<p class="sheet-sub" id="mtSub"></p><div class="zk-bar" aria-hidden="true"><i id="mtBar"></i></div><div class="chips zk-tabs" id="mtTabs" role="group"></div><div class="sheet-body scroll" id="mtBody" tabindex="0"></div></div>';
         ab.parentNode.insertBefore(sheet, ab.nextSibling);
         $('mtTitle').textContent = L('実績と記録', 'Goals & records');
         $('btnMtClose').setAttribute('aria-label', L('閉じる', 'Close'));
@@ -99,11 +103,21 @@
       if (recs && recs.parentNode) { line = el('div', 'recs meta-line'); line.id = 'metaLine'; recs.parentNode.insertBefore(line, recs.nextSibling); }
       if (z && z.parentNode) { var b1 = btn('btnMeta', L('実績・記録', 'Goals')); z.parentNode.insertBefore(b1, z.nextSibling); b1.addEventListener('click', open); }
       if (bar && bar.parentNode) { resBox = el('div'); resBox.id = 'resAch'; resBox.hidden = true; bar.parentNode.insertBefore(resBox, bar.nextSibling); }
-      /* the sheet sits on top of the title or the result: Esc closes it, and Enter must not start a new life behind it */
+      /* the sheet sits on top of the title or the result: Esc closes it, Enter must not start a new
+         life behind it, and Tab stays inside the sheet (wrapping at both ends) */
       window.addEventListener('keydown', function (e) {
         if (!sheet || sheet.hidden) return;
         if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); close(); }
         else if (e.key === 'Enter') { var ae = document.activeElement; if (!(ae && ae.tagName === 'BUTTON')) { e.stopImmediatePropagation(); e.preventDefault(); } }
+        else if (e.key === 'Tab') {
+          var f = sheet.querySelectorAll('button:not([disabled]), [tabindex="0"]'), cur = document.activeElement, i, at = -1;
+          if (!f.length) return;
+          for (i = 0; i < f.length; i++) if (f[i] === cur) at = i;
+          if (at < 0 || (e.shiftKey && at === 0) || (!e.shiftKey && at === f.length - 1)) {
+            e.stopImmediatePropagation(); e.preventDefault();
+            try { f[e.shiftKey ? f.length - 1 : 0].focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+          }
+        }
       }, true);
       M.ui.title();
     },
