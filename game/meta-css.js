@@ -16,4 +16,10 @@
     '#resAch{width:100%;display:grid;gap:.4em;text-align:left}.ach-new{border:1px solid rgba(255,212,121,.55);background:rgba(255,212,121,.09);border-radius:.8em;padding:.6em .75em;display:grid;gap:.35em;animation:achIn .5s ease-out both}' +
     '.ach-new h3{margin:0;font:800 .78em/1.2 var(--font-body);color:var(--gold)}.ach-new b{display:block;font-size:.84em;font-weight:800;line-height:1.35}' +
     '.ach-new small{display:block;font-size:.68em;color:var(--mist);font-weight:700;line-height:1.45}.ach-sum{font-size:.7em;color:var(--mist);text-align:center;line-height:1.5}' +
-    '@keyframes achIn{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.ach-new{animation:none}}';
+    '@keyframes achIn{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.ach-new{animation:none}}' +
+    /* forced-colors（ハイコントラスト）：色だけの区別が消えないよう、システムカラーと outline の線種で示す */
+    '@media (forced-colors:active){.mt-bar{border:1px solid CanvasText;background:Canvas}.mt-bar i{background:Highlight!important}' +
+    '.mt-g.on{outline:2px solid Highlight;outline-offset:-1px}' +
+    '.ach.done,.ach-new{outline:2px solid Highlight;outline-offset:-2px}' +
+    '.ach.next{outline:2px dashed CanvasText;outline-offset:-2px}' +
+    '.mt-goal{border:1px solid CanvasText}}';
