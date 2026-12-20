@@ -1,6 +1,14 @@
-/* 生き物の表（動物その2：トビムシ・シロアリ・アリ・カ・ミツバチ）
-   ここにある行（id＝名前）：colle＝トビムシ、termite＝シロアリ（働きアリ）、ant＝アリ、mosq＝カ（蚊）、bee＝ミツバチ（働きバチ）
-   書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
+/* 生き物の表（動物その2：トビムシ・シロアリ・アリ・カ・ミツバチ・スイギュウ）
+   ここにある行（id＝名前）：colle＝トビムシ、termite＝シロアリ（働きアリ）、ant＝アリ、mosq＝カ（蚊）、bee＝ミツバチ（働きバチ）、buffalo＝スイギュウ
+   書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。
+   スイギュウは 2026-12-17 に追加（家畜ファイル species-animals-5/6.js が未マージの PR #15/#14 と重なるため競合回避でここに配置。マージ後に移してよい）。
+   1年の出生数 w=3×10⁷ は、FAOSTAT「Meat, buffalo」の食肉処理数（2022年 27,971,519頭・2024年 29,040,868頭などから2021年を約2,800万頭と推定）を、
+   出荷まで生き延びる割合 約85% で割り戻した試算。子の死亡は、1歳までの死亡率が整った群れで約5%（インド・中央スイギュウ研究所のムラー群れ、
+   1992〜2016年で 4.94%）・小規模飼育で 18〜24%（ペシャワール 18%、グジャラート 24%）であることを根拠に、子スイギュウ 180日（生存率 0.90）とした。
+   肉用・乳用の分かれ方とその後の段階はウシにならい（乳用は4年で子を3頭：分娩間隔15〜21か月、Buffalo Husbandry in Asia）。
+   大きさは子 70 cm（生まれたときの体長57〜77 cm・肩の高さ72〜73 cm。Celikologlu et al. 2019 ほか）、成体 2.7 m（頭胴長240〜300 cm、Wikipedia）。
+   絵はウシを流用。死因は既存の farmIll / slaughter を使い、新しい死因は足していない。
+   出典の略号は既存の est（文献値からの試算）。FAOSTAT の略号が SRCN にないため、出典はこのコメントと fact に明記した。 */
 (function (B) {
   var st = B.st, cell = B.cell, DAY = B.DAY, HR = B.HR, MIN = B.MIN, YR = B.YR,
     C_SEA = B.C_SEA, C_DEEP = B.C_DEEP, C_SOIL = B.C_SOIL, C_SUB = B.C_SUB, C_RUM = B.C_RUM, C_GUT = B.C_GUT;
@@ -50,6 +58,13 @@
         st(['さなぎ', 'Pupa'], 12 * DAY, 0.95, 5, { c: [['hiveLost', 1]], off: 'still', look: 'pupa' }),
         st(['内勤バチ', 'House bee'], 20 * DAY, 0.9, 7, { c: [['hiveLost', 0.6], ['wasp', 0.4]], act: true, ad: 1 }),
         st(['外勤バチ（花へ）', 'Forager'], 20 * DAY, 0.25, 10, { c: [['birdEat', 0.25], ['wasp', 0.25], ['spider', 0.15], ['lostOut', 0.2], ['weather', 0.15]], act: true, env: 'field', end: 'die', dc: 'old' })
+      ], src: 'est', est: 1 },
+    { id: 'buffalo', k: 'ani', g: 'mamm', w: 3e7, n: ['スイギュウ', 'Water buffalo'], hab: ['スイギュウの牧場', 'a buffalo farm'], env: 'farm', look: 'cow', col: '#5c5c58', size: '2.7 m',
+      fact: ['世界では1秒に約1頭のスイギュウが食肉処理されている（FAOSTAT）', 'About 1 buffalo is slaughtered every second worldwide (FAOSTAT)'],
+      st: [
+        st(['子スイギュウ', 'Buffalo calf'], 180 * DAY, 0.9, 7, { c: [['farmIll', 1]], off: 'farm', end: 'fork', fork: [[0.6, 1], [0.4, 2]], sz: '70 cm' }),
+        st(['肉用として育つ', 'Raised for meat'], 1.5 * YR, 0.98, 8, { c: [['farmIll', 1]], off: 'farm', end: 'die', dc: 'slaughter' }),
+        st(['乳用として暮らす', 'Life as a dairy buffalo'], 4 * YR, 0.9, 9, { c: [['farmIll', 1]], off: 'farm', rep: 3, end: 'die', dc: 'slaughter' })
       ], src: 'est', est: 1 }
   );
 })(window.RO_SP);
