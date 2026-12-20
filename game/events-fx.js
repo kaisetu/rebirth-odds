@@ -4,7 +4,7 @@
      t … 時刻（秒。動きを減らす設定のときは 0 で止まる）　R … いま見えている範囲 { x, y, w, h }　p … 出来事の進み 0〜1
    軽さのため、丸・線・グラデーションだけで描き、位置は番号から決める（毎フレーム新しい配列を作らない）。 */
 (function () {
-  var F = window.RO_EV.fx, TAU = Math.PI * 2;
+  var _F = window.RO_EV.fx, F = Object.create(null), TAU = Math.PI * 2, n;
   function h(i, s) { var x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); }
   function tint(c, R, col, a) { c.globalAlpha = a; c.fillStyle = col; c.fillRect(R.x, R.y, R.w, R.h); c.globalAlpha = 1; }
   function rgba(rgb, a) { return 'rgba(' + rgb + ',' + a.toFixed(3) + ')'; }
@@ -162,4 +162,11 @@
       c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
     }
   };
+  /* guard: broken c/k/t/R/p must not throw, loop forever, or paint with a stale alpha/color */
+  function fin(v) { return typeof v === 'number' && isFinite(v); }
+  function wrap(fn) { return function (c, k, t, R, p) {
+    if (!c || !R || !fin(R.x) || !fin(R.y) || !fin(R.w) || !fin(R.h) || R.w <= 0 || R.h <= 0 || !fin(k) || k <= 0) return;
+    fn.call(this, c, k > 1 ? 1 : k, fin(t) && t > 0 ? t : 0, R, fin(p) && p > 0 ? (p > 1 ? 1 : p) : 0);
+  }; }
+  for (n in F) _F[n] = wrap(F[n]);
 })();
