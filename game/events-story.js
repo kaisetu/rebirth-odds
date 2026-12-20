@@ -6,6 +6,8 @@
   var V = window.RO_EV, box = null, open = false, seen = null;
   var CSS = '#resStory{width:100%;text-align:left;border:1px solid var(--hair);background:rgba(241,244,251,.04);border-radius:.8em;padding:.6em .75em}' +
     '#resStory h3{margin:0 0 .4em;font:800 .78em/1.2 var(--font-body);color:var(--sky)}' +
+    '#resStory .ssum{display:flex;flex-wrap:wrap;gap:.15em .75em;margin:0 0 .45em;font:700 .68em/1.4 var(--font-body);color:var(--mist)}' +
+    '#resStory .ssum span{white-space:nowrap}' +
     '#resStory ol{list-style:none;margin:0;padding:0;display:grid;gap:.3em}' +
     '#resStory li{display:grid;grid-template-columns:3.6em 1fr;gap:.55em;align-items:baseline;font-size:.72em;line-height:1.5}' +
     '#resStory .sa{font:800 .92em/1.5 var(--font-num);color:var(--mist);text-align:right;white-space:nowrap;overflow-wrap:normal}' +
@@ -33,6 +35,19 @@
     }
     box.innerHTML = '';
     box.appendChild(el('h3', '', H.JA ? 'この一生の物語' : 'The story of this life'));
+    var n = ev.n, g = L.guards, k = (typeof L.kids === 'number' && isFinite(L.kids)) ? Math.floor(L.kids) : 0, sum = [], ks, p;
+    if (typeof n === 'number' && isFinite(n) && n > 0) sum.push(H.JA ? '出来事 ' + n + '件' : n + (n === 1 ? ' event' : ' events'));
+    if (typeof g === 'number' && isFinite(g) && g > 0) sum.push(H.JA ? '身を守った ' + g + '回' : 'Stayed safe ' + g + (g === 1 ? ' time' : ' times'));
+    if (k > 0 && typeof H.kidsCount === 'function') {
+      ks = H.kidsCount(k);
+      ks = ks == null ? '' : String(ks).trim();
+      if (ks && !/^0+(?:\.0+)?$/.test(ks)) sum.push((H.JA ? '子 ' : 'Kids ') + ks);
+    }
+    if (sum.length) {
+      p = el('p', 'ssum');
+      sum.forEach(function (t, i) { if (i) p.appendChild(document.createTextNode(' ')); p.appendChild(el('span', '', t)); });
+      box.appendChild(p);
+    }
     ol = el('ol');
     items.forEach(function (s) {
       var li = el('li', s.k);
