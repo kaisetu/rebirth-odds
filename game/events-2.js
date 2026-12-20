@@ -37,6 +37,7 @@
   S('dig', 'dust', 'earth', '仲間が、新しいトンネルを掘りはじめた', 'Nestmates began digging a new tunnel');
   S('heat', 'heat', 'wx', '暑い日ざしで、地面があたたまった', 'The sun warmed the ground above the nest');
   S('flight', 'spark', 'life', '羽のある仲間が、巣から飛び立つ日がきた', 'The day came for the winged ones to fly from the nest');
+  S('carry', 'dust', 'move', '巣のおくへ、たまごが運ばれていった', 'Eggs were carried deeper into the nest');
 
   S = V.at('sky');
   S('wind', 'wind', 'wx', '強い風にあおられた', 'A gust pushed you sideways');
@@ -45,6 +46,7 @@
   S('rain', 'rain', 'wx', '雨雲の下を、ぬけていった', 'You passed beneath a rain cloud');
   S('sunset', 'rays', 'light', '夕焼けで、空が赤くそまった', 'The sky glowed red at sunset');
   S('thermal', 'current', 'move', '上昇気流にのって、すうっと高く舞い上がった', 'You rode a thermal high up');
+  S('river', 'rays', 'earth', 'ずっと下に、川がほそくつづいていた', 'Far below, a thin river stretched across the land');
 
   S = V.at('pond');
   S('rain', 'ripple', 'wx', '雨つぶが、水面にいくつも輪をえがいた', 'Raindrops drew rings across the surface');
@@ -53,6 +55,7 @@
   S('leaf', 'leaves', 'life', '枯れ葉が、水面にふわりと落ちた', 'A dead leaf settled on the water');
   S('dry', 'dust', 'wx', '日照りで、池の水がへってきた', 'A drought shrank the pond');
   S('night', 'night', 'light', '夜になり、水辺が静まりかえった', 'Night fell and the waterside went still');
+  S('bubble', 'bubbles', 'earth', '水の底のどろから、あわがぽこぽこうかんだ', 'Small bubbles rose from the muddy bottom');
 
   S = V.at('town');
   S('rain', 'rain', 'wx', 'ざあざあと、街に雨がふった', 'Rain hammered the town');
@@ -88,4 +91,5 @@
   S('wind', 'wind', 'wx', '強い風で、巣がゆれた', 'A gust rocked the nest');
   S('dawn', 'rays', 'light', '夜明けの光が、巣にさしこんだ', 'Dawn light reached the nest');
   S('warm', 'heat', 'life', '親のおなかの下は、あたたかかった', 'It was warm beneath your parent');
+  S('shadow', 'shadow', 'big', '大きな影がよぎり、巣のあたりがしずまった', 'A large shadow swept past, and everything around the nest fell silent');
 })();
