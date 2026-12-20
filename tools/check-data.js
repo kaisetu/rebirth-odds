@@ -4,8 +4,8 @@
   表を直したあとに実行する：node tools/check-data.js（問題がなければ終了コード 0、JSON を出す）
   確かめること：
    - index.html の <script src="game/…"> のファイルがすべてあり、game/ のファイルがすべて読み込まれている
-   - 死因：[['日本語', 'English'], '絵の名前' または null] の形
-   - 生き物：日英の組・出生数・段階（生存率 0〜1、時間、終わり方、分かれ道の割合の合計が1、行き先と死因の記号）・出典の略号
+   - 死因：[['日本語', 'English'], '絵の名前' または null] の形、近づくものの種類が index.html の描画にあるか
+   - 生き物：日英の組・出生数・段階（生存率 0〜1、時間、終わり方、分かれ道の割合の合計が1、行き先と死因の記号）・出典の略号・絵の名前（look。index.html の描画にない名前は既定の絵に落ちる）・色（#rrggbb。shade がその形を前提にする）
    - 人間：国・地域の行の形、出生数が多い順、所得グループ・地域の記号、身長の表と国の英語名の対応、年齢の列の長さ
    - 実績（game/meta-ach-*.js・events-ach.js）：id が重ならない記号か、名前と条件が日英の組か、f・p が動くか
    - 一生の出来事（game/events*.js）：id が重ならない記号か、日英の組・長さ、演出と種類の名前、なかま・年齢の指定、すべての生き物のすべての段階で出せる出来事があるか
@@ -40,10 +40,17 @@ const CAUSE = D.CAUSE || {}, LIST = SP.list || [];
 
 const pair = v => Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'string' && x.length > 0);
 
+/* 絵の名前（look・死因の近づくものの種類）は、index.html の描画（case '…' と look === '…'）にあるものだけ。
+   ない名前は既定の絵に落ちて、書き間違いに気づけない。 */
+const LOOKS = {};
+[...html.matchAll(/(?:case|look ===) '([A-Za-z0-9]+)'/g)].forEach(m => { LOOKS[m[1]] = 1; });
+if (!Object.keys(LOOKS).length) bad('index.html から絵の名前（case / look ===）を取り出せない');
+
 /* causes */
 Object.keys(CAUSE).forEach(k => {
   const v = CAUSE[k];
   if (!(Array.isArray(v) && pair(v[0]) && (v[1] === null || typeof v[1] === 'string'))) bad('死因 ' + k + ' の形が違う');
+  else if (v[1] && !LOOKS[v[1]]) bad('死因 ' + k + ' の近づくものの種類 ' + v[1] + ' が index.html の描画にない');
 });
 
 /* species */
@@ -61,6 +68,8 @@ LIST.forEach(e => {
   if (e.id !== 'human' && !pair(e.hab)) bad(w + '：hab が日英の組でない');
   if (!pair(e.fact)) bad(w + '：fact が日英の組でない');
   if (!e.size) bad(w + '：size（大きさ）がない');
+  if (e.look !== undefined && !LOOKS[e.look]) bad(w + '：look（絵の名前）' + e.look + ' が index.html の描画にない');
+  if (!/^#[0-9a-fA-F]{6}$/.test(e.col || '')) bad(w + '：col（色）が #rrggbb の形でない：' + e.col);
   (String(e.src || '').split(' ').filter(Boolean)).forEach(k => { if (!new RegExp('\\b' + k + ':').test(srcBlock)) bad(w + '：出典の略号 ' + k + ' が index.html の SRCN にない'); });
   const st = e.st;
   if (st === null || st === undefined) { if (e.id !== 'human') bad(w + '：st（段階）がない'); return; }
@@ -72,6 +81,7 @@ LIST.forEach(e => {
     if (!(s.S > 0 && s.S <= 1)) bad(q + '：S（生存率）が 0〜1 でない：' + s.S);
     if (!(s.g > 0)) bad(q + '：g（ゲーム秒）が正の数でない');
     if (s.sz !== undefined && !(typeof s.sz === 'string' || pair(s.sz))) bad(q + '：sz（大きさ）の形が違う');
+    if (s.look !== undefined && !LOOKS[s.look]) bad(q + '：look（絵の名前）' + s.look + ' が index.html の描画にない');
     (s.c || []).forEach(c => { if (!CAUSE[c[0]]) bad(q + '：死因 ' + c[0] + ' が causes にない'); if (!(c[1] > 0)) bad(q + '：死因 ' + c[0] + ' の割合が正の数でない'); });
     if (s.dc && !CAUSE[s.dc]) bad(q + '：dc の死因 ' + s.dc + ' が causes にない');
     if (s.end !== undefined && !['die', 'div', 'fork'].includes(s.end)) bad(q + '：end が違う ' + s.end);
