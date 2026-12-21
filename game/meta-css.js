@@ -22,4 +22,10 @@
     '.mt-g.on{outline:2px solid Highlight;outline-offset:-1px}' +
     '.ach.done,.ach-new{outline:2px solid Highlight;outline-offset:-2px}' +
     '.ach.next{outline:2px dashed CanvasText;outline-offset:-2px}' +
-    '.mt-goal{border:1px solid CanvasText}}';
+    '.mt-goal{border:1px solid CanvasText}' +
+    /* 印刷：背景は刷られない前提で、白地に黒文字へ。行や札はページの境目で割らない */
+    '@media print{.ach,.mt-row,.mt-g,.mt-goal,.ach-new,.meta-line{--paper:#000;--mist:#444;--gold:#000;--mint:#000;--hair:#999;color:#000;background:none;box-shadow:none;break-inside:avoid}' +
+    '.ach{border:1px solid #999}.ach.done{border:1.5px solid #000}.ach.next{border:1.5px dashed #333}' +
+    '.mt-goal,.ach-new{border:1.5px solid #000}.ach-new{animation:none;opacity:1;transform:none}' +
+    '.mt-bar{background:none;border:1px solid #000}.mt-bar i{background:#000;print-color-adjust:exact;-webkit-print-color-adjust:exact}' +
+    '.mt-g{border:1px solid #999;color:#444}.mt-g.on{border:2px solid #000;color:#000}}';
