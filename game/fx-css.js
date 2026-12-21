@@ -30,6 +30,6 @@ window.RO_FX.css([
   '@media (forced-colors:active){#reveal #revCanvas{outline:2px solid Highlight;outline-offset:2px}' +
   '#result .badge{outline:1px solid Highlight;outline-offset:-1px}' +
   '#reveal .card,#result .card{border-color:CanvasText}}',
-  '@media print{#reveal.fxs *,#result.fxr *,#result.fxr .card{animation:none!important}}',
+  '@media print{#reveal.fxs *,#result.fxr *,#result.fxr .card{animation:none!important}#fxDive{display:none!important}#lottery.fxrun .card{visibility:visible!important}}',
   '@media (prefers-reduced-motion:reduce){#reveal.fxs *,#result.fxr *,#result.fxr .card{animation:none!important}#lottery{transition:none}}'
 ].join('\n'));
