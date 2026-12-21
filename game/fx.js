@@ -6,6 +6,7 @@
   var F = window.RO_FX = { inits: [], stops: [], snd: {}, quick: 0 }, H = null, off = false, bg = null;
   F.fail = function (e) {
     off = true; if (window.console) console.error(e);
+    try { finishCount(lifeEl); } catch (err) { /* already failing */ }
     F.stops.forEach(function (f) { try { f(); } catch (err) { /* already failing */ } });
   };
   F.def = function (name, fn, dflt) {
@@ -31,10 +32,21 @@
   F.setBg = function (e) { bg = F.envKey(e); };
   var lifeEl = null;
   function stopCount(el) {
+    var r;
     if (!el) return;
     el._fx = (el._fx || 0) + 1;
     if (el._fxT) { clearTimeout(el._fxT); el._fxT = null; }
+    if (el._fxR != null) {
+      r = el._fxR; el._fxR = null;
+      if (typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(r);
+    }
+    el._fxTxt = null; el._fxLast = null;
     if (el === lifeEl) lifeEl = null;
+  }
+  function finishCount(el) {
+    if (!el) return;
+    if (el._fxTxt != null && el.textContent === el._fxLast) el.textContent = el._fxTxt;
+    stopCount(el);
   }
   F.def('reset', function () { bg = null; stopCount(lifeEl); F.stops.forEach(function (f) { f(); }); }, null);
   F.def('backEnv', function (e) { return bg && e ? bg : null; }, null);
@@ -56,22 +68,26 @@
     txt = el.textContent; m = /^(\D*)(\d[\d,]*(?:\.\d+)?)(\D*)$/.exec(txt);
     if (!m) return;
     v = parseFloat(m[2].replace(/,/g, '')); dec = (m[2].split('.')[1] || '').length; comma = m[2].indexOf(',') >= 0;
-    if (!(v > 0)) return;
-    tok = el._fx; lifeEl = el; t0 = performance.now();
+    if (!(v > 0) || typeof window.requestAnimationFrame !== 'function' || typeof performance === 'undefined' || typeof performance.now !== 'function') return;
+    tok = el._fx; lifeEl = el; el._fxTxt = txt; t0 = performance.now();
     function fmt(x) { var p = x.toFixed(dec).split('.'); if (comma) p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.'); }
     function put(u) {
+      var out;
       if (el._fx !== tok) return;
-      el.textContent = u < 1 ? m[1] + fmt(v * (1 - Math.pow(1 - u, 3))) + m[3] : txt;
+      out = u < 1 ? m[1] + fmt(v * (1 - Math.pow(1 - u, 3))) + m[3] : txt;
+      el._fxLast = out; el.textContent = out;
       if (u >= 1) stopCount(el);
     }
     function step(now) {
       if (el._fx !== tok) return;
+      el._fxR = null;
       var u = Math.max(0, Math.min(1, (now - t0) / ms));
       put(u);
-      if (u < 1 && el._fx === tok) window.requestAnimationFrame(step);
+      if (u < 1 && el._fx === tok) el._fxR = window.requestAnimationFrame(step);
     }
-    put(0); window.requestAnimationFrame(step);
     el._fxT = setTimeout(function () { put(1); }, ms + 250);
+    put(0);
+    el._fxR = window.requestAnimationFrame(step);
   }
   /* 結果画面：枠が入り、行が順に出て、生きた時間が数え上がる。o は { newKind, rare, ach }（音の選び方に使う） */
   F.def('result', function (L, o) {
