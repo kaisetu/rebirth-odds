@@ -69,7 +69,7 @@
   }
   /* ときどきの小さな音：水・深海は泡、夜は虫の声、風・浜はそよぎ。一時停止中は鳴らさない */
   function ambAccent(o) {
-    if (o.kind !== 'water' && o.kind !== 'deep' && o.kind !== 'night' && o.kind !== 'wind' && o.kind !== 'surf') return;
+    if (o.kind !== 'water' && o.kind !== 'deep' && o.kind !== 'night' && o.kind !== 'wind' && o.kind !== 'surf' && o.kind !== 'earth') return;
     o.timer = setTimeout(function () {
       var a = A(), i, f;
       if (amb !== o) return;
@@ -77,6 +77,7 @@
         if (o.kind === 'water' || o.kind === 'deep') { f = 480 + Math.random() * 520; a.tone('sine', f, 0, 0.012, 0.16, f * 1.5); }
         else if (o.kind === 'night') { for (i = 0; i < 3; i++) a.tone('sine', 4200 + Math.random() * 600, i * 0.09, 0.006, 0.05); }
         else if (o.kind === 'wind' || o.kind === 'surf') a.hiss(0.01, 1400, 1.4, 'bandpass');
+        else if (o.kind === 'earth') a.hiss(0.005, 420 + Math.random() * 140, 0.38, 'bandpass'); /* 土中の小さなずれ：風より低く・弱く・短く */
       }
       ambAccent(o);
     }, 2600 + Math.random() * 4200);
