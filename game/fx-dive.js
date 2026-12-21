@@ -1,6 +1,6 @@
 /* 生まれる確率：転生の降下の演出（地球 → すみか → 生き物）。くじが終わってから当選の画面が出るまでの約2.4秒（4回めからは約1.5秒）。
    くじの画面（#lottery）に全画面の canvas（#fxDive）をかさねて描く：宇宙に浮かぶ地球 → 雲の中へ落ちていく → 雲を突き抜けるとすみか → 光の中から生き物が現れる。
-   すみかの背景は下のゲームの canvas に index.html が描く（backEnv）ので、ここでは雲の層に穴をあけて見せる。タップで飛ばせる。
+   すみかの背景は下のゲームの canvas に index.html が描く（backEnv）ので、ここでは雲の層に穴をあけて見せる。タップか Enter・Space キーで飛ばせる。
    動きを減らす設定のときは出さない（すぐ当選の画面）。確率にはかかわらない。 */
 (function () {
   var F = window.RO_FX, TAU = Math.PI * 2, H = null, run = null, hsh = F.hsh, sm = F.sm, rgba = F.rgba;
@@ -104,6 +104,7 @@
     var r = run; if (!r) return; run = null;
     window.cancelAnimationFrame(r.raf); clearTimeout(r.timer);
     r.cv.removeEventListener('pointerdown', r.skip);
+    window.removeEventListener('keydown', r.key, true);
     r.panel.classList.remove('fxrun');
     if (r.cv.parentNode) r.cv.parentNode.removeChild(r.cv);
     if (call && !r.called) { r.called = true; fire(r); }
@@ -139,6 +140,15 @@
     p.classList.add('fxrun'); p.insertBefore(cv, p.firstChild);
     r.skip = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); finish(true); };
     cv.addEventListener('pointerdown', r.skip);
+    /* キーでも飛ばせる。index.html の keydown より先に capture で止める（降下中の
+       Enter で当選画面を飛ばさない・ボタンも押さない）。repeat は飲み込むだけ */
+    r.key = function (ev) {
+      if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (!ev.repeat) finish(true);
+    };
+    window.addEventListener('keydown', r.key, true);
     r.timer = setTimeout(function () { finish(true); }, r.D * 1000 + 800);
     r.raf = window.requestAnimationFrame(frame);
     F.snd.dive(r.D);
