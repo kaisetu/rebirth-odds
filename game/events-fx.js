@@ -22,7 +22,7 @@
     c.strokeStyle = rgba('205,228,255', 0.55 * k); c.lineWidth = 1.5; c.beginPath();
     for (i = 0; i < 70; i++) { x = R.x + h(i, 4) * R.w; y = R.y + (h(i, 5) * R.h + t * (620 + h(i, 6) * 300)) % R.h; c.moveTo(x, y); c.lineTo(x - 9, y + 20); }
     c.stroke();
-    if (t > 0 && ph < 0.1 && h(Math.floor(f), 7) > 0.5) tint(c, R, '#eaf2ff', 0.26 * k * (1 - ph / 0.1));
+    if (t > 0 && ph < 0.2 && h(Math.floor(f), 7) > 0.5) tint(c, R, '#eaf2ff', 100 * k * ph * ph * Math.pow(1 - ph * 5, 3));
   };
   F.current = function (c, k, t, R) {
     var i, sp, len, x, y;
