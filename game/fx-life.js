@@ -26,6 +26,8 @@
   }, 1);
   F.def('dead', function (L) {
     var f = st(L);
+    /* 段階変化直後に死んだとき、前の段階の演出が最期と重ならないように打ち切る */
+    f.t0 = -99; f.cap = '';
     f.d0 = H.clock(); f.ct = (H.JA ? '最期：' : 'End: ') + H.cause(L);
     if (F.snd.soul) F.snd.soul();
     if (F.snd.amb) F.snd.amb(null);
