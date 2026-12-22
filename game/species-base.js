@@ -22,7 +22,21 @@ window.RO_SP = (function () {
     for (var i = 0; i < c.length; i++) Object.freeze(c[i]);
     return Object.freeze(c);
   }
-  function st(n, T, S, g, o) { var s = { n: n, T: T, S: S, g: g }; for (var k in o) s[k] = k === 'c' ? cloneCauses(o[k]) : o[k]; return s; }
+  /* オプション o は n/T/S/g を上書きしない（meta-ach-1.js の A() と同じ約束。
+     破れたら登録せず止める。列挙は自前のキーだけにし、継承分は混ぜない）。 */
+  function st(n, T, S, g, o) {
+    var s = { n: n, T: T, S: S, g: g };
+    if (o) {
+      var ks = Object.keys(o);
+      for (var i = 0; i < ks.length; i++) {
+        var k = ks[i];
+        if (k === 'n' || k === 'T' || k === 'S' || k === 'g')
+          throw new Error('RO_SP.st: option overrides ' + k + ' (' + (Array.isArray(n) ? n[0] : n) + ')');
+        s[k] = k === 'c' ? cloneCauses(o[k]) : o[k];
+      }
+    }
+    return s;
+  }
   /* a single-celled life: grow, then divide (in a steady population about half divide, half die) */
   function cell(T, c, o) { return [st(['成長して分裂へ', 'Growing toward division'], T, 0.5, 14, Object.assign({ c: c, act: true, end: 'div', sd: 0.3 }, o || {}))]; }
   return {
