@@ -33,7 +33,7 @@
   };
 
   function start(L) {
-    var ev = L.ev = { key: '', si: L.si, gen: 1, loop: 0, q: [], used: {}, fired: [], n: 0, last: -99, fx: [], story: [], g: 0, d: 0, gn: 0, kt: 1, cap: null };
+    var ev = L.ev = { key: '', si: L.si, gen: 1, loop: 0, q: [], used: {}, fired: [], n: 0, last: -99, fx: [], story: [], g: 0, d: 0, gn: 0, kt: 1, cap: null, ended: 0 };
     ev.story.push({ t: 0, k: 'born', x: H.born(L), p: 9 });
     return ev;
   }
@@ -142,7 +142,10 @@
     }
   });
   V.end = ok(function (L) {
-    var ev = L.ev || start(L), s = seenAll(), M = window.RO_META;
+    var ev = L.ev || start(L), s, M;
+    if (ev.ended) return; /* once per life: a second call must not recount events */
+    ev.ended = 1;
+    s = seenAll(); M = window.RO_META;
     add(L, 'end', (H.JA ? '最期：' : 'End: ') + H.cause(L), 9);
     if (!ev.fired.length) return;
     ev.fired.forEach(function (id) { s[id] = (s[id] > 0 ? s[id] : 0) + 1; });
