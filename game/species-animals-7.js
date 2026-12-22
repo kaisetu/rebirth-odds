@@ -1,5 +1,5 @@
-/* 生き物の表（動物その7：養殖のタイセイヨウサケ・サンゴ）。2026-12-09 に追加（サンゴは 2026-12-10）。
-   ここにある行（id＝名前）：salmon＝養殖のタイセイヨウサケ、coral＝サンゴ
+/* 生き物の表（動物その7：養殖のタイセイヨウサケ・サンゴ・養殖アメリカザリガニ）。2026-12-09 に追加（サンゴは 2026-12-10、ザリガニは 2026-12-23）。
+   ここにある行（id＝名前）：salmon＝養殖のタイセイヨウサケ、coral＝サンゴ、crayfish＝養殖アメリカザリガニ
    1年の出生数（卵）は、世界の年間生産量（約286万トン、2022年。Kontali・FAO GlobeFish）÷ 出荷の大きさ（4〜5 kg。Mowi）で約6×10⁸尾が出荷されると見て、
    海での生き残り（ノルウェーの1年の累積死亡率 約15%、Fish Health Report 2024）と、淡水の段階の生き残り（出典なし。ふ化場の目安）で割り戻して約9×10⁸（推定を含む）。
    期間：卵はおよそ480〜520度日でふ化（水温8℃で約2か月）、淡水の育成はスモルトまで10〜18か月（卵の期間を含む）、海の育成は10〜24か月（Mowi）。
@@ -10,6 +10,15 @@
    若い群体が成熟するまでの生存率は 3年で 20%（1〜2歳のあいだに 70〜80% が死ぬ、dela Cruz & Harrison 2017 のまとめ。A. tenuis は 2年で 13 cm を超えて産卵可能になる、Frontiers in Marine Science 2021）。
    成熟した群体は 5年間、毎年産卵する（5回）。連鎖は 0.5×0.001×0.004×0.2×0.5×1e6×5 ＝ 1.0。
    大きさは卵 0.7 mm（ミドリイシの卵 600〜700 µm、Nature Communications 2018）・プラヌラ幼生 1 mm・ポリプ 2 mm・若い群体 15 cm（2年で平均 11.1 cm、3年で 17 cm、Frontiers 2021）・成熟した群体 1 m。一生は約9年。
+   養殖アメリカザリガニ：1年の出生数（卵）は「養殖生産量 ÷ 出荷の大きさ ÷ 卵から収穫までの生き残り」。
+   生産量は中国の養殖統計で、2024年 約345万トン（2023年 約316万トン）、世界の養殖生産の98%超を占めるため
+   世界計は約350万トンとみなした（野生の個体は数えていない）。出荷の大きさは市場サイズ 20〜30 g（8〜12 cm）の
+   代表値 25 g とし、収穫数は約1.4×10¹¹匹。生き残りは、ふ化率 69.5〜94.3%（高密度・シェルター試験）や
+   幼体生存率 70〜100%（低密度の報告）が試験・好条件の値であるため、実際の稲田・池（高密度・越冬・共食い・
+   捕食・酸欠）に割り引いて、卵 0.75 × 幼体 0.45 × 育成 0.55 ≒ 0.19 とした（推定）。1メスあたりの卵は
+   100〜375個（岡山大学 2023）、中国の商業集団では平均 約429個（2019年の調査）。日数は秋産卵・越冬を
+   含む目安で合計240日（性成熟前・春〜初夏に収穫される）。絵は養殖エビ（shrimp）を流用し、死因も
+   表示が汎用の harvestShrimp を流用する。親残し・逃逸・規格外は数%程度とみて無視した。
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
 (function (B) {
   var st = B.st, DAY = B.DAY, YR = B.YR;
@@ -29,6 +38,13 @@
         st(['着生してポリプになる', 'Settling into a polyp'], 1 * YR, 0.004, 8, { c: [['disease', 0.4], ['fishEat', 0.3], ['starve', 0.3]], off: 'still', look: 'coral', sz: '2 mm' }),
         st(['若い群体として育つ', 'Growing as a young colony'], 3 * YR, 0.2, 9, { c: [['disease', 0.4], ['storm', 0.3], ['fishEat', 0.3]], off: 'still', sz: '15 cm' }),
         st(['成熟した群体：毎年、一斉に産卵する', 'Mature colony, spawning each year'], YR, 0.5, 4, { c: [['disease', 0.4], ['storm', 0.3], ['starve', 0.3]], off: 'still', loop: 5, rep: 1e6, end: 'die', dc: 'old', sz: '1 m' })
+      ], src: 'est', est: 1 },
+    { id: 'crayfish', k: 'ani', g: 'crus', w: 7.5e11, n: ['養殖アメリカザリガニ', 'Farmed red swamp crayfish'], hab: ['中国の稲田と養殖池', 'rice paddies and ponds in China'], env: 'tank', look: 'shrimp', col: '#c0392b', size: '10 cm',
+      fact: ['中国の養殖生産量は2024年に約345万トンで、アメリカザリガニ養殖の98%超を占める。主に稲田と池で育てられ、食用になる', 'China produced about 3.45 million tonnes of farmed red swamp crayfish in 2024 — over 98% of global farmed output. Most are raised in rice paddies and ponds for food'],
+      st: [
+        st(['卵（母の腹部。秋産卵は冬を越す）', 'Eggs carried by the mother (autumn eggs overwinter)'], 60 * DAY, 0.75, 5, { c: [['hatchFail', 1]], off: 'egg', look: 'egg', sz: '2 mm' }),
+        st(['幼体から稚ザリガニ（母のそばから独り立ち）', 'Hatchling to juvenile, leaving the mother'], 40 * DAY, 0.45, 6, { c: [['pondDie', 1]], off: 'farm', look: 'shrimp', sz: '2 cm' }),
+        st(['稲田・池で育つ', 'Growing in a rice paddy or pond'], 140 * DAY, 0.55, 8, { c: [['pondDie', 1]], off: 'farm', end: 'die', dc: 'harvestShrimp', sz: '10 cm' })
       ], src: 'est', est: 1 }
   );
 })(window.RO_SP);
