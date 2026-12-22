@@ -9,8 +9,11 @@
 (function () {
   var M = window.RO_META = window.RO_META || {};
   M.ACH = M.ACH || [];
-  /* 登録の約束を守る: id は空でない文字列で重ならない（inochikuji.meta に保存される）、f は関数、
-     o は省略か普通のオブジェクトで、id/n/d/f を上書きしない。破れたら登録せず止める（半端な実績を残さない）。 */
+  /* 登録の約束を守る: id は空でない文字列で重ならない（inochikuji.meta に保存される）、n/d は空でない文字列2つの組、f は関数、
+     o は省略か普通のオブジェクトで、id/n/d/f を上書きせず、あれば p は関数・sec は空でない文字列2つの組。破れたら登録せず止める（半端な実績を残さない）。 */
+  function pair(v) {
+    return Array.isArray(v) && v.length === 2 && typeof v[0] === 'string' && !!v[0] && typeof v[1] === 'string' && !!v[1];
+  }
   M.A = function (id, n, d, f, o) {
     if (typeof id !== 'string' || !id) throw new Error('RO_META.A: invalid id (' + typeof id + ')');
     if (typeof f !== 'function') throw new Error('RO_META.A: f must be a function (' + id + ')');
@@ -20,8 +23,13 @@
     for (var j = 0; j < keys.length; j++) {
       var k = keys[j];
       if (k === 'id' || k === 'n' || k === 'd' || k === 'f') throw new Error('RO_META.A: option overrides ' + k + ' (' + id + ')');
-      a[k] = o[k];
+      var v = o[k];
+      if (k === 'p' && v != null && typeof v !== 'function') throw new Error('RO_META.A: p must be a function (' + id + ')');
+      if (k === 'sec' && v != null && !pair(v)) throw new Error('RO_META.A: invalid sec (' + id + ')');
+      a[k] = v;
     }
+    if (!pair(n)) throw new Error('RO_META.A: invalid n (' + id + ')');
+    if (!pair(d)) throw new Error('RO_META.A: invalid d (' + id + ')');
     M.ACH.push(a); return a;
   };
   var A = M.A;
@@ -65,3 +73,4 @@
   A('zkAll', ['図鑑コンプリート', 'Complete collection'], ['図鑑のすべての生き物に生まれる', 'Be born as every kind in the collection'],
     function (c) { return c.st.zk >= c.st.zkTotal; }, { p: function (c) { return [c.st.zk, c.st.zkTotal]; } });
 })();
+
