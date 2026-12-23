@@ -1,5 +1,5 @@
 /* 生き物の表（動物その3：魚・イカ）
-   ここにある行（id＝名前）：bristle＝ヨコエソ（深海の小魚）、anchovy＝カタクチイワシ、cod＝タイセイヨウダラ、farmfish＝養殖魚（コイ・ティラピアなど）、squid＝スルメイカ
+   ここにある行（id＝名前）：bristle＝ヨコエソ（深海の小魚）、anchovy＝カタクチイワシ、cod＝タイセイヨウダラ、farmfish＝養殖魚（コイ・ティラピアなど）、squid＝スルメイカ、saury＝サンマ
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
 (function (B) {
   var st = B.st, cell = B.cell, DAY = B.DAY, HR = B.HR, MIN = B.MIN, YR = B.YR,
@@ -47,6 +47,21 @@
         st(['稚イカ（回遊して育つ）', 'Young squid, migrating and growing'], 150 * DAY, 0.1, 10, { c: [['bigfish', 0.35], ['seabird', 0.15], ['shark', 0.1], ['net', 0.15], ['starve', 0.25]], act: true, end: 'fork', fork: [[0.5, 3], [0.5, 4]], sz: '10 cm' }),
         st(['メスの成体：卵を産む', 'Adult female, spawning'], 165 * DAY, 0.33, 10, { c: [['bigfish', 0.25], ['shark', 0.1], ['net', 0.3], ['starve', 0.2], ['disease', 0.15]], act: true, rep: 200000, end: 'die', dc: 'spawnEnd' }),
         st(['オスの成体', 'Adult male'], 165 * DAY, 0.33, 10, { c: [['bigfish', 0.25], ['shark', 0.1], ['net', 0.3], ['starve', 0.2], ['disease', 0.15]], act: true, ad: 1, end: 'die', dc: 'spawnEnd' })
+      ], src: 'NPFC', est: 1 },
+    /* サンマは 2026-12-23 に追加。1年の出生数 w=5e12 は試算：北西太平洋の資源量 約55万トン（NPFC、2023年中央値549,400トン）に対し、
+       産卵メス約10億匹×年間産卵数代表5,000粒（Watanabe et al. 1989 の1,500〜15,000の幾何平均4,743を丸めた値）。
+       卵は糸で流れ藻に絡みつく付着卵で、水温15℃で約17日でふ化する（東京都島しょ農林水産総合センター）。
+       仔魚の生存率0.009は日間瞬間死亡率0.078（Watanabe et al. 1989）から60日で exp(-4.68)≒0.009 としたもの。
+       若魚・成魚の net の割合は、漁獲量が年間約10万トン規模（日本の2024年約3.9万・2025年約6.5万トンに公海分を加えた桁）に収まるよう較正した。
+       寿命約2年・1年で約30cm・1歳で全個体成熟（水産庁資料）。生存積0.4×0.009×0.11=3.96e-4 に rep=5000 を掛けると約1.98で、
+       定常個体群の目安（約2）に合う。絵は魚（fish）を流用し、死因は既存のものだけを使う。 */
+    { id: 'saury', k: 'ani', g: 'fish', w: 5e12, n: ['サンマ', 'Pacific saury'], hab: ['北太平洋の表層（回遊する）', 'the surface of the North Pacific (migrating)'], env: 'ocean', look: 'fish', col: '#507398', size: '30 cm',
+      fact: ['寿命は約2年で、1年で約30cmに育ち成熟する。北西太平洋の資源量は2023年に約55万トンと推定された（NPFC）', 'Lives about two years, reaching about 30 cm and maturity in one. Northwest Pacific biomass was estimated at about 550,000 tonnes in 2023 (NPFC)'],
+      st: [
+        st(['卵（流れ藻に絡みつく）', 'Egg, tangled in drifting seaweed'], 17 * DAY, 0.4, 5, { c: [['eggFail', 0.5], ['fishEat', 0.5]], off: 'egg', look: 'egg', sz: '2 mm' }),
+        st(['仔魚（黒潮域を漂う）', 'Larva, drifting in the Kuroshio region'], 60 * DAY, 0.009, 9, { c: [['fishEat', 0.5], ['starve', 0.4], ['jelly', 0.1]], act: true, look: 'flarva', sz: '3 cm' }),
+        st(['若魚（北上して育つ）', 'Young fish, heading north to feed'], 288 * DAY, 0.11, 9, { c: [['bigfish', 0.5], ['seabird', 0.25], ['starve', 0.2], ['net', 0.05]], act: true, sz: '25 cm' }),
+        st(['成魚（南下して産卵する）', 'Adult, heading south to spawn'], YR, 0.2, 6, { c: [['bigfish', 0.4], ['net', 0.4], ['seabird', 0.1], ['disease', 0.1]], act: true, rep: 5000, end: 'die', dc: 'old' })
       ], src: 'NPFC', est: 1 }
   );
 })(window.RO_SP);
