@@ -1,5 +1,5 @@
 /* 生き物の表（動物その5：ニワトリ・ガチョウ・哺乳類・ヒト）
-   ここにある行（id＝名前）：broiler＝ブロイラー（肉用のニワトリ）、layer＝採卵鶏のひな、goose＝ガチョウ（肉用）、mouse＝野ネズミ（アカネズミなど）、bat＝コウモリ、pig＝ブタ、cattle＝ウシ、human＝ヒト
+   ここにある行（id＝名前）：broiler＝ブロイラー（肉用のニワトリ）、layer＝採卵鶏のひな、goose＝ガチョウ（肉用）、mouse＝野ネズミ（アカネズミなど）、bat＝コウモリ、pig＝ブタ、cattle＝ウシ、donkey＝ロバ、human＝ヒト
    ガチョウは 2026-12-16 に追加。1年の出生数は、FAOSTAT 2021年の食肉処理数 約7.49億羽（748,725千羽、UNdata 経由）を、出荷まで生き残る割合 約93%（推定）で割り戻して約8×10⁸羽。
    出荷はブロイラー型で8〜9週・約4 kg、重い型で12〜14週・約6 kg（Poultry Extension、TODO.md の調査メモ）ため、育つ段階は70日とした。ひな・育成の生存率とひなの大きさは推定。
    成体の大きさ 85 cm はハイイロガン（家畜ガチョウの祖先）の全長 74〜91 cm の中ほど。絵は duck / duckling を流用。死因は既存の farmIll / slaughter を流用（causes 系は open PR が触っているため）。
@@ -57,6 +57,16 @@
         st(['肉牛として育つ', 'Raised for beef'], 1.5 * YR, 0.98, 8, { c: [['farmIll', 1]], off: 'farm', end: 'die', dc: 'slaughter' }),
         st(['乳牛として暮らす', 'Life as a dairy cow'], 4 * YR, 0.9, 9, { c: [['farmIll', 1]], off: 'farm', rep: 4, end: 'die', dc: 'slaughter' })
       ], src: 'OWID', est: 1 },
+    /* ロバは 2026-12-25 に追加。w=6e6 は個体数約5300万頭（FAO 2021）÷平均寿命約8.85年の定常近似。
+       皮目的の屠殺は年230-480万頭と推定（CRS 2023）、本表では出生の約59%。子は生後1か月死亡約9%から0.86。絵・死因は既存のみ。 */
+    { id: 'donkey', k: 'ani', g: 'mamm', w: 6e6, n: ['ロバ', 'Donkey'], hab: ['村や畑、荷道', 'villages, fields, pack trails'], env: 'field', look: 'cow', col: '#9a8f85', size: '1.5 m',
+      fact: ['世界で飼われるロバは約5300万頭。皮を取るため年230-480万頭が殺されると推定される（FAO 2021、CRS 2023）', 'About 53 million donkeys are kept worldwide. An estimated 2.3-4.8 million are slaughtered yearly for hides (FAO 2021; CRS 2023)'],
+      st: [
+        st(['子ロバ', 'Foal'], 180 * DAY, 0.86, 6, { c: [['farmIll', 1]], off: 'farm', look: 'lamb', sz: '80 cm' }),
+        st(['若ロバ', 'Young donkey'], 2.5 * YR, 0.94, 8, { c: [['farmIll', 1]], off: 'farm', end: 'fork', fork: [[0.35, 'die', 'slaughter'], [0.65, 2]], sz: '1.3 m' }),
+        st(['荷を運び、繁殖する', 'Carrying loads, breeding'], 12 * YR, 0.78, 9, { c: [['farmIll', 1]], off: 'farm', end: 'fork', fork: [[0.75, 'die', 'slaughter'], [0.25, 3]], rep: 2 }),
+        st(['仕事を退いて老いる', 'Retired and growing old'], 8 * YR, 0.7, 7, { c: [['farmIll', 1]], off: 'farm', end: 'die', dc: 'old' })
+      ], src: 'est', est: 1 },
     { id: 'human', k: 'ani', g: 'mamm', w: 132503451, n: ['ヒト', 'Human'], hab: ['', ''], env: 'human', look: 'human', col: '#ffd479', size: '50 cm',
       fact: ['世界で1年に約1億3250万人が生まれる（国連 世界人口推計2024による2026年の推計）', 'About 132.5 million people are born each year (UN World Population Prospects 2024, estimate for 2026)'],
       st: null, src: 'UN' }
