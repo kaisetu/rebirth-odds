@@ -1,5 +1,5 @@
 /* 生き物の表（動物その4：両生類・は虫類・鳥（野鳥・スズメ・ツバメ）・ウサギ）
-   ここにある行（id＝名前）：toad＝ヒキガエル、turtle＝アオウミガメ、wildbird＝野鳥（小鳥など）、sparrow＝イエスズメ、swallow＝ツバメ、rabbit＝ウサギ（肉用）
+   ここにある行（id＝名前）：toad＝ヒキガエル、turtle＝アオウミガメ、wildbird＝野鳥（小鳥など）、sparrow＝イエスズメ、swallow＝ツバメ、rabbit＝ウサギ（肉用）、pigeon＝ドバト
    ウサギは 2026-12-16 に追加（家畜のファイル species-animals-5/6.js は未マージのブランチが触っているため、競合回避でここに置いた。マージ後に移してよい）。
    1年の出生数は、OWID の種類別 CSV（land-animals-slaughtered-for-meat.csv、FAO）の2021年 食肉処理数 586,659,968羽を、
    出荷まで生き残る割合 約74%（離乳まで約15%死亡［Planinc et al. 2011 ほか］、離乳〜出荷 10〜15%死亡［メイン大学 Extension #1044、出荷8〜10週・約2 kg］）で割り戻して約8×10⁸羽。
@@ -57,6 +57,18 @@
       st: [
         st(['子ウサギ（母乳で育つ）', 'Kit, nursing'], 28 * DAY, 0.85, 4, { c: [['farmIll', 1]], off: 'farm', sz: '10 cm' }),
         st(['飼育場で育つ', 'Growing on the farm'], 42 * DAY, 0.875, 8, { c: [['farmIll', 1]], off: 'farm', end: 'die', dc: 'slaughter', sz: '35 cm' })
-      ], src: 'OWID21', est: 1 }
+      ], src: 'OWID21', est: 1 },
+    /* ドバトは 2026-12-25 に追加。w=2.5e8 は試算：世界個体数は最大約1億2000万羽と推定され（IUCN/BirdLife系）、
+       繁殖つがい約3100万×2卵×年4回≒2.5億卵。繁殖は Hetmański & Barkowska 2008（平均4.4回・巣立ち雛3.6羽/つがい/年）を
+       割り引き、卵→巣立ち積0.65×0.63≒0.41は 3.6/(2×4.4) に合わせた。抱卵18日・巣立ち30日・全長33cm、典型寿命約3年（BTO）。
+       成体到達積0.102×生涯卵9.8≒1.0。絵は bird、死因は既存のみ。 */
+    { id: 'pigeon', k: 'ani', g: 'bird', w: 2.5e8, n: ['ドバト', 'Rock pigeon'], hab: ['駅前や公園', 'stations and parks'], env: 'town', look: 'bird', col: '#7b8794', size: '33 cm',
+      fact: ['世界で最大約1億2000万羽と推定される。1回2卵で、年に何度も繁殖する', 'Up to about 120 million worldwide; two eggs at a time, several broods a year'],
+      st: [
+        st(['卵', 'Egg'], 18 * DAY, 0.65, 5, { c: [['nestFail', 0.4], ['crow', 0.35], ['weather', 0.25]], off: 'egg', look: 'egg', env: 'nest', sz: '4 cm' }),
+        st(['ひな（ピジョンミルク）', 'Chick (crop milk)'], 30 * DAY, 0.63, 6, { c: [['nestFail', 0.3], ['crow', 0.25], ['disease', 0.25], ['starve', 0.2]], off: 'baby', look: 'nestling', env: 'nest', sz: '20 cm' }),
+        st(['若鳥（はじめての1年）', 'Juvenile (first year)'], 317 * DAY, 0.25, 10, { c: [['starve', 0.25], ['cat', 0.25], ['disease', 0.2], ['collide', 0.15], ['hawk', 0.15]], act: true }),
+        st(['成鳥：年に何度も子育て', 'Adult, brood after brood'], YR, 0.6, 3, { c: [['hawk', 0.3], ['disease', 0.3], ['collide', 0.25], ['cat', 0.15]], act: true, loop: 8, rep: 4, end: 'die', dc: 'old' })
+      ], src: 'est', est: 1 }
   );
 })(window.RO_SP);
