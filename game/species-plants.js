@@ -1,5 +1,5 @@
 /* 生き物の表（植物）
-   ここにある行（id＝名前）：grass＝野の草の種、tree＝どんぐり（コナラなど）、rice＝イネ（お米のつぶ）、wheat＝コムギ（麦のつぶ）、peanut＝ラッカセイ（豆）
+   ここにある行（id＝名前）：grass＝野の草の種、tree＝どんぐり（コナラなど）、rice＝イネ（お米のつぶ）、wheat＝コムギ（麦のつぶ）、peanut＝ラッカセイ（豆）、lentil＝レンズマメ（豆）
    ラッカセイは 2026-12-16 に追加。1年の出生数は「世界の収穫量（殻つき）× 子実の割合 ÷ 1粒の重さ」：
    収穫量は USDA FAS（2024/25年度 約5,180万トン、殻つき）。子実の割合（kernel rate）は研究例で約65〜80%のため約70%、
    1粒の重さは100粒重の平均 約52.8 g（USDA ARS の遺伝資源の調査）やランナー型 1ポンドあたり約650〜850粒（フロリダ大学普及資料）から約0.55 g とし、
@@ -11,7 +11,8 @@
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
 /* 死因（ラッカセイ用。置き場所の理由は上のコメント参照） */
 Object.assign(window.RO_DATA.CAUSE, {
-  eatenPeanut: [['収穫され、ピーナッツや油・家畜のえさになった', 'Harvested and used as peanuts, oil or animal feed'], null]
+  eatenPeanut: [['収穫され、ピーナッツや油・家畜のえさになった', 'Harvested and used as peanuts, oil or animal feed'], null],
+  eatenLentil: [['収穫され、スープやダルになった', 'Harvested and eaten, in soups and dal'], null]
 });
 (function (B) {
   var st = B.st, cell = B.cell, DAY = B.DAY, HR = B.HR, MIN = B.MIN, YR = B.YR,
@@ -61,6 +62,15 @@ Object.assign(window.RO_DATA.CAUSE, {
         st(['種として保存される', 'Stored as seed'], 150 * DAY, 0.95, 5, { c: [['lostGrain', 1]], off: 'seed', env: 'barn' }),
         st(['芽を出し、苗になる', 'Sprouting into a seedling'], 25 * DAY, 0.85, 6, { c: [['disease', 0.4], ['drought', 0.3], ['beetle', 0.3]], off: 'still', look: 'sprout', sz: '15 cm' }),
         st(['育って花を咲かせ、地下に実る', 'Growing, flowering and fruiting underground'], 90 * DAY, 0.95, 7, { c: [['disease', 0.4], ['drought', 0.35], ['weather', 0.25]], off: 'still', look: 'grass', rep: 24, end: 'die', dc: 'harvestPlant', sz: '50 cm' })
-      ], src: 'USDA est', est: 1 }
+      ], src: 'USDA est', est: 1 },
+    /* レンズマメ 2026-12-25追加。w=約789万トン(FAOSTAT 2024)÷千粒重約35g、種割合約4.8%、連鎖≒1.01 */
+    { id: 'lentil', k: 'pla', g: 'crop', w: 2.3e14, n: ['レンズマメ（豆）', 'Lentil seed'], hab: ['レンズマメ畑', 'a lentil field'], env: 'field', look: 'grain', col: '#c96f4a', size: '5 mm',
+      fact: ['年間の生産量は約790万トン（FAOSTAT 2024）。スープやダル（豆カレー）の材料になる', 'World output is 7.9 million tonnes a year (FAOSTAT 2024), for soups and dal'],
+      st: [
+        st(['さやの中で実る', 'Ripening in pod'], 30 * DAY, 0.95, 7, { c: [['birdGrain', 1]], off: 'seed', end: 'fork', fork: [[0.895, 'die', 'eatenLentil'], [0.057, 'die', 'lostGrain'], [0.048, 1]] }),
+        st(['種として眠る', 'Kept as seed'], 235 * DAY, 0.95, 5, { c: [['lostGrain', 1]], off: 'seed', env: 'barn' }),
+        st(['芽を出す', 'Sprouting'], 20 * DAY, 0.8, 6, { c: [['drought', 0.4], ['disease', 0.3], ['cold', 0.3]], off: 'still', look: 'sprout', sz: '15 cm' }),
+        st(['育ってさやを結ぶ', 'Growing, setting pods'], 80 * DAY, 0.95, 7, { c: [['drought', 0.4], ['disease', 0.3], ['storm', 0.3]], off: 'still', look: 'sprout', rep: 29, end: 'die', dc: 'harvestPlant', sz: '40 cm' })
+      ], src: 'est', est: 1 }
   );
 })(window.RO_SP);
