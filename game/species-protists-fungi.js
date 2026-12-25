@@ -1,5 +1,5 @@
 /* 生き物の表（原生生物と菌類）
-   ここにある行（id＝名前）：pico＝ピコ真核藻類（オストレオコッカスなど）、hnf＝海の鞭毛虫（細菌を食べる）、cocco＝円石藻（エミリアニア・ハクスレイ）、diatom＝珪藻、dino＝渦鞭毛藻、cil＝繊毛虫、deepflag＝深海の鞭毛虫、amoeba＝土のアメーバ、mold＝カビの胞子（子のう菌など）、mush＝キノコの胞子（担子菌）、yeast＝パンとビールの酵母（培養される出芽酵母）
+   ここにある行（id＝名前）：pico＝ピコ真核藻類（オストレオコッカスなど）、hnf＝海の鞭毛虫（細菌を食べる）、cocco＝円石藻（エミリアニア・ハクスレイ）、diatom＝珪藻、dino＝渦鞭毛藻、cil＝繊毛虫、foram＝浮遊性有孔虫、deepflag＝深海の鞭毛虫、amoeba＝土のアメーバ、mold＝カビの胞子（子のう菌など）、mush＝キノコの胞子（担子菌）、yeast＝パンとビールの酵母（培養される出芽酵母）
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。
    酵母は 2026-12-17 に追加。野生の酵母は数えず、人が培養する分だけの行。
    1年の出生数 w=1×10²² は、世界の酵母バイオマス生産量 約40万トン/年（うちパン酵母 約20万トン。
@@ -31,6 +31,12 @@
     { id: 'cil', k: 'pro', g: 'ocean', w: 6.6e25, n: ['繊毛虫', 'Ciliate'], hab: ['海の表層', 'the sunlit ocean'], env: 'sea', look: 'cil', col: '#bfe8d0', size: '50 µm',
       fact: ['体じゅうの細かい毛（繊毛）で泳ぎ、鞭毛虫などを食べる', 'Swims with thousands of tiny hairs (cilia) and eats flagellates'],
       st: cell(1.5 * DAY, [['copeEat', 0.5], ['unk', 0.5]]), src: 'est', est: 1 },
+    { id: 'foram', k: 'pro', g: 'ocean', w: 2e20, n: ['浮遊性有孔虫', 'Planktic foraminifer'], hab: ['世界の海の表層', 'surface seas worldwide'], env: 'sea', look: 'cocco', col: '#f5e6c8', size: '300 µm',
+      fact: ['炭酸カルシウムの殻をもつ単細胞。世界の生産量は年8.2〜32.7 Tg C（Schiebel & Movellan 2012）。殻は海底に積もる', 'A single cell in a chalk shell; global production 8.2–32.7 Tg C a year (Schiebel & Movellan 2012). Shells pile up on the seabed'],
+      st: [
+        st(['接合子から育つ', 'Growing from a zygote'], 14 * DAY, 0.1, 7, { c: [['copeEat', 0.6], ['unk', 0.4]], sz: '100 µm' }),
+        st(['配偶子を放つ', 'Releasing gametes'], 14 * DAY, 0.29, 7, { c: [['copeEat', 0.5], ['sink', 0.2], ['unk', 0.3]], rep: 35, end: 'die', dc: 'spawnEnd' })
+      ], src: 'est', est: 1 },
     { id: 'deepflag', k: 'pro', g: 'deep', w: 8e26, n: ['深海の鞭毛虫', 'Deep-sea flagellates'], hab: ['水深200〜4000mの海', 'the sea from 200 to 4,000 m'], env: 'deep', look: 'flag', col: '#9cc8f0', size: '3 µm',
       fact: ['深海では海水1mLあたり平均30匹ほど（Pernice et al. 2015）', 'About 30 per millilitre of deep seawater on average (Pernice et al. 2015)'],
       st: cell(14 * DAY, [['virus', 0.4], ['unk', 0.6]]), src: 'P15', est: 1 },
