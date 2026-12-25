@@ -1,5 +1,5 @@
 /* 生き物の表（細菌：土の中。もとの「その他の土の細菌」を、名前のある系統に分けた行）
-   ここにある行（id＝名前）：soilverru＝ウェルコミクロビウム門（土）、soilbact＝バクテロイデス門（土のスフィンゴバクテリアなど）、soilchlor＝クロロフレクサス門（土）、soilplanc＝プランクトミケス門（土）、soilgemm＝ゲマティモナス門（土）、soilnitro＝ニトロスピラ門（土）、soiltm7＝TM7（サッカリバクテリア、土）、soilchlam＝クラミジア門（土）
+   ここにある行（id＝名前）：soilverru＝ウェルコミクロビウム門（土）、soilbact＝バクテロイデス門（土のスフィンゴバクテリアなど）、soilchlor＝クロロフレクサス門（土）、soilplanc＝プランクトミケス門（土）、soilgemm＝ゲマティモナス門（土）、soilnitro＝ニトロスピラ門（土）、soiltm7＝TM7（サッカリバクテリア、土）、soilchlam＝クラミジア門（土）、soilcyano＝土のシアノバクテリア（藍藻）
    2026-12-10：species-bacteria-land.js の soiloth（その他の土の細菌）2.2×10²⁸ を、ここの5行（合計 1.9×10²⁸）と soiloth の残り（3×10²⁷）に分けた。土の出生数の合計は変えていない。
    割合は、Janssen (2006) の土の細菌の門ごとの平均（ウェルコミクロビウム7％・バクテロイデス5％・クロロフレクサス3％・プランクトミケス2％・ゲマティモナス2％）を、土の出生数（1.0×10²⁹）にかけた値。
    段階（成長して分裂へ）は、もとの soiloth と同じ（cell(900 * DAY, C_SOIL)）なので、生き残る確率の計算は変わらない。
@@ -9,6 +9,12 @@
    「その他のグループ」平均5.2％（＋不明2.4％）の中に含まれ、門ごとの平均はない。ニュージーランドの
    草地の土では TM7 0.58〜1.34％・クラミジア門 0.33〜0.44％（Griffith et al. 2017）。ニトロスピラ門は
    土によって0.1％未満から1％超まで報告がある。段階はもとの soiloth と同じ（cell(900 * DAY, C_SOIL)）。
+   2026-12-25：soiloth の残り 1.4×10²⁷ を、soilcyano（2×10²⁶）と soiloth の残り（1.2×10²⁷）に分けた。
+   土の出生数の合計と段階は不変、id soiloth は維持。割合は土の出生数（1.0×10²⁹）の0.2％。
+   Janssen 2006 では Cyanobacteria は「その他のグループ」平均5.2％の中に含まれ門ごとの平均はなく、
+   個別調査の表層ではおおむね0-2.5％だが、光合成型は地表数mmに局在するため深層を含む土全体では
+   控えめに置いた概算（est）。非光合成の姉妹群は soiloth 側。生物土壌クラストは全陸地の約12％を
+   覆う推定（コケ・地衣等を含むクラスト全体）。
    書き方は species-base.js の先頭を見る。 */
 (function (B) {
   var cell = B.cell, DAY = B.DAY, C_SOIL = B.C_SOIL;
@@ -36,6 +42,9 @@
       st: cell(900 * DAY, C_SOIL), src: 'est', est: 1 },
     { id: 'soilchlam', k: 'bac', g: 'soil', w: 3e26, n: ['クラミジア門（土）', 'Chlamydiae (soil)'], hab: ['土の中のアメーバなど', 'amoebae and others in soil'], env: 'soil', look: 'rod', col: '#e0a8b8', size: '0.5 µm',
       fact: ['ヒトに感染するクラミジアの親戚は、土や水のアメーバなど原生生物の細胞の中でだけ増える。環境のクラミジアの多様さは、病原性のものよりずっと大きい', 'Relatives of the chlamydiae that infect humans grow only inside protists such as soil and water amoebae. Environmental chlamydiae are far more diverse than the pathogenic ones'],
+      st: cell(900 * DAY, C_SOIL), src: 'est', est: 1 },
+    { id: 'soilcyano', k: 'bac', g: 'soil', w: 2e26, n: ['土のシアノバクテリア（藍藻）', 'Soil cyanobacteria'], hab: ['乾燥地の生物土壌クラストや水田・湿った土の表面', 'dryland soil crusts, paddies, and damp soil surfaces'], env: 'soil', look: 'syn', col: '#5d9b84', size: '3 µm',
+      fact: ['酸素を出す光合成細菌。乾燥地では砂粒をつなぎ生物土壌クラストの土台を作り、水田など湿った地表にもすむ。窒素固定をする種もいる', 'Oxygen-producing photosynthetic bacteria. They help bind dryland soil into crusts and also live on damp surfaces like paddies. Some fix nitrogen'],
       st: cell(900 * DAY, C_SOIL), src: 'est', est: 1 }
   );
 })(window.RO_SP);
