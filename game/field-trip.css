@@ -1,0 +1,107 @@
+/* 調査の旅。色・文字は本編のテーマに合わせる。 */
+#btnTrip {
+  display: flex; align-items: center; justify-content: space-between; gap: .55em;
+  min-height: max(44px, 3.1em); border: 1px solid #8fd3ff77; border-radius: .95em;
+  padding: .48em .9em; color: var(--paper); cursor: pointer;
+  background: linear-gradient(115deg,#153955,#10253f); font: 800 .85em/1.35 var(--font-body);
+}
+#btnTrip small { display: block; margin-top: .12em; color: #c9deef; font-weight: 500; }
+#btnTrip b { font: 600 1.8em/1 var(--font-num); color: var(--sky); }
+.tripDots { display: flex; gap: .15em; }
+.tripDots i { width: .63em; height: .63em; border: 1px solid var(--sky); border-radius: 50%; }
+.tripDots.hasTrip { gap: 0; align-items: center; }
+.tripDots.hasTrip i, .tripDots canvas { border-radius: 50%; border: 1px solid var(--sky); background: #142339; width: 1.65em; height: 1.65em; }
+.tripDots.hasTrip i { border-style: dashed; }
+.tripDots.hasTrip > * + * { margin-left: -.18em; }
+#btnTrip:focus-visible, #tripRanges button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+#tripLife { font: 800 .78em/1.3 var(--font-body); color: var(--sky); }
+#tripPlan {
+  background: #0e182b; color: var(--paper); pointer-events: auto;
+  border-radius: 1.1em; border: 1px solid #8fd3ff66;
+  padding: .9em; width: min(23em, 95%); max-width: 95vw;
+  max-height: 95vh; max-height: 95dvh; gap: .6em;
+  overflow: hidden; text-align: left; font-family: var(--font-body);
+}
+#tripPlan:not([open]) { display: none; }
+#tripPlan[open] { display: flex; flex-direction: column; }
+#tripHelp { margin-top: .8em; font-size: .76em; line-height: 1.5; }
+#tripHelp summary { cursor: pointer; color: var(--sky); padding: 1em .25em; min-height: 44px; }
+#tripHelp p { margin: .25em 0; color: #c3d2e7; }
+#tripPlan::backdrop { background: #040813de; }
+#tripPlan .sheet-h { flex: none; }
+#tripPlan .sheet-h h2 { font-family: var(--font-num); white-space: normal; }
+#btnTripClose { font-size: 1em; width: 44px; height: 44px; }
+#tripBody { min-height: 0; margin: 0 -.35em; padding: .35em; }
+#tripRule, #tripLegend, #tripHint {
+  font-size: .78em; line-height: 1.45; margin: 0; overflow-wrap: anywhere; text-wrap: pretty;
+}
+#tripPreview { margin-top: .65em; }
+.tripBook {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2em .6em;
+  margin-top: .8em; padding-top: .52em; border-top: 1px solid #8fd3ff44;
+  color: var(--sky); text-align: left; font: 700 max(11px,.74em)/1.4 var(--font-num);
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.tripBook span + span { color: var(--gold); }
+#tripLegend { margin: .85em 0 .55em; color: #c3d2e7; font-size: .73em; }
+#tripNotice { text-align: center; color: var(--gold); }
+#tripFresh { color: var(--sky); margin: .25em 0 0; font-size: .76em; line-height: 1.3; }
+#tripGo { min-height: 44px; white-space: normal; padding: .88em 1em; font-size: .95em; line-height: 1.25; }
+#tripRanges { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45em; }
+#tripRanges button {
+  display: grid; text-align: left; grid-template-columns: 1fr auto;
+  align-items: center; cursor: pointer; color: var(--paper); font: 600 .77em/1.25 var(--font-num);
+  background: #19283f; border: 1px solid #354760; border-radius: .85em;
+  padding: .48em .72em; gap: .2em; min-height: 44px; overflow-wrap: anywhere;
+}
+/* 切替後の最終回は1択。横向きの手帳の高さまでボタンを引き伸ばさない。 */
+#tripRanges > button:only-child { grid-column: 1 / -1; align-self: start; }
+#tripRanges strong { grid-column: 1 / -1; grid-row: 1; }
+#tripRanges button:has(.tripMark) strong { padding-right: 1.25em; }
+.tripMark { grid-column: 2; grid-row: 1; justify-self: end; font-style: normal; color: var(--gold); }
+#tripRanges span { color: #bdcce0; }
+#tripRanges b { color: var(--gold); }
+#tripRanges button[aria-pressed=true] { background: #133939; border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint); }
+#tripRanges button[aria-pressed=true] strong { color: var(--mint); }
+#tripRanges button[aria-pressed=true] strong::after { content: " ✓"; }
+#tripResult { width: 100%; min-width: 0; padding: .65em; border: 1px solid #8fd3ff55; border-radius: .9em; background: #101f36; }
+.tripTotals { display: flex; justify-content: space-between; gap: .4em; font-size: .77em; color: var(--mint); margin-bottom: .6em; }
+.tripTotals span { color: var(--sky); }
+.tripTrack { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .25em; }
+.tripTrack li { text-align: center; position: relative; display: grid; align-content: start; justify-items: center; gap: .2em; }
+.tripTrack li + li:before { content: ""; position: absolute; width: calc(100% - 2.8em); right: calc(50% + 1.55em); top: 1.3em; border-bottom: 1px dashed #6489a9; }
+.tripTrack canvas, .tripEmpty { border: 1px solid var(--sky); border-radius: 50%; width: 2.6em; height: 2.6em; background: #1b354d; }
+.tripEmpty { display: grid; place-items: center; color: var(--sky); background: #142339; border-style: dashed; font-weight: 700; }
+.tripTrack small { color: var(--mint); font-size: .68em; font-weight: 800; }
+.tripTrack small.duplicate { color: var(--gold); }
+.tripName { max-width: 100%; overflow-wrap: anywhere; font-size: max(11px, .69em); line-height: 1.35; }
+#tripResult:not([hidden]) ~ .res-actions .row-btns:first-child .btn { min-height: 44px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #btnTrip { font-size: max(10px, .85em); }
+  #btnTrip .tripDots { font-size: .78em; }
+  #tripPlan { font-size: 16px; }
+  /* 縦の余裕がない時も、長い種名の横に範囲の選択肢を出す。 */
+  #tripPlan:has(#tripPreview:not([hidden])) { width: min(28em, 95vw); }
+  #tripBody:has(#tripPreview:not([hidden])) {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr);
+    align-content: start; gap: .4em .7em;
+  }
+  #tripBody:has(#tripPreview:not([hidden])) #tripRule { grid-column: 1; grid-row: 1; }
+  #tripBody:has(#tripPreview:not([hidden])) #tripLegend { grid-column: 2; grid-row: 1; margin: 0; }
+  #tripPreview { grid-column: 1; grid-row: 2; align-self: start; margin-top: .25em; }
+  #tripRanges { grid-column: 2; grid-row: 2 / 5; }
+  #tripBook { grid-column: 1; grid-row: 3; margin-top: 0; }
+  #tripHelp { grid-column: 1; grid-row: 4; }
+  /* 通常の結果画面とゲーム画面には触れず、旅の内訳を読む間だけ横幅を利用する。 */
+  #result:has(#tripResult:not([hidden])) {
+    left: 50%; right: auto; width: min(100vw, 28em); transform: translateX(-50%); font-size: 16px;
+  }
+}
+@media (max-height: 670px) {
+  #tripPlan { padding: .7em; gap: .35em; }
+  .title .rules-card { gap: .45em; padding: .65em .8em; }
+}
+@media (max-height: 360px) {
+  #tripPlan { padding: .4em .7em; }
+  #tripGo { padding: .55em; }
+}

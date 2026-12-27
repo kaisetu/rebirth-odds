@@ -239,6 +239,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .src b { color: var(--mint); }
 @media (prefers-reduced-motion: reduce) { #banner span, .lv-seg i, .lv-zoom .zm { transition: none; } .lot-skip { animation: none; opacity: .9; } }
 </style>
+<link rel="stylesheet" href="game/field-trip.css">
 
 <div id="app">
   <canvas id="cv"></canvas>
@@ -287,6 +288,7 @@ a.btn { display: inline-block; text-decoration: none; }
         <div class="chips" id="scopeChips"></div>
         <div id="scopeNote"></div>
         <button id="btnStart" class="btn primary" type="button"></button>
+        <button id="btnTrip" type="button" aria-haspopup="dialog" hidden></button>
         <div class="title-foot">
           <button id="btnZukan" class="btn ghost small" type="button"></button>
           <button id="btnData" class="btn ghost small" type="button"></button>
@@ -297,6 +299,26 @@ a.btn { display: inline-block; text-decoration: none; }
       </div>
     </section>
 
+    <dialog id="tripPlan" aria-labelledby="tripRound" aria-describedby="tripRule">
+      <div class="sheet-h">
+        <h2 id="tripRound"></h2>
+        <button id="btnTripClose" type="button" class="icon-btn">×</button>
+      </div>
+      <div class="scroll" id="tripBody">
+        <p id="tripRule"></p>
+        <div id="tripPreview" hidden></div>
+        <div id="tripBook" class="tripBook"></div>
+        <p id="tripLegend"></p>
+        <div id="tripRanges" role="group" aria-labelledby="tripLegend"></div>
+        <details id="tripHelp"><summary></summary><p></p></details>
+      </div>
+      <div id="tripNotice" aria-live="polite">
+        <p id="tripHint"></p>
+        <p id="tripFresh"></p>
+      </div>
+      <button id="tripGo" class="btn primary" type="button"></button>
+    </dialog>
+
     <section id="lottery" class="panel overlay" hidden>
       <div class="card scroll">
         <div class="lv" id="lv1"><div class="lv-h" id="lv1h"></div><div class="lv-bar" id="lv1b" aria-hidden="true"></div><div class="lv-zoom" id="lv1z" aria-hidden="true" hidden></div><div class="lv-row" id="lv1r"></div></div>
@@ -304,6 +326,7 @@ a.btn { display: inline-block; text-decoration: none; }
         <div class="lv" id="lv3"><div class="lv-h" id="lv3h"></div><div class="lv-bar" id="lv3b" aria-hidden="true"></div><div class="lv-zoom" id="lv3z" aria-hidden="true" hidden></div><div class="lv-row" id="lv3r"></div></div>
         <p class="lot-skip" id="lotSkip"></p>
         <div id="reveal" hidden>
+          <div id="tripLife" hidden></div>
           <div id="revPath"></div>
           <h2 id="revName"></h2>
           <canvas id="revCanvas" width="240" height="240"></canvas>
@@ -334,6 +357,7 @@ a.btn { display: inline-block; text-decoration: none; }
         <div class="life-lbl" id="resLifeL"></div>
         <div class="big" id="resLife">0</div>
         <div id="resPct"></div>
+        <div id="tripResult" hidden></div>
         <div class="badge" id="resBadge" hidden></div>
         <dl class="facts" id="resFacts"></dl>
         <p class="srcline" id="resSrc"></p>
@@ -415,6 +439,8 @@ a.btn { display: inline-block; text-decoration: none; }
 <script src="game/fx-sound.js"></script>
 <script src="game/fx-dive.js"></script>
 <script src="game/fx-life.js"></script>
+<script src="game/field-trip.js"></script>
+<script src="game/field-view.js"></script>
 <script>
 (function () {
   'use strict';
@@ -432,9 +458,9 @@ a.btn { display: inline-block; text-decoration: none; }
 
   var STR = JA ? {
     sub: function (n) { return '地球で1年に生まれる約' + n + 'の命から、現実と同じ確率でひとつに生まれ変わる'; },
-    r1: '「転生する」で生まれ先が決まる。確率は<b>現実の1年あたりの出生数</b>どおり（細菌も人間も同じくじ）',
-    r2: '生まれたら一生を生きる。危険が迫ったら<b>長押しで守る</b>。守っているあいだは成長が止まる',
-    r3: '一生が終わると、その生き物の<b>現実の数値</b>（生き延びる割合・寿命・死因の内訳など）が一覧で出る',
+    r1: '細菌も人間も、<b>年間の出生数</b>の比率で抽選',
+    r2: '危険が迫ったら<b>長押しで守る</b>。離すと成長',
+    r3: '一生が終わったら<b>生存率・寿命・死因</b>を見る',
     scopeLbl: '転生の範囲（範囲の中の比率は現実のまま）',
     scopeNote: function (p, w) { return 'この範囲で1年に生まれる数 <b>' + w + '</b><br>そのうち人間に生まれる確率 <b>' + p + '</b>'; },
     scopeNoteTop: function (w, name, p) { return 'この範囲で1年に生まれる数 <b>' + w + '</b><br>いちばん生まれやすいのは <b>' + name + '</b>で、<b>' + p + '</b>'; },
@@ -482,9 +508,9 @@ a.btn { display: inline-block; text-decoration: none; }
     pauseBtn: '一時停止', soundBtn: '音のオン・オフ', speedBtn: '早送り', support: '開発を応援する'
   } : {
     sub: function (n) { return 'Be reborn as one of the ~' + n + ' lives born on Earth each year — with real-world odds'; },
-    r1: 'Tap Reborn to draw your next life, with odds from <b>real births per year</b> (bacteria and humans share one lottery)',
-    r2: 'Then live it. When danger comes, <b>hold to protect yourself</b> — you stop growing while you hold',
-    r3: 'When it ends you get <b>real numbers</b> for that creature: survival, lifespan, causes of death and more',
+    r1: 'From bacteria to humans, odds follow <b>annual births</b>.',
+    r2: '<b>Hold to guard</b> against danger. Release to grow.',
+    r3: 'Explore <b>survival, lifespan and causes of death</b> after each life.',
     scopeLbl: 'Range of rebirth (real ratios inside the range)',
     scopeNote: function (p, w) { return 'Born per year in this range <b>' + w + '</b><br>Chance of being born human <b>' + p + '</b>'; },
     scopeNoteTop: function (w, name, p) { return 'Born per year in this range <b>' + w + '</b><br>Most likely: <b>' + name + '</b> (' + p + ')'; },
@@ -1097,11 +1123,38 @@ a.btn { display: inline-block; text-decoration: none; }
   /* =========================================================
      State, DOM, layout
      ========================================================= */
+  /* Accept well-formed parts of older records without replacing healthy fields with invalid data. */
+  function recordObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function recordOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function recordNumber(v, max) { return typeof v === 'number' && isFinite(v) && v >= 0 && v <= max; }
+  function restoreRecord(dst, src, hot) {
+    if (!recordObject(src)) return;
+    Object.keys(src).forEach(function (k) {
+      if (recordOwn(Object.prototype, k)) return;
+      var v = src[k];
+      if (k === 'seen' || k === 'bestBy' || k === 'minBy') {
+        if (!recordObject(v)) return;
+        var map = {}, damaged = false, max = k === 'minBy' ? 1 : Infinity;
+        Object.keys(v).forEach(function (id) {
+          if (recordOwn(Object.prototype, id)) return;
+          if (recordNumber(v[id], max)) map[id] = v[id]; else damaged = true;
+        });
+        /* A damaged artifact snapshot should not erase valid entries from the local record. */
+        if (damaged) Object.keys(dst[k]).forEach(function (id) { if (!recordOwn(map, id)) map[id] = dst[k][id]; });
+        dst[k] = map;
+      } else if (k === 'best' || k === 'n' || k === 'minS' || k === 'rare') {
+        if (recordNumber(v, k === 'minS' || k === 'rare' ? 1 : Infinity)) dst[k] = v;
+      } else if (k === 'scope') {
+        if (!hot && typeof v === 'string' && recordOwn(SCOPE_BY, v)) dst.scope = v;
+      } else if (!hot || !recordOwn(dst, k) || typeof v === 'number') {
+        dst[k] = v; /* Preserve additional fields from versions we do not know about. */
+      }
+    });
+  }
   var REC = (function () {
     /* minBy: lowest survival reached per kind (added later; older saves fall back to bestBy) */
     var d = { best: 0, n: 0, seen: {}, bestBy: {}, minBy: {}, rare: 1, scope: 'all' };
-    try { var j = JSON.parse(store.get('inochikuji.rec', '{}')); for (var k in j) d[k] = j[k]; } catch (e) { /* corrupt or blocked */ }
-    if (!d.minBy || typeof d.minBy !== 'object') d.minBy = {};
+    try { restoreRecord(d, JSON.parse(store.get('inochikuji.rec', '{}')), false); } catch (e) { /* corrupt or blocked */ }
     return d;
   })();
   function saveRec() { try { store.set('inochikuji.rec', JSON.stringify(REC)); } catch (e) { /* ignore */ } }
@@ -1656,8 +1709,8 @@ a.btn { display: inline-block; text-decoration: none; }
       default: { blob(0, 0, u, u, 0, col); }
     }
   }
-  function drawHumanFig(u, t, prog) {
-    var L = G.life, age = L && L.hum ? L.age / YR : 0, sex = L && L.hum ? L.hum.sex : 'F';
+  function drawHumanFig(u, t, prog, portrait) {
+    var L = portrait ? null : G.life, age = L && L.hum ? L.age / YR : 0, sex = L && L.hum ? L.hum.sex : 'F';
     var skin = '#e8c09a', cloth = sex === 'M' ? '#6a8ac8' : '#d07a8a';
     if (age < 1) {
       blob(0, u * 0.3, u * 0.85, u * 1.0, 0, '#f4efe6'); blob(0, -u * 0.55, u * 0.6, u * 0.58, 0, skin);
@@ -1950,10 +2003,16 @@ a.btn { display: inline-block; text-decoration: none; }
   /* presentation (game/fx*.js): the descent into a new life, stage changes, the last moments, sounds. Looks only (no effect on the odds); the game plays the same without them */
   function fxCall(name, a, b, c, d) { try { var X = window.RO_FX; return X && X[name] ? X[name](a, b, c, d) : null; } catch (err) { if (window.console) console.error(err); return null; } }
   /* the first-stage look of a kind, drawn on any canvas context (c2) around (0, 0); R is the radius of the round picture it sits in (as in drawReveal) */
-  function fxCreature(c2, e, R, t) {
+  function fxCreature(c2, e, R, t, portrait) {
     var look = e.st ? (e.st[0].look || e.look) : e.look, keep = ctx, k = R / 58;
     ctx = c2;
-    try { c2.save(); c2.scale(k, k); drawLook(look, lookSize(look) * 0.62, t, e.col, 0.3, false); c2.restore(); } catch (err) { /* decorative */ }
+    try {
+      c2.save(); c2.scale(k, k);
+      var u = lookSize(look) * 0.62;
+      if (portrait && e.id === 'human') drawHumanFig(u, t, 0.3, true);
+      else drawLook(look, u, t, e.col, 0.3, false);
+      c2.restore();
+    } catch (err) { /* decorative */ }
     ctx = keep;
   }
   function toggleSound() { soundOn = !soundOn; store.set('inochikuji.sound', soundOn ? '1' : '0'); if (soundOn) SFX.ensure(); SFX.setOn(soundOn); refreshSound(); if (soundOn) SFX.divide(); fxCall('sound', soundOn); }
@@ -2057,6 +2116,9 @@ a.btn { display: inline-block; text-decoration: none; }
       R.chips[j].classList.remove('hi'); R.chips[j].classList.toggle('win', j === R.win);
     }
   }
+  /* Optional field trips use the same birth draw, lifecycle, records and statistics as a single life. */
+  var trip = null;
+  function retryLife() { if (!trip || !trip.retry()) startRebirth(); }
   function startRebirth() {
     SFX.ensure(); SFX.setOn(soundOn); fxCall('reset');
     lockedLH = 0; layout(); lockedLH = LH;
@@ -2346,6 +2408,7 @@ a.btn { display: inline-block; text-decoration: none; }
     REC.rare = Math.min(REC.rare, L.pAll); saveRec();
     evCall('end', L);
     G.newAch = metaCall('onLife', L, G.scope);
+    if (trip) trip.finish(id, G.newKind);
   }
   function showResult() {
     var L = G.life, e = L.e, S = lifeSurv(L);
@@ -2355,6 +2418,7 @@ a.btn { display: inline-block; text-decoration: none; }
     $('resLife').textContent = dur(L.age);
     $('resPct').innerHTML = STR2.surv(survTxt(S), S >= 0.01 ? oneIn(S) : '');
     var badge = $('resBadge'); badge.hidden = !(G.newBest || G.newKind); badge.textContent = G.newKind ? STR.newKind : STR2.rare;
+    if (trip) trip.result();
     metaCall('renderResult', G.newAch || []);
     evCall('renderResult', L);
     var rr = resultRows(L), dl = $('resFacts'); dl.innerHTML = '';
@@ -2498,6 +2562,7 @@ a.btn { display: inline-block; text-decoration: none; }
      Flow
      ========================================================= */
   function toTitle() {
+    if (trip) trip.home();
     G.phase = 'title'; G.paused = false; G.life = null; G.lot = null; lockedLH = 0; layout(); fxCall('reset');
     hideAll(); ui.title.hidden = false; hideBanner(); buildScopes(); refreshRecs(); setDefend(false);
   }
@@ -2553,7 +2618,7 @@ a.btn { display: inline-block; text-decoration: none; }
   $('btnPause').addEventListener('click', pauseGame);
   $('btnResume').addEventListener('click', resumeGame);
   $('btnQuit').addEventListener('click', toTitle);
-  $('btnRetry').addEventListener('click', startRebirth);
+  $('btnRetry').addEventListener('click', retryLife);
   $('btnTitle').addEventListener('click', toTitle);
   $('btnZukan').addEventListener('click', function () { openZukan('title'); });
   $('btnZukan2').addEventListener('click', function () { openZukan('result'); });
@@ -2566,6 +2631,7 @@ a.btn { display: inline-block; text-decoration: none; }
   ui.btnCopy.addEventListener('click', copyResult);
   $('btnShare').addEventListener('click', shareResult);
   window.addEventListener('keydown', function (e) {
+    if ($('tripPlan').open) return;
     var k = e.key;
     if (k === ' ' && G.phase === 'life') { e.preventDefault(); if (!e.repeat) { G.keyHold = true; setDefend(true); } return; }
     if (k === 'm' || k === 'M') { toggleSound(); return; }
@@ -2579,7 +2645,7 @@ a.btn { display: inline-block; text-decoration: none; }
       var ae = document.activeElement; if (ae && ae.tagName === 'BUTTON') return;
       if (G.phase === 'title' && ui.zukan.hidden && ui.about.hidden) { e.preventDefault(); startRebirth(); }
       else if (G.phase === 'lottery') { e.preventDefault(); if (G.lot && !G.lot.done) skipLottery(); else startLife(); }
-      else if (G.phase === 'result' && ui.zukan.hidden) { e.preventDefault(); startRebirth(); }
+      else if (G.phase === 'result' && ui.zukan.hidden) { e.preventDefault(); retryLife(); }
       else if (G.paused) { e.preventDefault(); resumeGame(); }
     }
   });
@@ -2598,7 +2664,7 @@ a.btn { display: inline-block; text-decoration: none; }
   }
   function boot(data) {
     if (booted) return; booted = true;
-    if (data && data.rec && typeof data.rec === 'object') { for (var k in data.rec) if (REC[k] === undefined || k === 'seen' || k === 'bestBy' || (k === 'minBy' && data.rec[k] && typeof data.rec[k] === 'object') || typeof data.rec[k] === 'number') REC[k] = data.rec[k]; }
+    if (data) restoreRecord(REC, data.rec, true);
     if (data && typeof data.soundOn === 'boolean') soundOn = data.soundOn;
     SFX.setOn(soundOn);
     metaCall('init', { E: E, EBY: EBY, KING: KING, KORDER: KORDER, GROUP: GROUP, REC: REC, HCAUSE: HCAUSE, YR: YR, JA: JA, T: T, fmtInt: fmtInt, prob: prob, dur: dur, kidsCount: kidsCount, sfx: SFX });
@@ -2608,6 +2674,11 @@ a.btn { display: inline-block; text-decoration: none; }
     fxCall('init', { JA: JA, T: T, prob: prob, ENV: ENV, font: BODYFONT, reduced: REDUCED, sfx: SFX, clock: function () { return G.clock; }, plays: function () { return REC.n || 0; },
       area: function () { return { cx: OCX, cy: OCY, top: HUD_H, bottom: LH - CTRL_H }; }, envOf: envFor, cause: lifeCauseText, creature: fxCreature, life: function () { return G.phase === 'life' ? G.life : null; } });
     fillText();
+    if (window.RO_TRIP && window.RO_TRIP.init) {
+      trip = window.RO_TRIP.init({ scopes: SCOPES, list: scopeList, byId: EBY, weight: sumW, rec: REC, store: store,
+        JA: JA, T: T, prob: prob, creature: fxCreature, retry: STR.retry, scope: function () { return G.scope; },
+        start: function (sc) { G.scope = sc; startRebirth(); }, restore: function (sc) { G.scope = sc; } });
+    }
     layout();
     if (window.ResizeObserver) { try { new ResizeObserver(function () { layout(); }).observe(app); } catch (e) { window.addEventListener('resize', layout); } }
     else window.addEventListener('resize', layout);
