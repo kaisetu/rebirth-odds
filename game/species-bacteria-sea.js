@@ -1,6 +1,10 @@
 /* 生き物の表（細菌・古細菌：海の表層と深海）
-   ここにある行（id＝名前）：pro＝プロクロロコッカス、syn＝シネココッカス、sar11＝ペラギバクター（SAR11）、flavo＝フラボバクテリア、roseo＝ロゼオバクター、sar86＝SAR86、vib＝ビブリオ・アルテロモナス、seaoth＝その他の海の細菌（ここに挙げていない系統の枠。2026-12-17 に SAR92・OM60/NOR5 を species-bacteria-sea-2.js の行に分けた。id は保存データに使われているので変えない）、mg2＝海洋性古細菌（ポセイドニア目）、nitro＝ニトロソプミルス、sar202＝SAR202、deepoth＝アクチノバクテリアなどの深海の細菌（ここに挙げていない系統の枠）
+   ここにある行（id＝名前）：pro＝プロクロロコッカス、syn＝シネココッカス、sar11＝ペラギバクター（SAR11）、flavo＝フラボバクテリア、roseo＝ロゼオバクター、sar86＝SAR86、vib＝ビブリオ・アルテロモナス、seaoth＝その他の海の細菌（ここに挙げていない系統の枠。2026-12-17 に SAR92・OM60/NOR5 を species-bacteria-sea-2.js の行に分けた。id は保存データに使われているので変えない）、mg2＝海洋性古細菌（ポセイドニア目）、nitro＝ニトロソプミルス、sar202＝SAR202、deepactino＝深海の放線菌、deepoth＝その他の深海の細菌（ここに挙げていない系統の枠）
    2026-12-10：seaoth と deepoth のもとの出生数（1.97×10²⁹・7.15×10²⁸）の大半を、species-bacteria-sea-2.js（海の表層の4系統）と species-bacteria-deep-2.js（深海の5系統）の名前のある行に分けた。残りがここの seaoth（3.7×10²⁸）・deepoth（1.0×10²⁸）。id は保存データ（inochikuji.rec）に使われているので変えない。
+   2026-12-25：deepoth 1.0×10²⁸ を deepactino（4×10²⁷）と deepoth の残り（6×10²⁷）に分けた。深海の合計と段階は不変、id deepoth は維持。
+   割合は深海の細菌のみ（8.25×10²⁸）の約4.8％で、海洋性放線菌が貧栄養海域で全細菌の最大約5％（Morris et al. 2005, 2012; Treusch et al. 2009、表層寄り）の範囲に収まる概算（est）。
+   Salazar et al. 2016（ISME J 10:596-608）の世界の漸深層調査では Actinobacteria は優占グループのひとつ（正確な％は未確認）。
+   Acidimicrobiales の深海型は水深200m以深にすむ（Roda-Garcia et al. 2023, Front. Microbiol. 14:1159270）。堆積物の値（Bienhold et al. 2016 の13±6％）は水柱のため未使用。
    書き方は species-base.js の先頭を見る。読み込む順（index.html の <script> の順）が、そのまま図鑑とくじの並びになる。 */
 (function (B) {
   var st = B.st, cell = B.cell, DAY = B.DAY, HR = B.HR, MIN = B.MIN, YR = B.YR,
@@ -42,8 +46,11 @@
     { id: 'sar202', k: 'bac', g: 'deep', w: 1.1e28, n: ['SAR202', 'SAR202'], hab: ['光の届かない深海', 'the lightless deep sea'], env: 'deep', look: 'rod', col: '#9ab8ff', size: '1 µm',
       fact: ['深海で、分解されにくい有機物を少しずつ食べていると考えられている', 'Thought to slowly eat hard-to-digest organic matter in the deep sea'],
       st: cell(300 * DAY, C_DEEP), src: 'W98', est: 1 },
-    { id: 'deepoth', k: 'bac', g: 'deep', w: 1.0e28, n: ['アクチノバクテリアなどの深海の細菌', 'Deep-sea Actinobacteria and other bacteria'], hab: ['水深200mより深い海', 'the ocean below 200 m'], env: 'deep', look: 'rod', col: '#86a8e8', size: '1 µm',
-      fact: ['ここまでに挙げていない深海の細菌をまとめた枠。アクチノバクテリアは深海の主要なグループのひとつで、海盆によって多さが違い、太平洋に多い。水深200mより深い海は、光の届かない地球最大の生息場所', 'A catch-all for deep-sea bacteria not listed here. Actinobacteria are among the dominant deep-sea groups, vary between ocean basins and are commoner in the Pacific. The ocean below 200 m is the largest habitat on Earth, and it is dark'],
+    { id: 'deepactino', k: 'bac', g: 'deep', w: 4e27, n: ['深海の放線菌（アクチノバクテリア）', 'Deep-sea Actinobacteria'], hab: ['水深200mより深い海', 'the ocean below 200 m'], env: 'deep', look: 'rod', col: '#d9c97a', size: '0.5–1 µm',
+      fact: ['表層のアクチノマリーナと同じ放線菌の門に属する単細胞細菌。世界の漸深層の調査でも優占グループのひとつで、光の乏しい海にすむ Acidimicrobiales などが知られる', 'Small single-celled relatives of surface Actinomarina in the same phylum. One of the dominant groups in global bathypelagic surveys, including deep lineages such as Acidimicrobiales'],
+      st: cell(300 * DAY, C_DEEP), src: 'est', est: 1 },
+    { id: 'deepoth', k: 'bac', g: 'deep', w: 6e27, n: ['その他の深海の細菌', 'Other deep-sea bacteria'], hab: ['水深200mより深い海', 'the ocean below 200 m'], env: 'deep', look: 'rod', col: '#86a8e8', size: '1 µm',
+      fact: ['個別に挙げていない深海の細菌（バクテロイデス門やプランクトミケス門など）をまとめた枠。水深200m以深は光合成のできない地球最大の生息場所', 'A catch-all for deep-sea bacteria not listed separately, such as Bacteroidota and Planctomycetota. Below 200 m, the ocean is too dim for photosynthesis and is the largest habitat on Earth'],
       st: cell(300 * DAY, C_DEEP), src: 'W98 SA16', est: 1 }
   );
 })(window.RO_SP);
